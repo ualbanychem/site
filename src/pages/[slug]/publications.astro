@@ -1,0 +1,36 @@
+---
+import LabLayout from '../../layouts/LabLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('labSettings');
+  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+    params: { slug: entry.id.split('/')[0] },
+    props: { settings: entry.data },
+  }));
+}
+
+const { slug } = Astro.params;
+const { settings } = Astro.props;
+const entries = (await getCollection('publications'))
+  .filter((entry) => entry.id.startsWith(`${slug}/publications/`))
+  .sort((a, b) => b.data.year - a.data.year);
+const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) => b - a);
+---
+
+<LabLayout slug={slug} settings={settings} title={`Publications | ${settings.group_name || `${slug} Lab`}`}>
+  <h1>Publications</h1>
+  {entries.length ? years.map((year) => (
+    <section aria-labelledby={`year-${year}`}>
+      <h2 class="section-title" id={`year-${year}`}>{year}</h2>
+      {entries.filter((entry) => entry.data.year === year).map((entry) => (
+        <article class="publication">
+          <p><strong>{entry.data.title}</strong></p>
+          <p>{entry.data.authors}</p>
+          {(entry.data.journal || entry.data.volume || entry.data.pages) && <p>{entry.data.journal}{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>}
+          {entry.data.doi && <p><a href={`https://doi.org/${entry.data.doi}`}>DOI: {entry.data.doi}</a></p>}
+        </article>
+      ))}
+    </section>
+  )) : <p class="empty-state">Nothing here yet.</p>}
+</LabLayout>

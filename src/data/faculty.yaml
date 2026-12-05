@@ -1,0 +1,14 @@
+- name: Jeremy Feldblyum
+  slug: feldblyum
+  area: Materials and physical chemistry
+  type: managed
+- name: EXAMPLE Redirect Faculty
+  slug: example-external
+  area: EXAMPLE external faculty profile
+  type: redirect
+  url: https://example.edu/faculty/example/
+- name: EXAMPLE Independent Faculty
+  slug: example-independent
+  area: EXAMPLE independent faculty profile
+  type: independent
+  url: https://example.edu/research/example/

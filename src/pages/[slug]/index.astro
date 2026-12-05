@@ -1,0 +1,28 @@
+---
+import LabLayout from '../../layouts/LabLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const settingsEntries = await getCollection('labSettings');
+  return settingsEntries
+    .filter((entry) => !entry.id.startsWith('_'))
+    .map((entry) => ({ params: { slug: entry.id.split('/')[0] }, props: { entry } }));
+}
+
+const { slug } = Astro.params;
+const { entry: settingsEntry } = Astro.props;
+const settings = settingsEntry.data;
+const page = (await getCollection('labPages')).find((entry) =>
+  entry.id.startsWith(`${slug}/pages/`) && entry.id.endsWith('/home')
+);
+const rendered = page ? await render(page) : null;
+const Content = rendered?.Content;
+---
+
+<LabLayout slug={slug} settings={settings} title={`${settings.group_name || `${slug} Lab`} | University at Albany`} banner={settings.banner}>
+  <section class="hero">
+    <h1>{settings.group_name || `${slug} Lab`}</h1>
+    {settings.tagline && <p class="tagline">{settings.tagline}</p>}
+  </section>
+  {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+</LabLayout>

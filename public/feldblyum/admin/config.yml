@@ -1,0 +1,124 @@
+backend:
+  name: github
+  repo: ualbanychem/site
+  branch: main
+# base_url: https://auth.ualbanychem.org
+# auth_endpoint: auth
+local_backend: true
+
+media_folder: public/feldblyum/uploads
+public_folder: /feldblyum/uploads
+
+collections:
+  - name: lab_settings
+    label: Lab Settings
+    files:
+      - name: settings
+        label: Settings
+        file: src/content/labs/feldblyum/settings.yaml
+        fields:
+          - { label: Group Name, name: group_name, widget: string, required: false }
+          - { label: PI, name: pi, widget: string, required: false }
+          - { label: Tagline, name: tagline, widget: string, required: false }
+          - { label: Primary Color, name: primary_color, widget: string, required: false }
+          - { label: Logo, name: logo, widget: string, required: false }
+          - { label: Banner, name: banner, widget: string, required: false }
+          - { label: Contact Email, name: contact_email, widget: string, required: false }
+          - { label: Address, name: address, widget: text, required: false }
+          - label: Links
+            name: links
+            widget: list
+            required: false
+            fields:
+              - { label: Label, name: label, widget: string }
+              - { label: URL, name: url, widget: string }
+      - name: home
+        label: Home Page
+        file: src/content/labs/feldblyum/pages/home.md
+        fields:
+          - { label: Title, name: title, widget: string, required: false }
+          - { label: Body, name: body, widget: markdown }
+      - name: join
+        label: Join Page
+        file: src/content/labs/feldblyum/pages/join.md
+        fields:
+          - { label: Title, name: title, widget: string, required: false }
+          - { label: Body, name: body, widget: markdown }
+      - name: contact
+        label: Contact Page
+        file: src/content/labs/feldblyum/pages/contact.md
+        fields:
+          - { label: Title, name: title, widget: string, required: false }
+          - { label: Body, name: body, widget: markdown }
+  - name: people
+    label: People
+    label_singular: Person
+    folder: src/content/labs/feldblyum/people
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    sortable_fields: [name, role, order, alumni]
+    summary: "{{name}} - {{role}}"
+    fields:
+      - { label: Name, name: name, widget: string }
+      - { label: Role, name: role, widget: string, required: false }
+      - { label: Photo, name: photo, widget: string, required: false }
+      - { label: Email, name: email, widget: string, required: false }
+      - { label: Order, name: order, widget: number, required: false }
+      - { label: Alumni, name: alumni, widget: boolean, required: false }
+      - { label: Bio, name: body, widget: markdown }
+  - name: research
+    label: Research
+    label_singular: Research Topic
+    folder: src/content/labs/feldblyum/research
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    sortable_fields: [title, order]
+    summary: "{{title}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Image, name: image, widget: string, required: false }
+      - { label: Order, name: order, widget: number, required: false }
+      - { label: Body, name: body, widget: markdown }
+  - name: publications
+    label: Publications
+    label_singular: Publication
+    folder: src/content/labs/feldblyum/publications
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    sortable_fields: [title, year, journal]
+    summary: "{{title}} ({{year}})"
+    fields:
+      - { label: Authors, name: authors, widget: string }
+      - { label: Title, name: title, widget: string }
+      - { label: Journal, name: journal, widget: string, required: false }
+      - { label: Year, name: year, widget: number }
+      - { label: Volume, name: volume, widget: string, required: false }
+      - { label: Pages, name: pages, widget: string, required: false }
+      - { label: DOI, name: doi, widget: string, required: false }
+      - { label: Body, name: body, widget: markdown, required: false }
+  - name: news
+    label: News
+    label_singular: News Post
+    folder: src/content/labs/feldblyum/news
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    sortable_fields: [title, date]
+    summary: "{{title}} - {{date}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - label: Date
+        name: date
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        time_format: false
+      - { label: Image, name: image, widget: string, required: false }
+      - { label: Body, name: body, widget: markdown }

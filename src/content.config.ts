@@ -1,0 +1,121 @@
+import { defineCollection } from 'astro:content';
+import { file, glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const generatedId = ({ entry }: { entry: string }) =>
+  entry.replace(/\.(md|yaml)$/, '');
+
+const excludeTemplate = '!**/_*/**';
+
+const faculty = defineCollection({
+  loader: file('src/data/faculty.yaml'),
+  schema: z.object({
+    name: z.string(),
+    slug: z.string(),
+    area: z.string().optional(),
+    type: z.enum(['managed', 'redirect', 'independent']),
+    url: z.string().optional(),
+  }),
+});
+
+const labSettings = defineCollection({
+  loader: glob({
+    base: './src/content/labs',
+    pattern: ['**/settings.yaml', excludeTemplate],
+    generateId: generatedId,
+  }),
+  schema: z.object({
+    group_name: z.string().optional(),
+    pi: z.string().optional(),
+    tagline: z.string().optional(),
+    primary_color: z.string().optional(),
+    logo: z.string().optional(),
+    banner: z.string().optional(),
+    contact_email: z.string().optional(),
+    address: z.string().optional(),
+    links: z.array(z.object({
+      label: z.string(),
+      url: z.string(),
+    })).optional(),
+  }),
+});
+
+const labPages = defineCollection({
+  loader: glob({
+    base: './src/content/labs',
+    pattern: ['**/pages/*.md', excludeTemplate],
+    generateId: generatedId,
+  }),
+  schema: z.object({
+    title: z.string().optional(),
+  }),
+});
+
+const people = defineCollection({
+  loader: glob({
+    base: './src/content/labs',
+    pattern: ['**/people/*.md', excludeTemplate],
+    generateId: generatedId,
+  }),
+  schema: z.object({
+    name: z.string(),
+    role: z.string().optional(),
+    photo: z.string().optional(),
+    email: z.string().optional(),
+    order: z.number().optional(),
+    alumni: z.boolean().optional(),
+  }),
+});
+
+const research = defineCollection({
+  loader: glob({
+    base: './src/content/labs',
+    pattern: ['**/research/*.md', excludeTemplate],
+    generateId: generatedId,
+  }),
+  schema: z.object({
+    title: z.string(),
+    image: z.string().optional(),
+    order: z.number().optional(),
+  }),
+});
+
+const publications = defineCollection({
+  loader: glob({
+    base: './src/content/labs',
+    pattern: ['**/publications/*.md', excludeTemplate],
+    generateId: generatedId,
+  }),
+  schema: z.object({
+    authors: z.string(),
+    title: z.string(),
+    journal: z.string().optional(),
+    year: z.number(),
+    volume: z.string().optional(),
+    pages: z.string().optional(),
+    doi: z.string().optional(),
+  }),
+});
+
+const news = defineCollection({
+  loader: glob({
+    base: './src/content/labs',
+    pattern: ['**/news/*.md', excludeTemplate],
+    generateId: generatedId,
+  }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    image: z.string().optional(),
+  }),
+});
+
+export const collections = {
+  faculty,
+  labSettings,
+  labPages,
+  people,
+  research,
+  publications,
+  news,
+};

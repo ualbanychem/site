@@ -1,0 +1,25 @@
+---
+import LabLayout from '../../layouts/LabLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('labSettings');
+  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+    params: { slug: entry.id.split('/')[0] },
+    props: { settings: entry.data },
+  }));
+}
+
+const { slug } = Astro.params;
+const { settings } = Astro.props;
+const page = (await getCollection('labPages')).find((entry) =>
+  entry.id === `${slug}/pages/join`
+);
+const rendered = page ? await render(page) : null;
+const Content = rendered?.Content;
+---
+
+<LabLayout slug={slug} settings={settings} title={`Join | ${settings.group_name || `${slug} Lab`}`}>
+  <h1>{page?.data.title || 'Join'}</h1>
+  {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+</LabLayout>

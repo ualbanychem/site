@@ -1,0 +1,26 @@
+---
+import LabLayout from '../../../layouts/LabLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('labSettings');
+  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+    params: { slug: entry.id.split('/')[0] },
+    props: { settings: entry.data },
+  }));
+}
+
+const { slug } = Astro.params;
+const { settings } = Astro.props;
+const entries = (await getCollection('news'))
+  .filter((entry) => entry.id.startsWith(`${slug}/news/`))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<LabLayout slug={slug} settings={settings} title={`News | ${settings.group_name || `${slug} Lab`}`}>
+  <h1>News</h1>
+  {entries.length ? <ul class="news-list">{entries.map((entry) => {
+    const post = entry.id.split('/').at(-1);
+    return <li>{entry.data.image && <img src={entry.data.image} alt="" />}<div><time datetime={entry.data.date.toISOString().slice(0, 10)}>{entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time><h2><a href={`/${slug}/news/${post}/`}>{entry.data.title}</a></h2></div></li>;
+  })}</ul> : <p class="empty-state">Nothing here yet.</p>}
+</LabLayout>

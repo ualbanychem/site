@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+
+interface Settings {
+  group_name?: string;
+  pi?: string;
+  tagline?: string;
+  primary_color?: string;
+  logo?: string;
+  links?: Array<{ label: string; url: string }>;
+}
+
+interface Props {
+  slug: string;
+  settings: Settings;
+  title: string;
+  banner?: string;
+}
+
+const { slug, settings, title, banner } = Astro.props;
+
+const normalizeHex = (value?: string) => {
+  if (!value) return '#46166b';
+  const hex = value.trim().replace('#', '');
+  return /^[0-9a-fA-F]{6}$/.test(hex) ? `#${hex}` : '#46166b';
+};
+
+const primary = normalizeHex(settings.primary_color);
+const rgb = parseInt(primary.slice(1), 16);
+const red = (rgb >> 16) & 255;
+const green = (rgb >> 8) & 255;
+const blue = rgb & 255;
+const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+const textColor = luminance > 0.64 ? '#111111' : '#ffffff';
+const groupName = settings.group_name || `${slug} Lab`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body style={`--lab-primary: ${primary}; --lab-text: ${textColor};`}>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header" role="banner">
+      <div class="header-inner">
+        <a class="brand" href={`/${slug}/`}><img src={settings.logo || '/favicon.svg'} alt="" /><span>{groupName}</span></a>
+        <nav class="lab-nav" aria-label="Lab navigation">
+          <ul>
+            <li><a href={`/${slug}/`}>Home</a></li>
+            <li><a href={`/${slug}/research/`}>Research</a></li>
+            <li><a href={`/${slug}/people/`}>People</a></li>
+            <li><a href={`/${slug}/publications/`}>Publications</a></li>
+            <li><a href={`/${slug}/news/`}>News</a></li>
+            <li><a href={`/${slug}/join/`}>Join</a></li>
+            <li><a href={`/${slug}/contact/`}>Contact</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content">
+      <div class="main-container">
+        {banner && <img class="banner" src={banner} alt={`${groupName} banner`} />}
+        <slot />
+      </div>
+    </main>
+    <footer class="site-footer" role="contentinfo">
+      <div class="footer-inner">
+        <span>{groupName}</span>
+        <a href="/">University at Albany Department of Chemistry</a>
+      </div>
+    </footer>
+  </body>
+</html>

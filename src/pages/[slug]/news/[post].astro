@@ -1,0 +1,37 @@
+---
+import LabLayout from '../../../layouts/LabLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const [settingsEntries, newsEntries] = await Promise.all([
+    getCollection('labSettings'),
+    getCollection('news'),
+  ]);
+  return newsEntries
+    .filter((entry) => !entry.id.startsWith('_'))
+    .map((entry) => {
+      const parts = entry.id.split('/');
+      const slug = parts[0];
+      const post = parts.at(-1);
+      const setting = settingsEntries.find((item) => item.id.startsWith(`${slug}/`));
+      return {
+        params: { slug, post },
+        props: { entry, settings: setting?.data || {} },
+      };
+    });
+}
+
+const { slug, post } = Astro.params;
+const { entry, settings } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<LabLayout slug={slug} settings={settings} title={`${entry.data.title} | ${settings.group_name || `${slug} Lab`}`} banner={entry.data.image}>
+  <article>
+    <header class="hero">
+      <h1>{entry.data.title}</h1>
+      <time datetime={entry.data.date.toISOString().slice(0, 10)}>{entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</LabLayout>

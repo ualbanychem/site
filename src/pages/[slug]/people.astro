@@ -1,0 +1,34 @@
+---
+import LabLayout from '../../layouts/LabLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('labSettings');
+  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+    params: { slug: entry.id.split('/')[0] },
+    props: { settings: entry.data },
+  }));
+}
+
+const { slug } = Astro.params;
+const { settings } = Astro.props;
+const entries = (await getCollection('people'))
+  .filter((entry) => entry.id.startsWith(`${slug}/people/`))
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+const current = entries.filter((entry) => !entry.data.alumni);
+const alumni = entries.filter((entry) => entry.data.alumni);
+const renderedCurrent = await Promise.all(current.map(async (entry) => ({ entry, ...(await render(entry)) })));
+const renderedAlumni = await Promise.all(alumni.map(async (entry) => ({ entry, ...(await render(entry)) })));
+---
+
+<LabLayout slug={slug} settings={settings} title={`People | ${settings.group_name || `${slug} Lab`}`}>
+  <h1>People</h1>
+  <h2 class="section-title">Current members</h2>
+  {renderedCurrent.length ? <div class="card-grid person-grid">{renderedCurrent.map(({ entry, Content }) => (
+    <article class="card person-card">{entry.data.photo && <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />}<h3>{entry.data.name}</h3>{entry.data.role && <p>{entry.data.role}</p>}{entry.data.email && <p><a href={`mailto:${entry.data.email}`}>{entry.data.email}</a></p>}<div class="prose"><Content /></div></article>
+  ))}</div> : <p class="empty-state">Nothing here yet.</p>}
+  <h2 class="section-title">Alumni</h2>
+  {renderedAlumni.length ? <div class="card-grid">{renderedAlumni.map(({ entry, Content }) => (
+    <article class="card person-card">{entry.data.photo && <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />}<h3>{entry.data.name}</h3>{entry.data.role && <p>{entry.data.role}</p>}<div class="prose"><Content /></div></article>
+  ))}</div> : <p class="empty-state">Nothing here yet.</p>}
+</LabLayout>

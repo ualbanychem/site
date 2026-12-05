@@ -1,0 +1,303 @@
+:root {
+  --department-color: #46166b;
+  --lab-primary: #46166b;
+  --lab-text: #ffffff;
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: #1f2933;
+  background: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: #244c8a;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.16em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.14em;
+}
+
+:focus-visible {
+  outline: 3px solid #f1c40f;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -5rem;
+  z-index: 100;
+  background: #ffffff;
+  color: #111111;
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.site-header {
+  background: var(--lab-primary);
+  color: var(--lab-text);
+  border-bottom: 4px solid rgba(0, 0, 0, 0.12);
+}
+
+.header-inner,
+.main-container,
+.footer-inner {
+  width: min(1120px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.header-inner {
+  min-height: 8rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-block: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.brand img {
+  width: auto;
+  max-width: 5rem;
+  max-height: 5.5rem;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 0.25rem;
+  padding: 0.25rem;
+}
+
+.lab-nav {
+  margin-left: auto;
+}
+
+.lab-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lab-nav a {
+  color: inherit;
+  font-weight: 700;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+}
+
+.main-container {
+  padding-block: 2.25rem 3.5rem;
+}
+
+.department-header {
+  background: var(--department-color);
+  color: #ffffff;
+  padding: 2.25rem 0;
+  border-bottom: 4px solid #d5b01b;
+}
+
+.department-header h1 {
+  margin: 0;
+  width: min(1120px, calc(100% - 2rem));
+  margin-inline: auto;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+}
+
+.hero {
+  border-bottom: 1px solid #d9e2ec;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+}
+
+.hero h1 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.12;
+}
+
+.tagline {
+  margin: 0;
+  color: #52606d;
+  font-size: 1.2rem;
+}
+
+.banner {
+  width: 100%;
+  max-height: 22rem;
+  object-fit: cover;
+  border-radius: 0.35rem;
+  margin: 1.25rem 0 0;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  border: 1px solid #d9e2ec;
+  border-radius: 0.35rem;
+  padding: 1.25rem;
+  background: #ffffff;
+}
+
+.person-card img,
+.research-card img,
+.news-card img {
+  width: 100%;
+  max-height: 15rem;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+
+.person-card img {
+  aspect-ratio: 4 / 3;
+}
+
+.person-grid {
+  margin-bottom: 2.5rem;
+}
+
+.section-title {
+  border-bottom: 2px solid #d9e2ec;
+  padding-bottom: 0.4rem;
+  margin-top: 2.25rem;
+}
+
+.publication {
+  padding: 1rem 0;
+  border-bottom: 1px solid #e5e9ef;
+}
+
+.publication p {
+  margin: 0.2rem 0;
+}
+
+.news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.news-list li {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: 1.25rem;
+  border-bottom: 1px solid #d9e2ec;
+  padding-block: 1.25rem;
+}
+
+.news-list img {
+  width: 10rem;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+
+.empty-state {
+  color: #52606d;
+  border: 1px dashed #b8c2cc;
+  border-radius: 0.35rem;
+  padding: 1.25rem;
+}
+
+.faculty-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.faculty-list li {
+  border: 1px solid #d9e2ec;
+  border-radius: 0.35rem;
+  padding: 1.25rem;
+}
+
+.faculty-list h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+}
+
+.faculty-list p {
+  margin: 0.15rem 0;
+  color: #52606d;
+}
+
+.external-marker {
+  font-size: 0.85rem;
+  color: #52606d;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.site-footer {
+  background: #eef2f6;
+  border-top: 1px solid #d9e2ec;
+  padding-block: 1.5rem;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .header-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .lab-nav {
+    margin-left: 0;
+  }
+
+  .news-list li {
+    grid-template-columns: 1fr;
+  }
+
+  .news-list img {
+    width: 100%;
+  }
+}

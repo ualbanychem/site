@@ -1,0 +1,29 @@
+---
+import LabLayout from '../../layouts/LabLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('labSettings');
+  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+    params: { slug: entry.id.split('/')[0] },
+    props: { settings: entry.data },
+  }));
+}
+
+const { slug } = Astro.params;
+const { settings } = Astro.props;
+const entries = (await getCollection('research'))
+  .filter((entry) => entry.id.startsWith(`${slug}/research/`))
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+const renderedEntries = await Promise.all(entries.map(async (entry) => ({
+  entry,
+  ...(await render(entry)),
+})));
+---
+
+<LabLayout slug={slug} settings={settings} title={`Research | ${settings.group_name || `${slug} Lab`}`}>
+  <h1>Research</h1>
+  {renderedEntries.length ? <div class="card-grid">{renderedEntries.map(({ entry, Content }) => (
+    <article class="card research-card"><h2>{entry.data.title}</h2>{entry.data.image && <img src={entry.data.image} alt="" />}<div class="prose"><Content /></div></article>
+  ))}</div> : <p class="empty-state">Nothing here yet.</p>}
+</LabLayout>

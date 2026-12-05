@@ -1,16 +1,45 @@
 ---
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+
+const faculty = await getCollection('faculty');
+const surname = (name: string) => name.trim().split(/\s+/).at(-1)?.replace(/^EXAMPLE\s+/i, '') || name;
+faculty.sort((a, b) => surname(a.data.name).localeCompare(surname(b.data.name)));
 ---
 
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content="University at Albany Department of Chemistry faculty and research groups." />
+    <title>Department of Chemistry | University at Albany</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="department-header" role="banner"><h1>Department of Chemistry</h1></header>
+    <main id="main-content">
+      <div class="main-container">
+        <section class="hero" aria-labelledby="faculty-heading">
+          <h1 id="faculty-heading">Faculty and research groups</h1>
+          <p class="tagline">Explore chemistry faculty and managed lab sites at the University at Albany.</p>
+        </section>
+        <ul class="faculty-list">
+          {faculty.map((person) => {
+            const href = person.data.type === 'managed' ? `/${person.data.slug}/` : person.data.url;
+            const external = person.data.type !== 'managed';
+            return (
+              <li>
+                <h2>{external && href ? <a href={href} target="_blank" rel="noopener noreferrer">{person.data.name}</a> : href ? <a href={href}>{person.data.name}</a> : <span>{person.data.name}</span>}</h2>
+                {person.data.area && <p>{person.data.area}</p>}
+                {external && <p class="external-marker">External {person.data.type === 'redirect' ? 'redirect' : 'independent'} profile</p>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </main>
+    <footer class="site-footer" role="contentinfo"><div class="footer-inner"><span>University at Albany Department of Chemistry</span></div></footer>
+  </body>
 </html>
