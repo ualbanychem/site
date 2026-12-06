@@ -3,8 +3,8 @@ backend:
   name: github
   repo: ualbanychem/site
   branch: main
-# base_url: https://auth.ualbanychem.org
-# auth_endpoint: auth
+  base_url: https://auth.ualbanychem.org
+  auth_endpoint: auth
 local_backend: true
 
 media_folder: public/_template/uploads
