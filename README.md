@@ -67,3 +67,5 @@ npm run dev
 ```
 
 Open `/feldblyum/admin/` during local development. `local_backend: true` in each editor configuration allows local Git-free editing when `npx decap-server` is running.
+
+Live at https://ualbanychem.org
