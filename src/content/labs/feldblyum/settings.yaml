@@ -1,9 +1,10 @@
 group_name: Jeremy Feldblyum Lab
 pi: Jeremy Feldblyum
 tagline: Placeholder lab description
-primary_color: "#46166b"
-logo: "/feldblyum/uploads/logo-placeholder.svg"
-banner: "/feldblyum/uploads/banner-placeholder.jpg"
+primary_color: "#47156a"
+logo: /feldblyum/uploads/ualbany-minerva-left.jpg
+theme: simple
+banner: /feldblyum/uploads/banner-placeholder.jpg
 contact_email: placeholder@example.com
 address: |
   University at Albany
@@ -12,3 +13,11 @@ address: |
 links:
   - label: University at Albany
     url: https://www.albany.edu/
+navigation:
+  home: true
+  research: true
+  people: true
+  publications: true
+  news: true
+  join: true
+  contact: true

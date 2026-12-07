@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { labThemeIds } from './data/labThemes';
 
 const generatedId = ({ entry }: { entry: string }) =>
   entry.replace(/\.(md|yaml)$/, '');
@@ -30,6 +31,7 @@ const labSettings = defineCollection({
     tagline: z.string().optional(),
     primary_color: z.string().optional(),
     logo: z.string().optional(),
+    theme: z.enum(labThemeIds).optional(),
     banner: z.string().optional(),
     contact_email: z.string().optional(),
     address: z.string().optional(),
@@ -37,6 +39,15 @@ const labSettings = defineCollection({
       label: z.string(),
       url: z.string(),
     })).optional(),
+    navigation: z.object({
+      home: z.boolean().optional(),
+      research: z.boolean().optional(),
+      people: z.boolean().optional(),
+      publications: z.boolean().optional(),
+      news: z.boolean().optional(),
+      join: z.boolean().optional(),
+      contact: z.boolean().optional(),
+    }).optional(),
   }),
 });
 

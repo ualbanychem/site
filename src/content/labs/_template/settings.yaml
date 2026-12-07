@@ -2,7 +2,8 @@ group_name: _template Lab
 pi: Placeholder PI
 tagline: Placeholder lab tagline
 primary_color: "#46166b"
-logo: "/_template/uploads/logo-placeholder.svg"
+logo: /branding/ualbany/informal-left-gold-white.jpg
+theme: simple
 banner: "/_template/uploads/banner-placeholder.jpg"
 contact_email: placeholder@example.com
 address: |
@@ -12,3 +13,11 @@ address: |
 links:
   - label: University at Albany
     url: https://www.albany.edu/
+navigation:
+  home: true
+  research: true
+  people: true
+  publications: true
+  news: true
+  join: true
+  contact: true

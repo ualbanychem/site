@@ -1,0 +1,37 @@
+---
+import LabLayout from '../../layouts/LabLayout.astro';
+import { labThemeIds, labThemeInfo } from '../../data/labThemes';
+
+const settings = {
+  group_name: 'UAlbany Chemistry Lab',
+  primary_color: '#47156a',
+  logo: '/branding/ualbany/informal-left-gold-white.jpg',
+  theme: 'simple' as const,
+  navigation: {
+    home: false,
+    research: false,
+    people: false,
+    publications: false,
+    news: false,
+    join: false,
+    contact: false,
+  },
+};
+---
+
+<LabLayout slug="template-previews" settings={settings} title="Website Template Previews" preview>
+  <section class="hero">
+    <h1>Website Template Previews</h1>
+    <p class="tagline">Choose a visual style for a managed lab website.</p>
+    <p>Each preview uses the same example text, page sections, and bright red image placeholders. Only the layout and visual styling change.</p>
+  </section>
+  <div class="template-preview-choice-grid">
+    {labThemeIds.map((theme) => (
+      <a class="template-preview-choice" href={`/template-previews/${theme}/`}>
+        <h2>{labThemeInfo[theme].label}</h2>
+        <p>{labThemeInfo[theme].description}</p>
+        <span>View this preview</span>
+      </a>
+    ))}
+  </div>
+</LabLayout>

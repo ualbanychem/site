@@ -1,0 +1,23 @@
+---
+import { labThemeIds, labThemeInfo, type LabTheme } from '../data/labThemes';
+import { templatePreviewPageLabels, type TemplatePreviewPage } from '../data/templatePreviewPages';
+
+interface Props {
+  theme: LabTheme;
+  page: TemplatePreviewPage;
+}
+
+const { theme, page } = Astro.props;
+const pagePath = page === 'home' ? '' : `${page}/`;
+---
+
+<div class="template-preview-picker">
+  <p><strong>Same example content on every template.</strong> Viewing the {templatePreviewPageLabels[page]} page.</p>
+  <nav aria-label="Choose a template preview">
+    {labThemeIds.map((option) => (
+      <a href={`/template-previews/${option}/${pagePath}`} aria-current={option === theme ? 'page' : undefined}>
+        {labThemeInfo[option].label}
+      </a>
+    ))}
+  </nav>
+</div>

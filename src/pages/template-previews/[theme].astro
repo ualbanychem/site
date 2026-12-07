@@ -1,0 +1,26 @@
+---
+import LabLayout from '../../layouts/LabLayout.astro';
+import TemplatePreviewPicker from '../../components/TemplatePreviewPicker.astro';
+import TemplatePreviewContent from '../../components/TemplatePreviewContent.astro';
+import { labThemeIds, labThemeInfo, type LabTheme } from '../../data/labThemes';
+
+export function getStaticPaths() {
+  return labThemeIds.map((theme) => ({
+    params: { theme },
+    props: { theme },
+  }));
+}
+
+const { theme } = Astro.props as { theme: LabTheme };
+const settings = {
+  group_name: 'Jeremy Feldblyum Lab',
+  primary_color: '#47156a',
+  logo: '/branding/ualbany/informal-left-gold-white.jpg',
+  theme,
+};
+---
+
+<LabLayout slug="feldblyum" settings={settings} title={`${labThemeInfo[theme].label} Template Preview | Home`} preview>
+  <TemplatePreviewPicker theme={theme} page="home" />
+  <TemplatePreviewContent page="home" />
+</LabLayout>

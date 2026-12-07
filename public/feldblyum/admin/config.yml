@@ -32,6 +32,31 @@ collections:
             fields:
               - { label: Label, name: label, widget: string }
               - { label: URL, name: url, widget: string }
+          - label: Navigation Settings
+            name: navigation
+            widget: object
+            required: false
+            hint: Hiding a link does not disable the page.
+            fields:
+              - { label: Show Home, name: home, widget: boolean, required: false, default: true }
+              - { label: Show Research, name: research, widget: boolean, required: false, default: true }
+              - { label: Show People, name: people, widget: boolean, required: false, default: true }
+              - { label: Show Publications, name: publications, widget: boolean, required: false, default: true }
+              - { label: Show News, name: news, widget: boolean, required: false, default: true }
+              - { label: Show Join, name: join, widget: boolean, required: false, default: true }
+              - { label: Show Contact, name: contact, widget: boolean, required: false, default: true }
+          - label: Website Template
+            name: theme
+            widget: select
+            required: false
+            default: simple
+            hint: Choose a visual style; the pages and their content stay the same.
+            options:
+              - { label: Simple, value: simple }
+              - { label: Editorial, value: editorial }
+              - { label: Modern Grid, value: modern }
+              - { label: Bold UAlbany, value: bold }
+              - { label: Classic Academic, value: classic }
       - name: home
         label: Home Page
         file: src/content/labs/feldblyum/pages/home.md

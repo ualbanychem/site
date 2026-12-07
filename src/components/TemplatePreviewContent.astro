@@ -1,0 +1,151 @@
+---
+import type { TemplatePreviewPage } from '../data/templatePreviewPages';
+
+interface Props {
+  page: TemplatePreviewPage;
+}
+
+const { page } = Astro.props;
+
+const researchTopics = [
+  { title: 'Molecular Design', text: 'How molecular structure shapes chemical behavior.' },
+  { title: 'Materials Discovery', text: 'Designing materials with useful new properties.' },
+  { title: 'Chemical Measurement', text: 'Developing ways to observe complex systems.' },
+];
+
+const people = [
+  { name: 'Alex Morgan', role: 'Principal Investigator' },
+  { name: 'Sam Rivera', role: 'Postdoctoral Researcher' },
+  { name: 'Taylor Chen', role: 'Graduate Researcher' },
+  { name: 'Jordan Patel', role: 'Graduate Researcher' },
+  { name: 'Casey Brooks', role: 'Undergraduate Researcher' },
+  { name: 'Riley Kim', role: 'Undergraduate Researcher' },
+];
+
+const publications = [
+  { title: 'A sample title for a recent publication', authors: 'A. Morgan, S. Rivera, and T. Chen', journal: 'Journal of Example Chemistry', year: 2026 },
+  { title: 'A second example showing a longer publication title', authors: 'J. Patel and A. Morgan', journal: 'Materials Research Letters', year: 2025 },
+];
+
+const newsItems = [
+  { title: 'A recent lab announcement', date: 'October 14, 2026' },
+  { title: 'A student presentation or award', date: 'September 2, 2026' },
+];
+---
+
+{page === 'home' && (
+  <section class="hero">
+    <h1>Jeremy Feldblyum Lab</h1>
+    <p class="tagline">Exploring chemistry through molecular design and materials discovery.</p>
+    <p>Our group studies how molecular structure and chemical environments shape useful materials and reactions.</p>
+  </section>
+)}
+
+{page === 'research' && (
+  <>
+    <header class="hero">
+      <h1>Research</h1>
+      <p class="tagline">Exploring molecular design, materials discovery, and chemical measurement.</p>
+    </header>
+    <article class="prose">
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus interdum felis vitae lectus varius, non tempor massa luctus. Curabitur vitae justo sed purus euismod malesuada. Integer at orci sit amet ipsum convallis tincidunt. Suspendisse potenti. Aenean nec neque sed erat tincidunt tincidunt. Donec commodo, nisl ut facilisis consequat, odio nibh feugiat lorem, eget porttitor velit sapien vel augue. Nullam interdum, justo a interdum dignissim, augue magna sodales mi, at faucibus nunc orci non sapien. Proin tincidunt neque ut libero consequat, at tincidunt orci cursus. Mauris euismod, erat at scelerisque suscipit, neque nisl lacinia magna, non condimentum lectus ipsum sed augue.</p>
+    </article>
+    <div class="card-grid">
+      {researchTopics.map((topic) => (
+        <article class="card research-card">
+          <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${topic.title} image placeholder`}>
+            <span>RESEARCH IMAGE</span>
+          </div>
+          <h2>{topic.title}</h2>
+          <p>{topic.text}</p>
+        </article>
+      ))}
+    </div>
+  </>
+)}
+
+{page === 'people' && (
+  <>
+    <header class="hero">
+      <h1>People</h1>
+      <p class="tagline">Meet the researchers in our group.</p>
+    </header>
+    <div class="card-grid person-grid">
+      {people.map((person) => (
+        <article class="card person-card">
+          <div class="template-image-placeholder template-image-placeholder--portrait" role="img" aria-label={`Portrait placeholder for ${person.name}`}>
+            <span>PORTRAIT</span>
+          </div>
+          <h2>{person.name}</h2>
+          <p>{person.role}</p>
+          <p>A short biography can go here.</p>
+        </article>
+      ))}
+    </div>
+  </>
+)}
+
+{page === 'publications' && (
+  <>
+    <header class="hero">
+      <h1>Selected Publications</h1>
+      <p class="tagline">A few examples from the group's recent work.</p>
+    </header>
+    {publications.map((publication) => (
+      <article class="publication">
+        <p><strong>{publication.title}</strong></p>
+        <p>{publication.authors}</p>
+        <p>{publication.journal}, {publication.year}.</p>
+      </article>
+    ))}
+  </>
+)}
+
+{page === 'news' && (
+  <>
+    <header class="hero">
+      <h1>News</h1>
+      <p class="tagline">Recent announcements and updates from the lab.</p>
+    </header>
+    <div class="card-grid">
+      {newsItems.map((item) => (
+        <article class="card preview-news-card">
+          <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${item.title} image placeholder`}>
+            <span>NEWS IMAGE</span>
+          </div>
+          <time>{item.date}</time>
+          <h2>{item.title}</h2>
+        </article>
+      ))}
+    </div>
+  </>
+)}
+
+{page === 'join' && (
+  <>
+    <header class="hero">
+      <h1>Join the Lab</h1>
+      <p class="tagline">Interested in working with us?</p>
+    </header>
+    <article class="prose">
+      <p>We welcome curious students interested in molecular design, materials discovery, and experimental chemistry.</p>
+      <p>To ask about research opportunities, send a brief introduction and your areas of interest.</p>
+      <p><a href="mailto:example@albany.edu">Contact the lab</a></p>
+    </article>
+  </>
+)}
+
+{page === 'contact' && (
+  <>
+    <header class="hero">
+      <h1>Contact</h1>
+      <p class="tagline">Get in touch with the Feldblyum Lab.</p>
+    </header>
+    <address>
+      Department of Chemistry<br />
+      University at Albany<br />
+      Albany, NY
+    </address>
+    <p><a href="mailto:example@albany.edu">example@albany.edu</a></p>
+  </>
+)}
