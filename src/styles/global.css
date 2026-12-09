@@ -732,6 +732,167 @@ body[data-template="feldblyum"] .university-brand img {
   max-height: 3rem;
 }
 
+body[data-template="mosaic"] {
+  background: #ffffff;
+  color: #242424;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body[data-template="mosaic"] .site-header {
+  border-bottom: 1px solid #ece8e8;
+  background: #ffffff;
+  color: #242424;
+}
+
+body[data-template="mosaic"] .header-inner {
+  min-height: 0;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1.6rem;
+}
+
+body[data-template="mosaic"] .brand {
+  border-bottom: 0.28rem solid #941b26;
+  padding-bottom: 0.25rem;
+  color: #941b26;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body[data-template="mosaic"] .brand img {
+  display: none;
+}
+
+body[data-template="mosaic"] .lab-nav {
+  margin-left: 0;
+}
+
+body[data-template="mosaic"] .lab-nav ul {
+  justify-content: flex-end;
+  gap: 0.25rem 0.6rem;
+}
+
+body[data-template="mosaic"] .lab-nav a {
+  padding: 0.4rem 0.45rem;
+  color: #292929;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+body[data-template="mosaic"] .lab-nav a[aria-current="page"],
+body[data-template="mosaic"] .lab-nav a:hover {
+  color: #941b26;
+}
+
+body[data-template="mosaic"] .lab-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+body[data-template="mosaic"] .main-container {
+  width: min(1200px, calc(100% - 2rem));
+  padding-block: 2.5rem 4rem;
+}
+
+body[data-template="mosaic"] .hero {
+  margin-bottom: 2.5rem;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+
+body[data-template="mosaic"] .hero h1 {
+  color: #941b26;
+  font-size: clamp(2.1rem, 5vw, 3.5rem);
+  font-weight: 650;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+body[data-template="mosaic"] .tagline {
+  color: #5e5555;
+}
+
+body[data-template="mosaic"] .preview-home-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+body[data-template="mosaic"] .preview-home-tile {
+  display: block;
+  color: #941b26;
+  text-align: center;
+  text-decoration: none;
+}
+
+body[data-template="mosaic"] .preview-home-tile-image {
+  width: 100%;
+  aspect-ratio: 1.35;
+  transition: filter 180ms ease;
+}
+
+body[data-template="mosaic"] .preview-home-tile:hover .preview-home-tile-image {
+  filter: brightness(0.88);
+}
+
+body[data-template="mosaic"] .preview-home-tile-title {
+  display: block;
+  padding-top: 0.75rem;
+  font-size: clamp(1.1rem, 2vw, 1.65rem);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+body[data-template="mosaic"] .template-preview-picker {
+  border-color: #eee7e7;
+  border-radius: 0;
+  background: #ffffff;
+}
+
+body[data-template="mosaic"] .template-preview-picker a {
+  border-radius: 0;
+  background: #f7f3f3;
+  color: #941b26;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+}
+
+body[data-template="mosaic"] .template-preview-picker a[aria-current="page"] {
+  background: #941b26;
+  color: #ffffff;
+}
+
+body[data-template="mosaic"] .card {
+  border: 0;
+  border-radius: 0;
+  background: #f8f7f6;
+  box-shadow: none;
+}
+
+body[data-template="mosaic"] .section-title {
+  border-color: #941b26;
+}
+
+body[data-template="mosaic"] .site-footer {
+  border-top: 1px solid #ece8e8;
+  background: #ffffff;
+  color: #4a4545;
+}
+
+body[data-template="mosaic"] .university-brand img {
+  max-width: 10rem;
+  max-height: 2.75rem;
+}
+
 @media (max-width: 960px) {
   .header-inner {
     align-items: flex-start;
@@ -741,9 +902,17 @@ body[data-template="feldblyum"] .university-brand img {
   .lab-nav {
     margin-left: 0;
   }
+
+  body[data-template="mosaic"] .lab-nav ul {
+    justify-content: flex-start;
+  }
 }
 
 @media (max-width: 720px) {
+  body[data-template="mosaic"] .preview-home-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .news-list li {
     grid-template-columns: 1fr;
   }

@@ -5,6 +5,7 @@ export const labThemeIds = [
   'bold',
   'classic',
   'feldblyum',
+  'mosaic',
 ] as const;
 
 export type LabTheme = (typeof labThemeIds)[number];
@@ -41,6 +42,11 @@ export const labThemeInfo: Record<
   feldblyum: {
     label: 'Feldblyum Lab',
     description: 'A clean lab-site style with a purple gradient menu and gold accents.',
+    universityLogo: '/branding/ualbany/formal-left-purple-black.png',
+  },
+  mosaic: {
+    label: 'Photo Mosaic',
+    description: 'An airy, image-led home page with understated red accents.',
     universityLogo: '/branding/ualbany/formal-left-purple-black.png',
   },
 };

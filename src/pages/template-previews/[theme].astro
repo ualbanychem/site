@@ -2,6 +2,7 @@
 import LabLayout from '../../layouts/LabLayout.astro';
 import TemplatePreviewPicker from '../../components/TemplatePreviewPicker.astro';
 import TemplatePreviewContent from '../../components/TemplatePreviewContent.astro';
+import TemplatePreviewHomeTiles from '../../components/TemplatePreviewHomeTiles.astro';
 import { labThemeIds, labThemeInfo, type LabTheme } from '../../data/labThemes';
 
 export function getStaticPaths() {
@@ -23,4 +24,5 @@ const settings = {
 <LabLayout slug="feldblyum" settings={settings} title={`${labThemeInfo[theme].label} Template Preview | Home`} preview previewPage="home">
   <TemplatePreviewPicker theme={theme} page="home" />
   <TemplatePreviewContent page="home" />
+  {theme === 'mosaic' && <TemplatePreviewHomeTiles theme={theme} />}
 </LabLayout>
