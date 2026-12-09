@@ -27,9 +27,10 @@ interface Props {
   title: string;
   banner?: string;
   preview?: boolean;
+  previewPage?: keyof Settings['navigation'];
 }
 
-const { slug, settings, title, banner, preview = false } = Astro.props;
+const { slug, settings, title, banner, preview = false, previewPage } = Astro.props;
 
 const normalizeHex = (value?: string) => {
   if (!value) return '#46166b';
@@ -81,13 +82,13 @@ const navigationHref = (key: keyof typeof navigation) =>
         {Object.values(navigation).some(Boolean) && (
           <nav class="lab-nav" aria-label="Lab navigation">
             <ul>
-              {navigation.home && <li><a href={navigationHref('home')}>Home</a></li>}
-              {navigation.research && <li><a href={navigationHref('research')}>Research</a></li>}
-              {navigation.people && <li><a href={navigationHref('people')}>People</a></li>}
-              {navigation.publications && <li><a href={navigationHref('publications')}>Publications</a></li>}
-              {navigation.news && <li><a href={navigationHref('news')}>News</a></li>}
-              {navigation.join && <li><a href={navigationHref('join')}>Join</a></li>}
-              {navigation.contact && <li><a href={navigationHref('contact')}>Contact</a></li>}
+              {navigation.home && <li><a href={navigationHref('home')} aria-current={preview && previewPage === 'home' ? 'page' : undefined}>Home</a></li>}
+              {navigation.research && <li><a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Research</a></li>}
+              {navigation.people && <li><a href={navigationHref('people')} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>People</a></li>}
+              {navigation.publications && <li><a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publications</a></li>}
+              {navigation.news && <li><a href={navigationHref('news')} aria-current={preview && previewPage === 'news' ? 'page' : undefined}>News</a></li>}
+              {navigation.join && <li><a href={navigationHref('join')} aria-current={preview && previewPage === 'join' ? 'page' : undefined}>Join</a></li>}
+              {navigation.contact && <li><a href={navigationHref('contact')} aria-current={preview && previewPage === 'contact' ? 'page' : undefined}>Contact</a></li>}
             </ul>
           </nav>
         )}

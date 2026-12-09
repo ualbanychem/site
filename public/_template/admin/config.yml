@@ -58,6 +58,7 @@ collections:
               - { label: Modern Grid, value: modern }
               - { label: Bold UAlbany, value: bold }
               - { label: Classic Academic, value: classic }
+              - { label: Feldblyum Lab, value: feldblyum }
       - name: home
         label: Home Page
         file: src/content/labs/_template/pages/home.md

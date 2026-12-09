@@ -591,6 +591,147 @@ body[data-template="classic"] .card {
   border-radius: 0;
 }
 
+body[data-template="feldblyum"] {
+  background: #ffffff;
+  color: #202124;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body[data-template="feldblyum"] .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 0;
+  background: #47156a;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(32, 18, 48, 0.18);
+}
+
+body[data-template="feldblyum"] .header-inner {
+  min-height: 0;
+  justify-content: space-between;
+  padding-block: 0.65rem;
+}
+
+body[data-template="feldblyum"] .brand {
+  gap: 0.75rem;
+  color: #ffffff;
+  font-size: 1.1rem;
+}
+
+body[data-template="feldblyum"] .brand img {
+  max-width: 9rem;
+  max-height: 2.8rem;
+}
+
+body[data-template="feldblyum"] .lab-nav {
+  margin-left: auto;
+  border-radius: 0.25rem;
+  padding: 0.15rem;
+  background: linear-gradient(110deg, #583082, #8759ac);
+}
+
+body[data-template="feldblyum"] .lab-nav ul {
+  gap: 0.2rem;
+}
+
+body[data-template="feldblyum"] .lab-nav a {
+  display: block;
+  border-radius: 0.2rem;
+  padding: 0.45rem 0.55rem;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body[data-template="feldblyum"] .lab-nav a[aria-current="page"] {
+  color: #ffbf19;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+body[data-template="feldblyum"] .lab-nav a:hover {
+  color: #ffff00;
+}
+
+body[data-template="feldblyum"] .main-container {
+  width: min(1120px, calc(100% - 2rem));
+  padding-block: 2rem 3rem;
+}
+
+body[data-template="feldblyum"] .hero {
+  margin-bottom: 1.75rem;
+  border-bottom: 2px solid #583082;
+  padding: 0 0 1.25rem;
+  text-align: center;
+}
+
+body[data-template="feldblyum"] .hero h1 {
+  color: #222222;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 500;
+}
+
+body[data-template="feldblyum"] .tagline {
+  color: #4b4450;
+}
+
+body[data-template="feldblyum"] .template-preview-picker {
+  border-color: #e4dce9;
+  border-radius: 0.2rem;
+}
+
+body[data-template="feldblyum"] .template-preview-picker a {
+  border-radius: 0.2rem;
+  background: #f2eef5;
+  color: #583082;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body[data-template="feldblyum"] .template-preview-picker a[aria-current="page"] {
+  background: #583082;
+  color: #ffbf19;
+}
+
+body[data-template="feldblyum"] .card {
+  border: 0;
+  border-top: 3px solid #583082;
+  border-bottom: 3px solid #583082;
+  border-radius: 0.2rem;
+  background: #f8f8f7;
+  box-shadow: none;
+}
+
+body[data-template="feldblyum"] .section-title {
+  border-color: #583082;
+  color: #222222;
+}
+
+body[data-template="feldblyum"] a {
+  color: #583082;
+}
+
+body[data-template="feldblyum"] .template-preview-picker a {
+  color: #583082;
+}
+
+body[data-template="feldblyum"] .lab-nav a[aria-current="page"] {
+  color: #ffbf19;
+}
+
+body[data-template="feldblyum"] .site-footer {
+  border-top: 3px solid #583082;
+  background: #ffffff;
+  color: #202124;
+}
+
+body[data-template="feldblyum"] .university-brand img {
+  max-width: 10rem;
+  max-height: 3rem;
+}
+
 @media (max-width: 960px) {
   .header-inner {
     align-items: flex-start;
