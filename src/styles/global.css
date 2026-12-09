@@ -739,9 +739,13 @@ body[data-template="mosaic"] {
 }
 
 body[data-template="mosaic"] .site-header {
-  border-bottom: 1px solid #ece8e8;
+  border-bottom: 3px solid #e6b422;
   background: #ffffff;
   color: #242424;
+}
+
+body[data-template="mosaic"] a {
+  color: #47156a;
 }
 
 body[data-template="mosaic"] .header-inner {
@@ -752,9 +756,9 @@ body[data-template="mosaic"] .header-inner {
 }
 
 body[data-template="mosaic"] .brand {
-  border-bottom: 0.28rem solid #941b26;
+  border-bottom: 0.28rem solid #e6b422;
   padding-bottom: 0.25rem;
-  color: #941b26;
+  color: #47156a;
   font-size: clamp(1.25rem, 2.4vw, 2rem);
   font-weight: 750;
   letter-spacing: 0.1em;
@@ -786,13 +790,14 @@ body[data-template="mosaic"] .lab-nav a {
 
 body[data-template="mosaic"] .lab-nav a[aria-current="page"],
 body[data-template="mosaic"] .lab-nav a:hover {
-  color: #941b26;
+  color: #47156a;
 }
 
 body[data-template="mosaic"] .lab-nav a[aria-current="page"] {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
+  text-decoration-color: #e6b422;
 }
 
 body[data-template="mosaic"] .main-container {
@@ -808,7 +813,7 @@ body[data-template="mosaic"] .hero {
 }
 
 body[data-template="mosaic"] .hero h1 {
-  color: #941b26;
+  color: #47156a;
   font-size: clamp(2.1rem, 5vw, 3.5rem);
   font-weight: 650;
   letter-spacing: 0.035em;
@@ -827,7 +832,7 @@ body[data-template="mosaic"] .preview-home-tiles {
 
 body[data-template="mosaic"] .preview-home-tile {
   display: block;
-  color: #941b26;
+  color: #47156a;
   text-align: center;
   text-decoration: none;
 }
@@ -848,6 +853,7 @@ body[data-template="mosaic"] .preview-home-tile-title {
   font-size: clamp(1.1rem, 2vw, 1.65rem);
   font-weight: 400;
   letter-spacing: 0.14em;
+  text-decoration-color: #e6b422;
   text-transform: uppercase;
 }
 
@@ -860,30 +866,32 @@ body[data-template="mosaic"] .template-preview-picker {
 body[data-template="mosaic"] .template-preview-picker a {
   border-radius: 0;
   background: #f7f3f3;
-  color: #941b26;
+  color: #47156a;
   font-family: Arial, Helvetica, sans-serif;
   font-size: 0.85rem;
   letter-spacing: 0.03em;
 }
 
 body[data-template="mosaic"] .template-preview-picker a[aria-current="page"] {
-  background: #941b26;
+  border-bottom: 2px solid #e6b422;
+  background: #47156a;
   color: #ffffff;
 }
 
 body[data-template="mosaic"] .card {
   border: 0;
+  border-bottom: 3px solid #e6b422;
   border-radius: 0;
   background: #f8f7f6;
   box-shadow: none;
 }
 
 body[data-template="mosaic"] .section-title {
-  border-color: #941b26;
+  border-color: #47156a;
 }
 
 body[data-template="mosaic"] .site-footer {
-  border-top: 1px solid #ece8e8;
+  border-top: 3px solid #e6b422;
   background: #ffffff;
   color: #4a4545;
 }

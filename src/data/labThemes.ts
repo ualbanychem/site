@@ -46,7 +46,7 @@ export const labThemeInfo: Record<
   },
   mosaic: {
     label: 'Photo Mosaic',
-    description: 'An airy, image-led home page with understated red accents.',
+    description: 'An airy, image-led home page with UAlbany purple and gold accents.',
     universityLogo: '/branding/ualbany/formal-left-purple-black.png',
   },
 };
