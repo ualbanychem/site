@@ -1,5 +1,7 @@
 export const templatePreviewPageIds = [
   'research',
+  'facilities',
+  'instrumentation',
   'people',
   'publications',
   'news',
@@ -12,6 +14,8 @@ export type TemplatePreviewPage = 'home' | (typeof templatePreviewPageIds)[numbe
 export const templatePreviewPageLabels: Record<TemplatePreviewPage, string> = {
   home: 'Home',
   research: 'Research',
+  facilities: 'Facilities',
+  instrumentation: 'Instrumentation',
   people: 'People',
   publications: 'Publications',
   news: 'News',

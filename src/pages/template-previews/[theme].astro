@@ -16,7 +16,9 @@ const { theme } = Astro.props as { theme: LabTheme };
 const settings = {
   group_name: 'Jeremy Feldblyum Lab',
   primary_color: '#47156a',
-  logo: '/branding/ualbany/informal-left-gold-white.jpg',
+  logo: theme === 'feldblyum' || theme === 'celestial'
+    ? '/branding/ualbany/informal-left-gold-white-transparent.png'
+    : '/branding/ualbany/formal-left-purple-black.png',
   theme,
 };
 ---

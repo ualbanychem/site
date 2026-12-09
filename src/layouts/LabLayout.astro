@@ -13,6 +13,8 @@ interface Settings {
   navigation?: {
     home?: boolean;
     research?: boolean;
+    facilities?: boolean;
+    instrumentation?: boolean;
     people?: boolean;
     publications?: boolean;
     news?: boolean;
@@ -46,11 +48,13 @@ const blue = rgb & 255;
 const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
 const textColor = luminance > 0.64 ? '#111111' : '#ffffff';
 const groupName = settings.group_name || `${slug} Lab`;
-const theme = settings.theme || 'simple';
+const theme = settings.theme || 'feldblyum';
 const universityLogo = labThemeInfo[theme].universityLogo;
 const navigation = {
   home: settings.navigation?.home !== false,
   research: settings.navigation?.research !== false,
+  facilities: settings.navigation?.facilities !== false,
+  instrumentation: settings.navigation?.instrumentation !== false,
   people: settings.navigation?.people !== false,
   publications: settings.navigation?.publications !== false,
   news: settings.navigation?.news !== false,
@@ -74,7 +78,7 @@ const navigationHref = (key: keyof typeof navigation) =>
   <body data-template={theme} style={`--lab-primary: ${primary}; --lab-text: ${textColor};`}>
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header" role="banner">
-      <div class="header-inner">
+      <div class="header-inner" id="top">
         <a class="brand" href={preview ? '/template-previews/' : `/${slug}/`}>
           <img src={settings.logo || '/favicon.svg'} alt="" />
           <span>{groupName}</span>
@@ -84,6 +88,8 @@ const navigationHref = (key: keyof typeof navigation) =>
             <ul>
               {navigation.home && <li><a href={navigationHref('home')} aria-current={preview && previewPage === 'home' ? 'page' : undefined}>Home</a></li>}
               {navigation.research && <li><a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Research</a></li>}
+              {navigation.facilities && <li><a href={navigationHref('facilities')} aria-current={preview && previewPage === 'facilities' ? 'page' : undefined}>Facilities</a></li>}
+              {navigation.instrumentation && <li><a href={navigationHref('instrumentation')} aria-current={preview && previewPage === 'instrumentation' ? 'page' : undefined}>Instrumentation</a></li>}
               {navigation.people && <li><a href={navigationHref('people')} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>People</a></li>}
               {navigation.publications && <li><a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publications</a></li>}
               {navigation.news && <li><a href={navigationHref('news')} aria-current={preview && previewPage === 'news' ? 'page' : undefined}>News</a></li>}
@@ -107,6 +113,7 @@ const navigationHref = (key: keyof typeof navigation) =>
           <img src={universityLogo} alt="" />
           <span>University at Albany Department of Chemistry</span>
         </a>
+        <a class="back-to-top" href="#top">Back to top ↑</a>
       </div>
     </footer>
   </body>

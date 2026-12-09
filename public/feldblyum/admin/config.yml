@@ -40,6 +40,8 @@ collections:
             fields:
               - { label: Show Home, name: home, widget: boolean, required: false, default: true }
               - { label: Show Research, name: research, widget: boolean, required: false, default: true }
+              - { label: Show Facilities, name: facilities, widget: boolean, required: false, default: true }
+              - { label: Show Instrumentation, name: instrumentation, widget: boolean, required: false, default: true }
               - { label: Show People, name: people, widget: boolean, required: false, default: true }
               - { label: Show Publications, name: publications, widget: boolean, required: false, default: true }
               - { label: Show News, name: news, widget: boolean, required: false, default: true }
@@ -49,20 +51,27 @@ collections:
             name: theme
             widget: select
             required: false
-            default: simple
+            default: feldblyum
             hint: Choose a visual style; the pages and their content stay the same.
             options:
-              - { label: Simple, value: simple }
-              - { label: Editorial, value: editorial }
-              - { label: Modern Grid, value: modern }
-              - { label: Bold UAlbany, value: bold }
-              - { label: Classic Academic, value: classic }
               - { label: Feldblyum Lab, value: feldblyum }
               - { label: Photo Mosaic, value: mosaic }
               - { label: Celestial, value: celestial }
       - name: home
         label: Home Page
         file: src/content/labs/feldblyum/pages/home.md
+        fields:
+          - { label: Title, name: title, widget: string, required: false }
+          - { label: Body, name: body, widget: markdown }
+      - name: facilities
+        label: Facilities Page
+        file: src/content/labs/feldblyum/pages/facilities.md
+        fields:
+          - { label: Title, name: title, widget: string, required: false }
+          - { label: Body, name: body, widget: markdown }
+      - name: instrumentation
+        label: Instrumentation Page
+        file: src/content/labs/feldblyum/pages/instrumentation.md
         fields:
           - { label: Title, name: title, widget: string, required: false }
           - { label: Body, name: body, widget: markdown }

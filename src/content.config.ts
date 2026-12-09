@@ -42,6 +42,8 @@ const labSettings = defineCollection({
     navigation: z.object({
       home: z.boolean().optional(),
       research: z.boolean().optional(),
+      facilities: z.boolean().optional(),
+      instrumentation: z.boolean().optional(),
       people: z.boolean().optional(),
       publications: z.boolean().optional(),
       news: z.boolean().optional(),

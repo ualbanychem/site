@@ -13,6 +13,16 @@ const researchTopics = [
   { title: 'Chemical Measurement', text: 'Developing ways to observe complex systems.' },
 ];
 
+const facilityExamples = [
+  { title: 'Research spaces', text: 'Describe the laboratory spaces and shared facilities available to your group.' },
+  { title: 'Access information', text: 'Share visitor, collaborator, and safety details for using these spaces.' },
+];
+
+const instrumentExamples = [
+  { title: 'Instrument name', text: 'Describe an instrument, its capabilities, and the kinds of samples it supports.' },
+  { title: 'Access and training', text: 'Explain how group members and collaborators can request access or training.' },
+];
+
 const people = [
   { name: 'Alex Morgan', role: 'Principal Investigator' },
   { name: 'Sam Rivera', role: 'Postdoctoral Researcher' },
@@ -58,6 +68,46 @@ const newsItems = [
           </div>
           <h2>{topic.title}</h2>
           <p>{topic.text}</p>
+        </article>
+      ))}
+    </div>
+  </>
+)}
+
+{page === 'facilities' && (
+  <>
+    <header class="hero">
+      <h1>Facilities</h1>
+      <p class="tagline">Spaces and shared resources that support the group's work.</p>
+    </header>
+    <div class="card-grid">
+      {facilityExamples.map((item) => (
+        <article class="card">
+          <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${item.title} image placeholder`}>
+            <span>FACILITY IMAGE</span>
+          </div>
+          <h2>{item.title}</h2>
+          <p>{item.text}</p>
+        </article>
+      ))}
+    </div>
+  </>
+)}
+
+{page === 'instrumentation' && (
+  <>
+    <header class="hero">
+      <h1>Instrumentation</h1>
+      <p class="tagline">Tools and capabilities available to the group.</p>
+    </header>
+    <div class="card-grid">
+      {instrumentExamples.map((item) => (
+        <article class="card">
+          <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${item.title} image placeholder`}>
+            <span>INSTRUMENT IMAGE</span>
+          </div>
+          <h2>{item.title}</h2>
+          <p>{item.text}</p>
         </article>
       ))}
     </div>

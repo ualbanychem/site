@@ -3,7 +3,7 @@ pi: Jeremy Feldblyum
 tagline: Placeholder lab description
 primary_color: "#47156a"
 logo: /feldblyum/uploads/ualbany-minerva-left.jpg
-theme: simple
+theme: feldblyum
 banner: /feldblyum/uploads/banner-placeholder.jpg
 contact_email: placeholder@example.com
 address: |
@@ -16,6 +16,8 @@ links:
 navigation:
   home: true
   research: true
+  facilities: true
+  instrumentation: true
   people: true
   publications: true
   news: true

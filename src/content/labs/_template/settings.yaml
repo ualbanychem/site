@@ -3,7 +3,7 @@ pi: Placeholder PI
 tagline: Placeholder lab tagline
 primary_color: "#46166b"
 logo: /branding/ualbany/informal-left-gold-white.jpg
-theme: simple
+theme: feldblyum
 banner: "/_template/uploads/banner-placeholder.jpg"
 contact_email: placeholder@example.com
 address: |
@@ -16,6 +16,8 @@ links:
 navigation:
   home: true
   research: true
+  facilities: true
+  instrumentation: true
   people: true
   publications: true
   news: true
