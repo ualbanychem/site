@@ -6,6 +6,7 @@ export const labThemeIds = [
   'classic',
   'feldblyum',
   'mosaic',
+  'celestial',
 ] as const;
 
 export type LabTheme = (typeof labThemeIds)[number];
@@ -48,5 +49,10 @@ export const labThemeInfo: Record<
     label: 'Photo Mosaic',
     description: 'An airy, image-led home page with UAlbany purple and gold accents.',
     universityLogo: '/branding/ualbany/formal-left-purple-black.png',
+  },
+  celestial: {
+    label: 'Celestial',
+    description: 'An atmospheric, space-inspired hero with understated UAlbany accents and text-link navigation.',
+    universityLogo: '/branding/ualbany/informal-left-gold-white.jpg',
   },
 };

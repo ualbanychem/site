@@ -901,6 +901,154 @@ body[data-template="mosaic"] .university-brand img {
   max-height: 2.75rem;
 }
 
+body[data-template="celestial"] {
+  background: #f6f5f2;
+  color: #242532;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body[data-template="celestial"] .site-header {
+  border-bottom: 3px solid #e6b422;
+  background: #17172a;
+  color: #ffffff;
+}
+
+body[data-template="celestial"] .header-inner {
+  min-height: 0;
+  padding-block: 0.85rem;
+}
+
+body[data-template="celestial"] .brand {
+  gap: 0.75rem;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+body[data-template="celestial"] .brand img {
+  max-width: 9.5rem;
+  max-height: 2.8rem;
+}
+
+body[data-template="celestial"] .lab-nav ul {
+  gap: 0.2rem 1.1rem;
+}
+
+body[data-template="celestial"] .lab-nav a {
+  display: block;
+  border-bottom: 2px solid transparent;
+  padding: 0.35rem 0.05rem;
+  color: #f5f2ed;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+body[data-template="celestial"] .lab-nav a[aria-current="page"],
+body[data-template="celestial"] .lab-nav a:hover {
+  border-bottom-color: #e6b422;
+  color: #ffffff;
+}
+
+body[data-template="celestial"] .main-container {
+  width: min(1120px, calc(100% - 2rem));
+  padding-block: 1.5rem 2.5rem;
+}
+
+body[data-template="celestial"] .hero {
+  display: flex;
+  min-height: 21rem;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: 0;
+  border: 0;
+  border-bottom: 4px solid #e6b422;
+  border-radius: 0.2rem;
+  padding: clamp(2rem, 7vw, 5rem);
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(230, 180, 34, 0.2), transparent 34%),
+    radial-gradient(ellipse at 16% 95%, rgba(47, 105, 130, 0.55), transparent 45%),
+    linear-gradient(125deg, #17172a 8%, #47156a 58%, #183b52 100%);
+  color: #ffffff;
+  text-align: center;
+}
+
+body[data-template="celestial"] .hero h1 {
+  color: #ffffff;
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-weight: 400;
+  letter-spacing: 0.025em;
+}
+
+body[data-template="celestial"] .hero .tagline {
+  color: #f2e9db;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+}
+
+body[data-template="celestial"] .hero p:not(.tagline) {
+  max-width: 42rem;
+  margin: 0.85rem auto 0;
+  color: #f6f4f1;
+}
+
+body[data-template="celestial"] a {
+  color: #47156a;
+  text-decoration-color: #b98b11;
+}
+
+body[data-template="celestial"] a:hover {
+  color: #2e0d48;
+}
+
+body[data-template="celestial"] .template-preview-picker {
+  margin-bottom: 1.5rem;
+  border-color: #d9d5cf;
+  border-radius: 0.2rem;
+  background: #ffffff;
+}
+
+body[data-template="celestial"] .template-preview-picker a {
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #47156a;
+}
+
+body[data-template="celestial"] .template-preview-picker a[aria-current="page"] {
+  border-bottom-color: #e6b422;
+  background: transparent;
+  color: #47156a;
+}
+
+body[data-template="celestial"] .card {
+  border-color: #d9d5cf;
+  border-top: 3px solid #47156a;
+  border-radius: 0.2rem;
+  box-shadow: none;
+}
+
+body[data-template="celestial"] .section-title {
+  border-color: #e6b422;
+}
+
+body[data-template="celestial"] .site-footer {
+  border-top: 3px solid #e6b422;
+  background: #17172a;
+  color: #ffffff;
+}
+
+body[data-template="celestial"] .university-brand {
+  color: #ffffff;
+}
+
+body[data-template="celestial"] .university-brand img {
+  max-width: 10rem;
+  max-height: 3rem;
+}
+
 @media (max-width: 960px) {
   .header-inner {
     align-items: flex-start;
