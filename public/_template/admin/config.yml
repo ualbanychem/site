@@ -24,6 +24,16 @@ collections:
           - { label: Primary Color, name: primary_color, widget: string, required: false }
           - { label: Logo, name: logo, widget: string, required: false }
           - { label: Banner, name: banner, widget: string, required: false }
+          - label: Hero Images
+            name: hero_images
+            widget: list
+            required: false
+            min: 1
+            max: 3
+            hint: Add one, two, or three images. Each image links to the Research page.
+            fields:
+              - { label: Image, name: image, widget: image }
+          - { label: Show Alumni Section, name: show_alumni, widget: boolean, required: false, default: true }
           - { label: Contact Email, name: contact_email, widget: string, required: false }
           - { label: Address, name: address, widget: text, required: false }
           - label: Links

@@ -27,8 +27,12 @@ const renderedAlumni = await Promise.all(alumni.map(async (entry) => ({ entry, .
   {renderedCurrent.length ? <div class="card-grid person-grid">{renderedCurrent.map(({ entry, Content }) => (
     <article class="card person-card">{entry.data.photo && <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />}<h3>{entry.data.name}</h3>{entry.data.role && <p>{entry.data.role}</p>}{entry.data.email && <p><a href={`mailto:${entry.data.email}`}>{entry.data.email}</a></p>}<div class="prose"><Content /></div></article>
   ))}</div> : <p class="empty-state">Nothing here yet.</p>}
-  <h2 class="section-title" id="members-alumni">Alumni</h2>
-  {renderedAlumni.length ? <div class="card-grid">{renderedAlumni.map(({ entry, Content }) => (
-    <article class="card person-card">{entry.data.photo && <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />}<h3>{entry.data.name}</h3>{entry.data.role && <p>{entry.data.role}</p>}<div class="prose"><Content /></div></article>
-  ))}</div> : <p class="empty-state">Nothing here yet.</p>}
+  {settings.show_alumni !== false && (
+    <>
+      <h2 class="section-title" id="members-alumni">Alumni</h2>
+      {renderedAlumni.length ? <div class="card-grid">{renderedAlumni.map(({ entry, Content }) => (
+        <article class="card person-card">{entry.data.photo && <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />}<h3>{entry.data.name}</h3>{entry.data.role && <p>{entry.data.role}</p>}<div class="prose"><Content /></div></article>
+      ))}</div> : <p class="empty-state">Nothing here yet.</p>}
+    </>
+  )}
 </LabLayout>

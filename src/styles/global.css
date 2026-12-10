@@ -419,21 +419,24 @@ body[data-template="feldblyum"] .site-header {
   top: 0;
   z-index: 20;
   border-bottom: 0;
-  background: #47156a;
+  background: linear-gradient(110deg, #35104f 0%, #5f3484 55%, #8a65a7 100%);
   color: #ffffff;
   box-shadow: 0 2px 8px rgba(32, 18, 48, 0.18);
 }
 
 body[data-template="feldblyum"] .header-inner {
   min-height: 0;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 1.25rem;
   padding-block: 0.65rem;
 }
 
 body[data-template="feldblyum"] .brand {
-  gap: 0.75rem;
+  flex: 0 0 auto;
+  gap: 0;
   color: #ffffff;
   font-size: 1.1rem;
+  white-space: nowrap;
 }
 
 body[data-template="feldblyum"] .brand img {
@@ -442,22 +445,24 @@ body[data-template="feldblyum"] .brand img {
 }
 
 body[data-template="feldblyum"] .lab-nav {
-  margin-left: auto;
-  border-radius: 0.25rem;
-  padding: 0.15rem;
-  background: linear-gradient(110deg, #583082, #8759ac);
+  flex: 1 1 auto;
+  margin-left: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
 }
 
 body[data-template="feldblyum"] .lab-nav ul {
+  justify-content: center;
   gap: 0.2rem;
 }
 
 body[data-template="feldblyum"] .lab-nav a {
   display: block;
   border-radius: 0.2rem;
-  padding: 0.45rem 0.55rem;
+  padding: 0.45rem 0.38rem;
   color: #ffffff;
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -473,9 +478,80 @@ body[data-template="feldblyum"] .lab-nav a:hover {
   color: #ffff00;
 }
 
+body[data-template="feldblyum"] .header-university-brand {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  margin-left: auto;
+}
+
+body[data-template="feldblyum"] .header-university-brand img {
+  display: block;
+  width: auto;
+  max-width: 8.5rem;
+  max-height: 2.7rem;
+  object-fit: contain;
+}
+
+body[data-template="feldblyum"] .header-university-brand-mark {
+  display: none !important;
+}
+
 body[data-template="feldblyum"] .main-container {
   width: min(1120px, calc(100% - 2rem));
   padding-block: 2rem 3rem;
+}
+
+body[data-template="feldblyum"] .feldblyum-home-hero {
+  margin-bottom: 1.25rem;
+  border: 0;
+  padding-bottom: 0;
+}
+
+body[data-template="feldblyum"] .feldblyum-home-images {
+  display: grid;
+  grid-template-columns: repeat(var(--hero-image-count, 3), minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.25rem 2rem;
+}
+
+body[data-template="feldblyum"] .feldblyum-home-images a {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  text-decoration: none;
+}
+
+body[data-template="feldblyum"] .feldblyum-home-images img,
+body[data-template="feldblyum"] .feldblyum-home-images .template-image-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.65;
+  object-fit: cover;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+body[data-template="feldblyum"] .feldblyum-home-images a:hover img,
+body[data-template="feldblyum"] .feldblyum-home-images a:hover .template-image-placeholder {
+  filter: brightness(0.9);
+  transform: scale(1.02);
+}
+
+body[data-template="feldblyum"] .feldblyum-home-images--preview .template-image-placeholder {
+  background: linear-gradient(135deg, #ded6e6, #a9c1c1);
+}
+
+body[data-template="feldblyum"] .feldblyum-home-images--preview .feldblyum-research-image-2 {
+  background: linear-gradient(135deg, #f1e5c4, #c0b5ce);
+}
+
+body[data-template="feldblyum"] .feldblyum-home-images--preview .feldblyum-research-image-3 {
+  background: linear-gradient(135deg, #c5d6d1, #e1c4ab);
+}
+
+body[data-template="feldblyum"] .feldblyum-home-images--preview .template-image-placeholder span {
+  background: rgba(255, 255, 255, 0.82);
 }
 
 body[data-template="feldblyum"] .hero {
@@ -888,6 +964,36 @@ body[data-template="celestial"] .university-brand img {
 
   body[data-template="mosaic"] .lab-nav ul {
     justify-content: flex-start;
+  }
+
+  body[data-template="feldblyum"] .header-inner {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  body[data-template="feldblyum"] .lab-nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  body[data-template="feldblyum"] .lab-nav ul {
+    justify-content: center;
+  }
+
+  body[data-template="feldblyum"] .header-university-brand {
+    order: 2;
+  }
+
+  body[data-template="feldblyum"] .header-university-brand-full {
+    display: none !important;
+  }
+
+  body[data-template="feldblyum"] .header-university-brand-mark {
+    display: block !important;
+    max-width: 2.6rem;
+    max-height: 2.6rem;
   }
 }
 
@@ -1975,5 +2081,26 @@ body[data-template="wendlandt"] .back-to-top {
     position: static;
     width: min(18rem, 80vw);
     box-shadow: none;
+  }
+
+  body[data-template="feldblyum"] .feldblyum-home-images {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-template="feldblyum"] .feldblyum-home-images img,
+  body[data-template="feldblyum"] .feldblyum-home-images .template-image-placeholder {
+    aspect-ratio: 1.5;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1260px) {
+  body[data-template="feldblyum"] .header-university-brand-full {
+    display: none !important;
+  }
+
+  body[data-template="feldblyum"] .header-university-brand-mark {
+    display: block !important;
+    max-width: 2.6rem;
+    max-height: 2.6rem;
   }
 }

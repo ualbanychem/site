@@ -8,6 +8,7 @@ interface Settings {
   tagline?: string;
   primary_color?: string;
   logo?: string;
+  show_alumni?: boolean;
   theme?: LabTheme;
   links?: Array<{ label: string; url: string }>;
   navigation?: {
@@ -80,7 +81,7 @@ const navigationHref = (key: keyof typeof navigation) =>
     <header class="site-header" role="banner">
       <div class="header-inner" id="top">
         <a class="brand" href={preview ? '/template-previews/' : `/${slug}/`}>
-          <img src={settings.logo || '/favicon.svg'} alt="" />
+          {theme !== 'feldblyum' && <img src={settings.logo || '/favicon.svg'} alt="" />}
           <span>{groupName}</span>
         </a>
         {Object.values(navigation).some(Boolean) && (
@@ -107,6 +108,12 @@ const navigationHref = (key: keyof typeof navigation) =>
               {navigation.contact && <li><a href={navigationHref('contact')} aria-current={preview && previewPage === 'contact' ? 'page' : undefined}>Contact</a></li>}
             </ul>
           </nav>
+        )}
+        {theme === 'feldblyum' && (
+          <a class="header-university-brand" href="https://www.albany.edu/" aria-label="University at Albany">
+            <img class="header-university-brand-full" src="/branding/ualbany/informal-left-gold-white-transparent.png" alt="University at Albany" />
+            <img class="header-university-brand-mark" src="/branding/ualbany/minerva-gold-white-transparent.png" alt="University at Albany" />
+          </a>
         )}
       </div>
     </header>

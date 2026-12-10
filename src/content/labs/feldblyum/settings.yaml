@@ -5,6 +5,8 @@ primary_color: "#47156a"
 logo: /feldblyum/uploads/ualbany-minerva-left.jpg
 theme: feldblyum
 banner: /feldblyum/uploads/banner-placeholder.jpg
+hero_images: []
+show_alumni: true
 contact_email: placeholder@example.com
 address: |
   University at Albany

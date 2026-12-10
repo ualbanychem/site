@@ -3,9 +3,10 @@ import type { TemplatePreviewPage } from '../data/templatePreviewPages';
 
 interface Props {
   page: TemplatePreviewPage;
+  theme?: string;
 }
 
-const { page } = Astro.props;
+const { page, theme } = Astro.props;
 
 const researchTopics = [
   { title: 'Molecular Design', text: 'How molecular structure shapes chemical behavior.' },
@@ -49,10 +50,10 @@ const newsItems = [
 ---
 
 {page === 'home' && (
-  <section class="hero">
+  <section class:list={['hero', { 'feldblyum-home-hero': theme === 'feldblyum' }]}>
     <h1>Jeremy Feldblyum Lab</h1>
     <p class="tagline">Exploring chemistry through molecular design and materials discovery.</p>
-    <p>Our group studies how molecular structure and chemical environments shape useful materials and reactions.</p>
+    {theme !== 'feldblyum' && <p>Our group studies how molecular structure and chemical environments shape useful materials and reactions.</p>}
   </section>
 )}
 

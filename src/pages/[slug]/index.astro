@@ -12,6 +12,8 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const { entry: settingsEntry } = Astro.props;
 const settings = settingsEntry.data;
+const theme = settings.theme || 'feldblyum';
+const heroPlaceholders = ['MATERIALS', 'MOLECULES', 'LAB WORK'];
 const page = (await getCollection('labPages')).find((entry) =>
   entry.id.startsWith(`${slug}/pages/`) && entry.id.endsWith('/home')
 );
@@ -19,10 +21,35 @@ const rendered = page ? await render(page) : null;
 const Content = rendered?.Content;
 ---
 
-<LabLayout slug={slug} settings={settings} title={`${settings.group_name || `${slug} Lab`} | University at Albany`} banner={settings.banner}>
-  <section class="hero">
+<LabLayout
+  slug={slug}
+  settings={settings}
+  title={`${settings.group_name || `${slug} Lab`} | University at Albany`}
+  banner={theme === 'feldblyum' ? undefined : settings.banner}
+>
+  <section class:list={['hero', { 'feldblyum-home-hero': theme === 'feldblyum' }]}>
     <h1>{settings.group_name || `${slug} Lab`}</h1>
     {settings.tagline && <p class="tagline">{settings.tagline}</p>}
   </section>
-  {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+  {theme === 'feldblyum' ? (
+    settings.hero_images?.length ? (
+      <div class="feldblyum-home-images" style={`--hero-image-count: ${settings.hero_images.length}`}>
+        {settings.hero_images.map(({ image }, index) => (
+          <a href={`/${slug}/research/`} aria-label={`Explore research image ${index + 1}`}>
+            <img src={image} alt={`${settings.group_name || `${slug} Lab`} research`} />
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="feldblyum-home-images feldblyum-home-images--preview" aria-label="Research image placeholders">
+        {heroPlaceholders.map((label, index) => (
+          <a href={`/${slug}/research/`} aria-label={`Explore research: ${label.toLowerCase()}`}>
+            <div class:list={['template-image-placeholder', 'template-image-placeholder--wide', `feldblyum-research-image-${index + 1}`]} role="img" aria-label={`${label} image placeholder`}>
+              <span>{label}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    )
+  ) : Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
 </LabLayout>

@@ -33,6 +33,10 @@ const labSettings = defineCollection({
     logo: z.string().optional(),
     theme: z.enum(labThemeIds).optional(),
     banner: z.string().optional(),
+    hero_images: z.array(z.object({
+      image: z.string(),
+    })).max(3).optional(),
+    show_alumni: z.boolean().optional(),
     contact_email: z.string().optional(),
     address: z.string().optional(),
     links: z.array(z.object({

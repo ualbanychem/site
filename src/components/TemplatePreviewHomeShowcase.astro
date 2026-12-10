@@ -145,7 +145,7 @@ const workflow = [
   </section>
 )}
 
-{(theme === 'feldblyum' || theme === 'celestial') && (
+{theme === 'celestial' && (
   <section class="home-showcase standard-showcase" aria-labelledby="standard-title">
     <p class="showcase-kicker">Research at a glance</p>
     <h2 id="standard-title">From fundamental questions to useful discoveries.</h2>
@@ -155,4 +155,16 @@ const workflow = [
       <a href={`/template-previews/${theme}/news/`}><strong>Latest news</strong><span>See what the group has been doing</span></a>
     </div>
   </section>
+)}
+
+{theme === 'feldblyum' && (
+  <div class="feldblyum-home-images feldblyum-home-images--preview" aria-label="Example research images">
+    {['MATERIALS', 'MOLECULES', 'LAB WORK'].map((label, index) => (
+      <a href="/template-previews/feldblyum/research/" aria-label={`Explore research: ${label.toLowerCase()}`}>
+        <div class:list={['template-image-placeholder', 'template-image-placeholder--wide', `feldblyum-research-image-${index + 1}`]} role="img" aria-label={`${label} image placeholder`}>
+          <span>{label}</span>
+        </div>
+      </a>
+    ))}
+  </div>
 )}
