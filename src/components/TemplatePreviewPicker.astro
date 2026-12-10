@@ -12,7 +12,7 @@ const pagePath = page === 'home' ? '' : `${page}/`;
 ---
 
 <div class="template-preview-picker">
-  <p><strong>Same example content on every template.</strong> Viewing the {templatePreviewPageLabels[page]} page.</p>
+  <p><strong>Shared sample content, different visual styles.</strong> Viewing the {templatePreviewPageLabels[page]} page.</p>
   <nav aria-label="Choose a template preview">
     {labThemeIds.map((option) => (
       <a href={`/template-previews/${option}/${pagePath}`} aria-current={option === theme ? 'page' : undefined}>

@@ -2,6 +2,7 @@
 import LabLayout from '../../layouts/LabLayout.astro';
 import TemplatePreviewPicker from '../../components/TemplatePreviewPicker.astro';
 import TemplatePreviewContent from '../../components/TemplatePreviewContent.astro';
+import TemplatePreviewHomeShowcase from '../../components/TemplatePreviewHomeShowcase.astro';
 import TemplatePreviewHomeTiles from '../../components/TemplatePreviewHomeTiles.astro';
 import { labThemeIds, labThemeInfo, type LabTheme } from '../../data/labThemes';
 
@@ -16,9 +17,7 @@ const { theme } = Astro.props as { theme: LabTheme };
 const settings = {
   group_name: 'Jeremy Feldblyum Lab',
   primary_color: '#47156a',
-  logo: theme === 'feldblyum' || theme === 'celestial'
-    ? '/branding/ualbany/informal-left-gold-white-transparent.png'
-    : '/branding/ualbany/formal-left-purple-black.png',
+  logo: labThemeInfo[theme].brandLogo,
   theme,
 };
 ---
@@ -27,4 +26,5 @@ const settings = {
   <TemplatePreviewPicker theme={theme} page="home" />
   <TemplatePreviewContent page="home" />
   {theme === 'mosaic' && <TemplatePreviewHomeTiles theme={theme} />}
+  {theme !== 'mosaic' && <TemplatePreviewHomeShowcase theme={theme} />}
 </LabLayout>

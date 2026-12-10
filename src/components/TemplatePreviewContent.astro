@@ -32,6 +32,11 @@ const people = [
   { name: 'Riley Kim', role: 'Undergraduate Researcher' },
 ];
 
+const alumni = [
+  { name: 'Morgan Lee', role: 'Graduate Researcher, 2022-2026' },
+  { name: 'Jamie Singh', role: 'Postdoctoral Researcher, 2020-2024' },
+];
+
 const publications = [
   { title: 'A sample title for a recent publication', authors: 'A. Morgan, S. Rivera, and T. Chen', journal: 'Journal of Example Chemistry', year: 2026 },
   { title: 'A second example showing a longer publication title', authors: 'J. Patel and A. Morgan', journal: 'Materials Research Letters', year: 2025 },
@@ -120,6 +125,7 @@ const newsItems = [
       <h1>People</h1>
       <p class="tagline">Meet the researchers in our group.</p>
     </header>
+    <h2 class="section-title" id="members-current">Current members</h2>
     <div class="card-grid person-grid">
       {people.map((person) => (
         <article class="card person-card">
@@ -129,6 +135,15 @@ const newsItems = [
           <h2>{person.name}</h2>
           <p>{person.role}</p>
           <p>A short biography can go here.</p>
+        </article>
+      ))}
+    </div>
+    <h2 class="section-title" id="members-alumni">Alumni</h2>
+    <div class="card-grid">
+      {alumni.map((person) => (
+        <article class="card person-card">
+          <h3>{person.name}</h3>
+          <p>{person.role}</p>
         </article>
       ))}
     </div>

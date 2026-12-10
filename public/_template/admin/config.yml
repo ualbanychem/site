@@ -58,6 +58,13 @@ collections:
               - { label: Feldblyum Lab, value: feldblyum }
               - { label: Photo Mosaic, value: mosaic }
               - { label: Celestial, value: celestial }
+              - { label: Lab Portrait, value: nanocluster }
+              - { label: Members & Milestones, value: chakraborty }
+              - { label: Quantum Materials, value: freedman }
+              - { label: Cosmic Chemistry, value: mcguire }
+              - { label: Climate & Atmosphere, value: solomon }
+              - { label: Research Network, value: wangxiao }
+              - { label: Research Workflow, value: wendlandt }
       - name: home
         label: Home Page
         file: src/content/labs/_template/pages/home.md

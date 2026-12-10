@@ -90,7 +90,17 @@ const navigationHref = (key: keyof typeof navigation) =>
               {navigation.research && <li><a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Research</a></li>}
               {navigation.facilities && <li><a href={navigationHref('facilities')} aria-current={preview && previewPage === 'facilities' ? 'page' : undefined}>Facilities</a></li>}
               {navigation.instrumentation && <li><a href={navigationHref('instrumentation')} aria-current={preview && previewPage === 'instrumentation' ? 'page' : undefined}>Instrumentation</a></li>}
-              {navigation.people && <li><a href={navigationHref('people')} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>People</a></li>}
+              {navigation.people && theme === 'chakraborty' ? (
+                <li class="lab-nav-dropdown">
+                  <details>
+                    <summary>Members</summary>
+                    <ul class="lab-nav-submenu">
+                      <li><a href={`${navigationHref('people')}#members-current`} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>Current</a></li>
+                      <li><a href={`${navigationHref('people')}#members-alumni`}>Alumni</a></li>
+                    </ul>
+                  </details>
+                </li>
+              ) : navigation.people && <li><a href={navigationHref('people')} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>People</a></li>}
               {navigation.publications && <li><a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publications</a></li>}
               {navigation.news && <li><a href={navigationHref('news')} aria-current={preview && previewPage === 'news' ? 'page' : undefined}>News</a></li>}
               {navigation.join && <li><a href={navigationHref('join')} aria-current={preview && previewPage === 'join' ? 'page' : undefined}>Join</a></li>}

@@ -1,0 +1,158 @@
+---
+import type { LabTheme } from '../data/labThemes';
+
+interface Props {
+  theme: LabTheme;
+}
+
+const { theme } = Astro.props;
+
+const materials = [
+  { number: '01', title: 'Quantum information', text: 'Designing molecular systems that reveal new ways to store and control information.' },
+  { number: '02', title: 'Magnetic materials', text: 'Tuning structure and bonding to understand collective magnetic behavior.' },
+  { number: '03', title: 'Emergent properties', text: 'Building new compounds to explore properties that appear across many scales.' },
+];
+
+const climateTopics = [
+  { title: 'Atmosphere', text: 'Trace chemistry and the changing composition of the air.' },
+  { title: 'Polar regions', text: 'Chemical processes that shape ozone and polar climate.' },
+  { title: 'Ocean exchange', text: 'The movement of gases and particles between air and sea.' },
+];
+
+const workflow = [
+  { number: '01', title: 'Make', text: 'Prepare new compounds with precise molecular control.' },
+  { number: '02', title: 'Measure', text: 'Use complementary tools to reveal structure and behavior.' },
+  { number: '03', title: 'Understand', text: 'Connect experimental results to broader chemical principles.' },
+];
+---
+
+{theme === 'nanocluster' && (
+  <section class="home-showcase portrait-showcase" aria-label="Group introduction">
+    <figure class="portrait-feature">
+      <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label="Group portrait image placeholder">
+        <span>GROUP PORTRAIT</span>
+      </div>
+      <figcaption>A place for a group photograph, with room for a short caption or a recent milestone.</figcaption>
+    </figure>
+    <p class="portrait-note"><span class="showcase-kicker">Our approach</span> Small-scale chemistry, big questions, and a team that learns by working together.</p>
+  </section>
+)}
+
+{theme === 'chakraborty' && (
+  <section class="home-showcase questions-showcase" aria-labelledby="questions-title">
+    <div>
+      <p class="showcase-kicker">Questions that guide us</p>
+      <h2 id="questions-title">How do complex systems adapt?</h2>
+      <p>We combine theory, computation, and experiments to build explanations that can be tested in the lab.</p>
+    </div>
+    <ul class="question-list">
+      <li><span>01</span> Find the mechanisms</li>
+      <li><span>02</span> Test predictions</li>
+      <li><span>03</span> Share what we learn</li>
+    </ul>
+  </section>
+)}
+
+{theme === 'freedman' && (
+  <section class="home-showcase materials-showcase" aria-labelledby="materials-title">
+    <div class="showcase-heading">
+      <p class="showcase-kicker">Research directions</p>
+      <h2 id="materials-title">Build it. Measure it. Discover what it can do.</h2>
+    </div>
+    <div class="materials-grid">
+      {materials.map((item) => (
+        <article class="materials-card">
+          <span class="materials-number">{item.number}</span>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+{theme === 'mcguire' && (
+  <section class="home-showcase cosmic-showcase" aria-labelledby="cosmic-title">
+    <div class="cosmic-heading">
+      <p class="showcase-kicker">From the laboratory to the stars</p>
+      <h2 id="cosmic-title">Following molecules across the universe</h2>
+      <p>Laboratory spectra help us recognize the chemistry taking place in distant clouds.</p>
+    </div>
+    <ol class="cosmic-route">
+      <li><span>01</span><strong>Prepare</strong><small>Make a candidate molecule</small></li>
+      <li><span>02</span><strong>Measure</strong><small>Record its spectral fingerprint</small></li>
+      <li><span>03</span><strong>Search</strong><small>Look for its signal in space</small></li>
+      <li><span>04</span><strong>Explain</strong><small>Test how it forms and survives</small></li>
+    </ol>
+  </section>
+)}
+
+{theme === 'solomon' && (
+  <section class="home-showcase climate-showcase" aria-labelledby="climate-title">
+    <div class="showcase-heading">
+      <p class="showcase-kicker">Chemistry across the Earth system</p>
+      <h2 id="climate-title">Connected places. Shared atmosphere.</h2>
+    </div>
+    <div class="climate-grid">
+      {climateTopics.map((topic, index) => (
+        <article class:list={['climate-card', `climate-card-${index + 1}`]}>
+          <span class="climate-index">0{index + 1}</span>
+          <h3>{topic.title}</h3>
+          <p>{topic.text}</p>
+        </article>
+      ))}
+    </div>
+    <p class="climate-feature"><span>In focus</span> Discover how chemical measurements can reveal change across decades.</p>
+  </section>
+)}
+
+{theme === 'wangxiao' && (
+  <section class="home-showcase network-showcase" aria-labelledby="network-title">
+    <div class="network-intro">
+      <p class="showcase-kicker">People and partnerships</p>
+      <h2 id="network-title">Good science grows through collaboration.</h2>
+      <p>Showcase the lab, its campus home, and the colleagues who make the work possible.</p>
+      <div class="partner-list" aria-label="Example research partners">
+        <span>UAlbany</span><span>Campus collaborators</span><span>Research partners</span>
+      </div>
+    </div>
+    <div class="network-images">
+      <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label="Laboratory image placeholder">
+        <span>LABORATORY</span>
+      </div>
+      <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label="Campus image placeholder">
+        <span>ON CAMPUS</span>
+      </div>
+    </div>
+  </section>
+)}
+
+{theme === 'wendlandt' && (
+  <section class="home-showcase workflow-showcase" aria-labelledby="workflow-title">
+    <div class="workflow-intro">
+      <p class="showcase-kicker">Our research workflow</p>
+      <h2 id="workflow-title">A clear path from idea to insight.</h2>
+    </div>
+    <ol class="workflow-grid">
+      {workflow.map((step) => (
+        <li class="workflow-step">
+          <span>{step.number}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+{(theme === 'feldblyum' || theme === 'celestial') && (
+  <section class="home-showcase standard-showcase" aria-labelledby="standard-title">
+    <p class="showcase-kicker">Research at a glance</p>
+    <h2 id="standard-title">From fundamental questions to useful discoveries.</h2>
+    <div class="standard-showcase-grid">
+      <a href={`/template-previews/${theme}/research/`}><strong>Research</strong><span>Explore the ideas behind our work</span></a>
+      <a href={`/template-previews/${theme}/people/`}><strong>People</strong><span>Meet the team and collaborators</span></a>
+      <a href={`/template-previews/${theme}/news/`}><strong>Latest news</strong><span>See what the group has been doing</span></a>
+    </div>
+  </section>
+)}
