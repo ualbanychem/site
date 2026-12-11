@@ -55,7 +55,7 @@ const previewPageName = previewPage
   ? {
       home: '',
       research: 'Research',
-      facilities: theme === 'wendlandt' ? 'Lab space' : 'Facilities',
+      facilities: theme === 'wendlandt' ? 'Lab space' : theme === 'wanglab' ? 'Lab Gallery' : 'Facilities',
       instrumentation: 'Instrumentation',
       people: 'People',
       publications: 'Publications',
@@ -121,8 +121,8 @@ const navigationHref = (key: keyof typeof navigation) =>
         </nav>
       </details>
     )}
-    <header class:list={['site-header', { 'take2-header': theme === 'take2', 'wendlandt-header': theme === 'wendlandt' }]} role="banner">
-      <div class:list={['header-inner', { 'take2-header-inner': theme === 'take2', 'wendlandt-header-inner': theme === 'wendlandt' }]} id="top">
+    <header class:list={['site-header', { 'take2-header': theme === 'take2', 'wendlandt-header': theme === 'wendlandt', 'wanglab-header': theme === 'wanglab' }]} role="banner">
+      <div class:list={['header-inner', { 'take2-header-inner': theme === 'take2', 'wendlandt-header-inner': theme === 'wendlandt', 'wanglab-header-inner': theme === 'wanglab' }]} id="top">
         {theme === 'take2' && preview ? (
           <h1 class="take2-header-title">
             <a class="brand" href={navigationHref('home')}>
@@ -139,13 +139,31 @@ const navigationHref = (key: keyof typeof navigation) =>
             </svg>
             <span>{groupName}</span>
           </a>
+        ) : theme === 'wanglab' ? (
+          <a class="brand wanglab-brand" href={navigationHref('home')}>
+            <span>{groupName}</span>
+          </a>
         ) : (
           <a class="brand" href={preview ? (theme === 'take2' ? navigationHref('home') : '/template-previews/') : `/${slug}/`}>
             {theme !== 'feldblyum' && theme !== 'take2' && <img src={settings.logo || '/favicon.svg'} alt="" />}
             <span>{theme === 'take2' && previewPageName ? `${groupName} · ${previewPageName}` : groupName}</span>
           </a>
         )}
-        {theme === 'wendlandt' ? (
+        {theme === 'wanglab' ? (
+          (navigation.home || navigation.research || navigation.people || navigation.publications || navigation.facilities || navigation.contact) && (
+            <nav class="lab-nav wanglab-nav" aria-label="Lab navigation">
+              <ul>
+                {navigation.home && <li><a href={navigationHref('home')} aria-current={preview && previewPage === 'home' ? 'page' : undefined}>Home</a></li>}
+                {navigation.research && <li><a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Research</a></li>}
+                {navigation.people && <li><a href={`${navigationHref('people')}#pi-profile`}>{settings.pi || 'PI'}</a></li>}
+                {navigation.people && <li><a href={`${navigationHref('people')}#members-current`} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>Lab Members</a></li>}
+                {navigation.publications && <li><a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publication</a></li>}
+                {navigation.facilities && <li><a href={navigationHref('facilities')} aria-current={preview && previewPage === 'facilities' ? 'page' : undefined}>Lab Gallery</a></li>}
+                {navigation.contact && <li><a href={navigationHref('contact')} aria-current={preview && previewPage === 'contact' ? 'page' : undefined}>Contact</a></li>}
+              </ul>
+            </nav>
+          )
+        ) : theme === 'wendlandt' ? (
           (navigation.research || navigation.people || navigation.publications || navigation.facilities) && (
             <nav class="lab-nav wendlandt-nav" aria-label="Lab navigation">
               <ul>

@@ -1,6 +1,7 @@
 ---
 import LabLayout from '../../layouts/LabLayout.astro';
 import WendlandtHomeHero from '../../components/WendlandtHomeHero.astro';
+import WangLabHomeHero from '../../components/WangLabHomeHero.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -26,9 +27,14 @@ const Content = rendered?.Content;
   slug={slug}
   settings={settings}
   title={`${settings.group_name || `${slug} Lab`} | University at Albany`}
-  banner={theme === 'feldblyum' || theme === 'wendlandt' ? undefined : settings.banner}
+  banner={theme === 'feldblyum' || theme === 'wendlandt' || theme === 'wanglab' ? undefined : settings.banner}
 >
-  {theme === 'wendlandt' ? (
+  {theme === 'wanglab' ? (
+    <>
+      <WangLabHomeHero groupName={settings.group_name || `${slug} Lab`} image={settings.banner} />
+      {Content && <article class="prose wanglab-home-content"><Content /></article>}
+    </>
+  ) : theme === 'wendlandt' ? (
     <>
       <WendlandtHomeHero groupName={settings.group_name || `${slug} Lab`} />
       {Content && <article class="prose wendlandt-home-content"><Content /></article>}

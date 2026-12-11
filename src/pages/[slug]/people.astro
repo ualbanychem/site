@@ -19,12 +19,71 @@ const current = entries.filter((entry) => !entry.data.alumni);
 const alumni = entries.filter((entry) => entry.data.alumni);
 const renderedCurrent = await Promise.all(current.map(async (entry) => ({ entry, ...(await render(entry)) })));
 const renderedAlumni = await Promise.all(alumni.map(async (entry) => ({ entry, ...(await render(entry)) })));
+const principalInvestigator = renderedCurrent.find(({ entry }) =>
+  settings.pi && entry.data.name.toLowerCase() === settings.pi.toLowerCase()
+) ?? renderedCurrent.find(({ entry }) => entry.data.role?.toLowerCase().includes('principal investigator'));
+const groupMembers = principalInvestigator
+  ? renderedCurrent.filter(({ entry }) => entry.id !== principalInvestigator.entry.id)
+  : renderedCurrent;
+const PrincipalInvestigatorContent = principalInvestigator?.Content;
 const initialsFor = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 ---
 
 <LabLayout slug={slug} settings={settings} title={`People | ${settings.group_name || `${slug} Lab`}`}>
-  {settings.theme === 'take2' ? (
+  {settings.theme === 'wanglab' ? (
+    <div class="wanglab-people-page">
+      {principalInvestigator ? (
+        <section class="wanglab-pi-profile" id="pi-profile">
+          <div class="wanglab-profile-portrait" role="img" aria-label={`Portrait placeholder for ${principalInvestigator.entry.data.name}`}>
+            {principalInvestigator.entry.data.photo
+              ? <img src={principalInvestigator.entry.data.photo} alt="" />
+              : <span>{initialsFor(principalInvestigator.entry.data.name)}</span>}
+          </div>
+          <div class="wanglab-profile-copy">
+            <p class="wanglab-eyebrow">Principal Investigator</p>
+            <h1>{principalInvestigator.entry.data.name}</h1>
+            {principalInvestigator.entry.data.role && <p class="wanglab-member-role">{principalInvestigator.entry.data.role}</p>}
+            {PrincipalInvestigatorContent && <div class="prose"><PrincipalInvestigatorContent /></div>}
+          </div>
+        </section>
+      ) : (
+        <header class="wanglab-page-heading" id="pi-profile">
+          <p class="wanglab-eyebrow">People</p>
+          <h1>{settings.pi || 'Meet the team'}</h1>
+          <p>Meet the researchers and collaborators who make this work possible.</p>
+        </header>
+      )}
+      <section class="wanglab-member-section" id="members-current" aria-labelledby="wanglab-members-title">
+        <header class="wanglab-section-heading">
+          <p class="wanglab-eyebrow">A community of researchers</p>
+          <h2 id="wanglab-members-title">Lab Members</h2>
+        </header>
+        {groupMembers.length ? groupMembers.map(({ entry, Content }) => (
+          <article class="wanglab-member-row">
+            <div class="wanglab-member-portrait" role="img" aria-label={`Portrait placeholder for ${entry.data.name}`}>
+              {entry.data.photo
+                ? <img src={entry.data.photo} alt="" />
+                : <span>{initialsFor(entry.data.name)}</span>}
+            </div>
+            <div class="wanglab-member-copy">
+              <h3>{entry.data.name}</h3>
+              {entry.data.role && <p class="wanglab-member-role">{entry.data.role}</p>}
+              {entry.data.email && <p><a href={`mailto:${entry.data.email}`}>{entry.data.email}</a></p>}
+              <div class="prose"><Content /></div>
+            </div>
+          </article>
+        )) : <p class="empty-state">Nothing here yet.</p>}
+      </section>
+      {settings.show_alumni !== false && (
+        <section class="wanglab-alumni-section" id="members-alumni">
+          <p class="wanglab-eyebrow">Former members</p>
+          <h2>Alumni</h2>
+          {renderedAlumni.length ? <ul>{renderedAlumni.map(({ entry }) => <li><span>{entry.data.name}</span><span>{entry.data.role}</span></li>)}</ul> : <p class="empty-state">No alumni have been added yet.</p>}
+        </section>
+      )}
+    </div>
+  ) : settings.theme === 'take2' ? (
     <div class="take2-members-heading" id="members-current">
       <h1>Current group</h1>
       {settings.show_alumni !== false && alumni.length > 0 && <a href="#members-alumni">Alumni <span aria-hidden="true">↓</span></a>}

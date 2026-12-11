@@ -4,6 +4,7 @@ export const labThemeIds = [
   'celestial',
   'take2',
   'wendlandt',
+  'wanglab',
 ] as const;
 
 export type LabTheme = (typeof labThemeIds)[number];
@@ -39,6 +40,12 @@ export const labThemeInfo: Record<
   wendlandt: {
     label: 'Workflow',
     description: 'An illustration-led chemistry site with focused research stories, a searchable publication gallery, and a lab-space mosaic.',
+    brandLogo: '/branding/ualbany/formal-left-purple-black.png',
+    universityLogo: '/branding/ualbany/formal-left-purple-black.png',
+  },
+  wanglab: {
+    label: 'Wang Lab',
+    description: 'A spacious editorial style with oversized typography, people-first profiles, and a research publication archive.',
     brandLogo: '/branding/ualbany/formal-left-purple-black.png',
     universityLogo: '/branding/ualbany/formal-left-purple-black.png',
   },

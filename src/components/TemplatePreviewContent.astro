@@ -98,6 +98,59 @@ const wendlandtPublications = [
   },
 ];
 
+const wanglabResearchThemes = [
+  {
+    title: 'Mapping RNA in its cellular context',
+    text: 'Follow molecular activity across cells and tissues with tools designed to preserve where biological events happen.',
+  },
+  {
+    title: 'Understanding the messages cells use',
+    text: 'Explore how RNA structure, location, and chemical features influence the signals that shape cell behavior.',
+  },
+  {
+    title: 'Designing new molecular tools',
+    text: 'Combine chemistry and engineering to build adaptable systems for studying biology and delivering useful instructions.',
+  },
+];
+
+const wanglabGallery = [
+  { title: 'Imaging and microscopy', style: 'microscope' },
+  { title: 'Molecular design', style: 'molecules' },
+  { title: 'Shared research spaces', style: 'spaces' },
+  { title: 'Bench work', style: 'bench' },
+  { title: 'Data and discovery', style: 'data' },
+  { title: 'People at work', style: 'people' },
+];
+
+const wanglabPeople = [
+  { name: 'Alex Morgan', role: 'Principal Investigator', initials: 'AM', bio: 'Brings together chemistry, engineering, and biology to ask new questions about molecular systems.' },
+  { name: 'Sam Rivera', role: 'Postdoctoral Researcher', initials: 'SR', bio: 'Develops imaging approaches for observing molecular activity in living systems.' },
+  { name: 'Taylor Chen', role: 'Graduate Researcher', initials: 'TC', bio: 'Studies how molecular structure shapes the signals cells use to communicate.' },
+  { name: 'Jordan Patel', role: 'Graduate Researcher', initials: 'JP', bio: 'Combines experimental methods and quantitative analysis to explore biological questions.' },
+];
+
+const wanglabPublications = [
+  {
+    title: 'Example: spatial maps of molecular activity in intact tissues',
+    authors: 'S. Rivera, T. Chen, and A. Morgan',
+    journal: 'Journal of Example Molecular Biology',
+    year: 2026,
+  },
+  {
+    title: 'Example: chemical design principles for programmable RNA',
+    authors: 'J. Patel and A. Morgan',
+    journal: 'Example Chemical Science',
+    year: 2025,
+  },
+  {
+    title: 'Example: measuring the movement of messages inside cells',
+    authors: 'T. Chen, S. Rivera, and A. Morgan',
+    journal: 'Methods in Example Research',
+    year: 2024,
+  },
+];
+const wanglabPublicationYears = [...new Set(wanglabPublications.map((publication) => publication.year))];
+
 const take2People = [
   { name: 'Alex Morgan', role: 'Principal Investigator', initials: 'AM' },
   { name: 'Sam Rivera', role: 'Postdoctoral Researcher', initials: 'SR' },
@@ -149,7 +202,7 @@ const newsItems = [
 ];
 ---
 
-{page === 'home' && theme !== 'take2' && theme !== 'wendlandt' && (
+{page === 'home' && theme !== 'take2' && theme !== 'wendlandt' && theme !== 'wanglab' && (
   <section class:list={['hero', { 'feldblyum-home-hero': theme === 'feldblyum' }]}>
     <h1>Jeremy Feldblyum Lab</h1>
     <p class="tagline">Exploring chemistry through molecular design and materials discovery.</p>
@@ -160,7 +213,32 @@ const newsItems = [
 )}
 
 {page === 'research' && (
-  theme === 'wendlandt' ? (
+  theme === 'wanglab' ? (
+    <div class="wanglab-research-page">
+      <header class="wanglab-page-heading">
+        <p class="wanglab-eyebrow">Research themes</p>
+        <h1>Following RNA from cell to system</h1>
+        <p>We bring chemistry, measurement, and engineering together to understand how molecular messages move through living systems.</p>
+      </header>
+      <ol class="wanglab-process-flow" aria-label="Stages of a molecular message">
+        <li><span>01</span><strong>Sequence</strong><small>Information</small></li>
+        <li><span>02</span><strong>Structure</strong><small>Form</small></li>
+        <li><span>03</span><strong>Location</strong><small>Context</small></li>
+        <li><span>04</span><strong>Function</strong><small>Outcome</small></li>
+      </ol>
+      <div class="wanglab-research-list">
+        {wanglabResearchThemes.map((topic, index) => (
+          <article>
+            <span class="wanglab-topic-number">0{index + 1}</span>
+            <div>
+              <h2>{topic.title}</h2>
+              <p>{topic.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  ) : theme === 'wendlandt' ? (
     <div class="wendlandt-research-page">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">Research in the lab</p>
@@ -239,7 +317,25 @@ const newsItems = [
 )}
 
 {page === 'facilities' && (
-  theme === 'wendlandt' ? (
+  theme === 'wanglab' ? (
+    <div class="wanglab-gallery-page">
+      <header class="wanglab-page-heading">
+        <p class="wanglab-eyebrow">A closer look</p>
+        <h1>Lab Gallery</h1>
+        <p>Spaces, tools, and the people behind our shared work.</p>
+      </header>
+      <div class="wanglab-gallery-grid">
+        {wanglabGallery.map((item, index) => (
+          <figure class:list={['wanglab-gallery-tile', `wanglab-gallery-tile-${item.style}`]}>
+            <div class="wanglab-gallery-art" role="img" aria-label={`${item.title} image placeholder`}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+            </div>
+            <figcaption>{item.title}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  ) : theme === 'wendlandt' ? (
     <div class="wendlandt-space-page">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">Inside our laboratory</p>
@@ -298,7 +394,44 @@ const newsItems = [
 )}
 
 {page === 'people' && (
-  theme === 'take2' ? (
+  theme === 'wanglab' ? (
+    <div class="wanglab-people-page">
+      <section class="wanglab-pi-profile" id="pi-profile">
+        <div class="wanglab-profile-portrait" role="img" aria-label="Portrait placeholder for Alex Morgan">
+          <span>{wanglabPeople[0].initials}</span>
+        </div>
+        <div class="wanglab-profile-copy">
+          <p class="wanglab-eyebrow">Principal Investigator</p>
+          <h1>{wanglabPeople[0].name}</h1>
+          <p>Our group brings chemistry and biology together to understand how molecular messages shape living systems.</p>
+          <a href="#members-current">Meet the lab members <span aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+      <section class="wanglab-member-section" id="members-current" aria-labelledby="wanglab-members-title">
+        <header class="wanglab-section-heading">
+          <p class="wanglab-eyebrow">A community of researchers</p>
+          <h2 id="wanglab-members-title">Lab Members</h2>
+        </header>
+        {wanglabPeople.slice(1).map((person) => (
+          <article class="wanglab-member-row">
+            <div class="wanglab-member-portrait" role="img" aria-label={`Portrait placeholder for ${person.name}`}>
+              <span>{person.initials}</span>
+            </div>
+            <div class="wanglab-member-copy">
+              <h3>{person.name}</h3>
+              <p class="wanglab-member-role">{person.role}</p>
+              <p>{person.bio}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+      <section class="wanglab-alumni-section" id="members-alumni">
+        <p class="wanglab-eyebrow">Former members</p>
+        <h2>Alumni</h2>
+        <ul>{alumni.map((person) => <li><span>{person.name}</span><span>{person.role}</span></li>)}</ul>
+      </section>
+    </div>
+  ) : theme === 'take2' ? (
     <div class="take2-people-page">
       <div class="take2-members-heading" id="members-current">
         <h2>Current group</h2>
@@ -422,7 +555,44 @@ const newsItems = [
 
 {page === 'publications' && (
   <>
-    {theme === 'wendlandt' ? (
+    {theme === 'wanglab' ? (
+      <div class="wanglab-publications-page">
+        <aside class="wanglab-publication-sidebar">
+          <p class="wanglab-eyebrow">Group Profiles</p>
+          <h2>Explore the work</h2>
+          <p>Keep research themes and recent citations connected in one simple archive.</p>
+          <nav aria-label="Publication archive">
+            <a href="/template-previews/wanglab/research/">Research overview <span aria-hidden="true">↗</span></a>
+            <a href="#wanglab-year-2026">Recent publications <span aria-hidden="true">↓</span></a>
+            <a href="#wanglab-year-2024">Earlier work <span aria-hidden="true">↓</span></a>
+          </nav>
+        </aside>
+        <div class="wanglab-publication-main">
+          <header class="wanglab-page-heading">
+            <p class="wanglab-eyebrow">Selected research output</p>
+            <h1>Publications</h1>
+            <p>Example citations demonstrate a simple, year-organized publication archive.</p>
+          </header>
+          <p class="wanglab-publication-note">Example records · Replace titles, authors, journals, and links with your own publications.</p>
+          {wanglabPublicationYears.map((year) => (
+            <section class="wanglab-publication-year" id={`wanglab-year-${year}`}>
+              <h2>{year}</h2>
+              {wanglabPublications.filter((publication) => publication.year === year).map((publication, index) => (
+                <article class="wanglab-publication-entry">
+                  <p class="wanglab-publication-authors">{publication.authors}</p>
+                  <h3>{publication.title}</h3>
+                  <p><em>{publication.journal}</em>, {publication.year}.</p>
+                  <div class:list={['wanglab-paper-art', `wanglab-paper-art-${index + 1}`]} aria-hidden="true">
+                    <span>RNA</span><i></i><span>Cell</span><i></i><span>Signal</span>
+                  </div>
+                  <div class="wanglab-publication-links"><span>ARTICLE</span><span>DATA</span><span>SUPPORTING INFORMATION</span></div>
+                </article>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+    ) : theme === 'wendlandt' ? (
       <div class="wendlandt-publications-page">
         <header class="wendlandt-page-intro">
           <p class="wendlandt-eyebrow">Research output</p>

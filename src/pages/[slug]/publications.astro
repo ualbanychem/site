@@ -20,7 +20,47 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
 ---
 
 <LabLayout slug={slug} settings={settings} title={`Publications | ${settings.group_name || `${slug} Lab`}`}>
-  <div class:list={['publications-page', { 'wendlandt-publications-page': settings.theme === 'wendlandt' }]}>
+  <div class:list={['publications-page', { 'wendlandt-publications-page': settings.theme === 'wendlandt', 'wanglab-publications-page': settings.theme === 'wanglab' }]}>
+  {settings.theme === 'wanglab' ? (
+    <>
+      <aside class="wanglab-publication-sidebar">
+        <p class="wanglab-eyebrow">Group Profiles</p>
+        <h2>Profiles & resources</h2>
+        {settings.links?.length
+          ? <nav aria-label="Group profiles">{settings.links.map((link) => <a href={link.url}>{link.label} <span aria-hidden="true">↗</span></a>)}</nav>
+          : <p>Add profile and resource links in site settings.</p>}
+        {years.length > 0 && (
+          <nav aria-label="Publication years">
+            {years.map((year) => <a href={`#wanglab-year-${year}`}>{year} <span aria-hidden="true">↓</span></a>)}
+          </nav>
+        )}
+      </aside>
+      <div class="wanglab-publication-main">
+        <header class="wanglab-page-heading">
+          <p class="wanglab-eyebrow">Research output</p>
+          <h1>Publications</h1>
+          <p>Browse the group's publications by year.</p>
+        </header>
+        {entries.length ? years.map((year) => (
+          <section class="wanglab-publication-year" id={`wanglab-year-${year}`} aria-labelledby={`wanglab-year-title-${year}`}>
+            <h2 id={`wanglab-year-title-${year}`}>{year}</h2>
+            {entries.filter((entry) => entry.data.year === year).map((entry) => (
+              <article class="wanglab-publication-entry">
+                <p class="wanglab-publication-authors">{entry.data.authors}</p>
+                <h3>{entry.data.title}</h3>
+                {(entry.data.journal || entry.data.volume || entry.data.pages) && (
+                  <p><em>{entry.data.journal}</em>{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>
+                )}
+                <div class="wanglab-paper-art" aria-hidden="true"><span>RNA</span><i></i><span>Cell</span><i></i><span>Signal</span></div>
+                {entry.data.doi && <a class="wanglab-doi-link" href={`https://doi.org/${entry.data.doi}`}>Read publication <span aria-hidden="true">↗</span></a>}
+              </article>
+            ))}
+          </section>
+        )) : <p class="empty-state">Nothing here yet.</p>}
+      </div>
+    </>
+  ) : (
+  <>
   <h1>Publications</h1>
   {settings.theme === 'wendlandt' && <WendlandtPublicationFilter />}
   {entries.length ? years.map((year) => (
@@ -80,5 +120,7 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
       ))}
     </section>
   )) : <p class="empty-state">Nothing here yet.</p>}
+  </>
+  )}
   </div>
 </LabLayout>

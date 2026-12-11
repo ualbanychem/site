@@ -3032,3 +3032,709 @@ body[data-template="wendlandt"] .template-preview-picker a[aria-current="page"] 
     gap: 0.3rem;
   }
 }
+
+body[data-template="wanglab"] {
+  background: #ffffff;
+  color: #343139;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+body[data-template="wanglab"] a {
+  color: #46166b;
+  text-decoration-color: #d5b01b;
+  text-underline-offset: 0.18em;
+}
+
+body[data-template="wanglab"] a:hover {
+  color: #2d103f;
+}
+
+body[data-template="wanglab"] .wanglab-header {
+  border-bottom: 0;
+  background: #ffffff;
+  color: #242228;
+}
+
+body[data-template="wanglab"] .wanglab-header-inner {
+  width: min(1440px, calc(100% - 3rem));
+  min-height: 0;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 1.8rem;
+  padding: 3.2rem 0 1.8rem;
+}
+
+body[data-template="wanglab"] .wanglab-brand {
+  color: #242228;
+  font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+  font-weight: 750;
+  letter-spacing: 0.025em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+body[data-template="wanglab"] .wanglab-nav {
+  width: 100%;
+}
+
+body[data-template="wanglab"] .wanglab-nav ul {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem clamp(1rem, 3.2vw, 3rem);
+  padding: 0;
+}
+
+body[data-template="wanglab"] .wanglab-nav a {
+  display: inline-block;
+  padding: 0.35rem 0 0.55rem;
+  color: #929096;
+  font-size: clamp(0.9rem, 1.65vw, 1.55rem);
+  font-weight: 400;
+  letter-spacing: 0.075em;
+  line-height: 1.4;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+body[data-template="wanglab"] .wanglab-nav a[aria-current="page"],
+body[data-template="wanglab"] .wanglab-nav a:hover {
+  color: #25222a;
+}
+
+body[data-template="wanglab"] .main-container {
+  width: 100%;
+  padding-block: 3.5rem 5rem;
+}
+
+body[data-template="wanglab"] .main-container > :not(.wanglab-home-hero) {
+  width: min(1440px, calc(100% - 3rem));
+  margin-inline: auto;
+}
+
+body[data-template="wanglab"] .site-footer {
+  border-top: 1px solid #d6d3d8;
+  background: #fbfaf9;
+  color: #67636b;
+}
+
+body[data-template="wanglab"] .site-footer a {
+  color: #46166b;
+}
+
+body[data-template="wanglab"] .wanglab-home-hero {
+  width: min(56rem, calc(100% - 3rem));
+  margin: 0 auto 2rem;
+}
+
+body[data-template="wanglab"] .wanglab-home-figure {
+  margin: 0;
+}
+
+body[data-template="wanglab"] .wanglab-campus-art,
+body[data-template="wanglab"] .wanglab-home-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 12 / 7;
+  border-radius: 0.2rem;
+  object-fit: cover;
+}
+
+body[data-template="wanglab"] .wanglab-home-figure figcaption {
+  margin-top: 0.9rem;
+  color: #77727a;
+  font-size: 1.1rem;
+  letter-spacing: 0.025em;
+}
+
+body[data-template="wanglab"] .wanglab-home-content {
+  max-width: 56rem;
+  margin: 4rem auto 0;
+  font-size: 1.25rem;
+  line-height: 1.85;
+}
+
+body[data-template="wanglab"] .wanglab-page-heading {
+  max-width: 63rem;
+  margin: 0 auto 3.5rem;
+}
+
+body[data-template="wanglab"] .wanglab-eyebrow {
+  margin: 0 0 0.65rem;
+  color: #6e537f;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+body[data-template="wanglab"] .wanglab-page-heading h1,
+body[data-template="wanglab"] .wanglab-profile-copy h1 {
+  margin: 0 0 1.3rem;
+  color: #27242b;
+  font-size: clamp(2.2rem, 4.6vw, 4rem);
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+body[data-template="wanglab"] .wanglab-page-heading > p:last-child {
+  max-width: 60rem;
+  margin: 0;
+  color: #69656d;
+  font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+  line-height: 1.75;
+}
+
+body[data-template="wanglab"] .wanglab-process-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 4.5rem;
+  padding: 1.6rem 0;
+  border-block: 1px solid #d8d4db;
+  list-style: none;
+}
+
+body[data-template="wanglab"] .wanglab-process-flow li {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.4rem 1.2rem;
+  border-left: 3px solid #d5b01b;
+}
+
+body[data-template="wanglab"] .wanglab-process-flow li > span,
+body[data-template="wanglab"] .wanglab-topic-number {
+  color: #72588a;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+body[data-template="wanglab"] .wanglab-process-flow strong {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+body[data-template="wanglab"] .wanglab-process-flow small {
+  color: #77727a;
+  font-size: 0.95rem;
+}
+
+body[data-template="wanglab"] .wanglab-research-list > article {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 1.4rem;
+  padding: 2rem 0 2.3rem;
+  border-top: 1px solid #d8d4db;
+}
+
+body[data-template="wanglab"] .wanglab-research-list h2 {
+  margin: 0 0 0.8rem;
+  color: #302c35;
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+body[data-template="wanglab"] .wanglab-research-list p {
+  max-width: 68rem;
+  margin: 0;
+  color: #625e66;
+  font-size: 1.2rem;
+  line-height: 1.8;
+}
+
+body[data-template="wanglab"] .wanglab-pi-profile {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  max-width: 70rem;
+  margin: 0 auto 5rem;
+  padding-bottom: 4rem;
+  border-bottom: 1px solid #d8d4db;
+}
+
+body[data-template="wanglab"] .wanglab-profile-portrait {
+  display: grid;
+  width: min(100%, 17rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 1.5rem;
+  background: linear-gradient(145deg, #e5dfeb, #d6e5e9 65%, #d5b01b 150%);
+  color: #46166b;
+  font-size: 3.5rem;
+  font-weight: 700;
+}
+
+body[data-template="wanglab"] .wanglab-profile-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body[data-template="wanglab"] .wanglab-profile-copy > p:not(.wanglab-eyebrow),
+body[data-template="wanglab"] .wanglab-profile-copy .prose {
+  color: #625e66;
+  font-size: 1.16rem;
+  line-height: 1.8;
+}
+
+body[data-template="wanglab"] .wanglab-member-section {
+  max-width: 70rem;
+  margin: 0 auto;
+}
+
+body[data-template="wanglab"] .wanglab-section-heading {
+  margin-bottom: 2rem;
+}
+
+body[data-template="wanglab"] .wanglab-section-heading h2,
+body[data-template="wanglab"] .wanglab-alumni-section h2 {
+  margin: 0;
+  color: #28252c;
+  font-size: clamp(2rem, 3.4vw, 3.2rem);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+body[data-template="wanglab"] .wanglab-member-row {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 2rem;
+  padding: 2rem 0;
+  border-top: 1px solid #d8d4db;
+}
+
+body[data-template="wanglab"] .wanglab-member-portrait {
+  display: grid;
+  width: 9rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  place-items: center;
+  border-radius: 1.25rem;
+  background: linear-gradient(150deg, #e4dfea, #dbe8ec);
+  color: #46166b;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+body[data-template="wanglab"] .wanglab-member-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body[data-template="wanglab"] .wanglab-member-copy h3 {
+  margin: 0 0 0.4rem;
+  color: #27242b;
+  font-size: clamp(1.55rem, 2.8vw, 2.6rem);
+  font-weight: 400;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+body[data-template="wanglab"] .wanglab-member-copy > p,
+body[data-template="wanglab"] .wanglab-member-copy .prose {
+  color: #625e66;
+  font-size: 1.12rem;
+  line-height: 1.75;
+}
+
+body[data-template="wanglab"] .wanglab-member-copy .wanglab-member-role {
+  margin: 0 0 0.7rem;
+  color: #6e537f;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body[data-template="wanglab"] .wanglab-alumni-section {
+  max-width: 70rem;
+  margin: 5rem auto 0;
+  padding-top: 2rem;
+  border-top: 1px solid #d8d4db;
+}
+
+body[data-template="wanglab"] .wanglab-alumni-section ul {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-template="wanglab"] .wanglab-alumni-section li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid #e8e5e9;
+}
+
+body[data-template="wanglab"] .wanglab-alumni-section li span:first-child {
+  font-weight: 650;
+}
+
+body[data-template="wanglab"] .wanglab-publications-page {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.55fr) minmax(0, 1.8fr);
+  gap: clamp(2.5rem, 7vw, 7rem);
+  align-items: start;
+}
+
+body[data-template="wanglab"] .wanglab-publication-sidebar {
+  position: sticky;
+  top: 2rem;
+}
+
+body[data-template="wanglab"] .wanglab-publication-sidebar h2 {
+  margin: 0.35rem 0 1rem;
+  font-size: 1.65rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+body[data-template="wanglab"] .wanglab-publication-sidebar > p:not(.wanglab-eyebrow) {
+  color: #6c6870;
+  line-height: 1.65;
+}
+
+body[data-template="wanglab"] .wanglab-publication-sidebar nav {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+}
+
+body[data-template="wanglab"] .wanglab-publication-sidebar nav a,
+body[data-template="wanglab"] .wanglab-doi-link {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #d8d4db;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body[data-template="wanglab"] .wanglab-publication-main .wanglab-page-heading {
+  margin-bottom: 2.3rem;
+}
+
+body[data-template="wanglab"] .wanglab-publication-year {
+  scroll-margin-top: 2rem;
+}
+
+body[data-template="wanglab"] .wanglab-publication-year > h2 {
+  margin: 2.3rem 0 0;
+  color: #27242b;
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+body[data-template="wanglab"] .wanglab-publication-entry {
+  padding: 1.8rem 0 2.2rem;
+  border-top: 1px solid #d8d4db;
+}
+
+body[data-template="wanglab"] .wanglab-publication-authors {
+  margin: 0 0 0.45rem;
+  color: #69656d;
+  font-size: 1.05rem;
+}
+
+body[data-template="wanglab"] .wanglab-publication-entry h3 {
+  margin: 0;
+  color: #343139;
+  font-size: clamp(1.35rem, 2.15vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+body[data-template="wanglab"] .wanglab-publication-entry > p:not(.wanglab-publication-authors) {
+  color: #68636d;
+  font-size: 1.08rem;
+}
+
+body[data-template="wanglab"] .wanglab-paper-art {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.55rem, 2vw, 1.5rem);
+  width: min(100%, 38rem);
+  margin: 1.3rem 0;
+  padding: 1rem 1.2rem;
+  border-radius: 0.4rem;
+  background: linear-gradient(100deg, #f1eef4, #eff4f3);
+}
+
+body[data-template="wanglab"] .wanglab-paper-art span {
+  display: grid;
+  min-width: 3.3rem;
+  min-height: 3.3rem;
+  place-items: center;
+  border: 2px solid #6e537f;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #46166b;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+body[data-template="wanglab"] .wanglab-paper-art i {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(90deg, #d5b01b, #8b709d);
+}
+
+body[data-template="wanglab"] .wanglab-publication-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+body[data-template="wanglab"] .wanglab-publication-links span {
+  padding: 0.28rem 0.55rem;
+  border: 1px solid #c9c1d0;
+  border-radius: 0.15rem;
+  color: #5a456d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+body[data-template="wanglab"] .wanglab-gallery-page > .wanglab-page-heading {
+  margin-bottom: 2.5rem;
+}
+
+body[data-template="wanglab"] .wanglab-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+body[data-template="wanglab"] .wanglab-gallery-tile {
+  margin: 0;
+}
+
+body[data-template="wanglab"] .wanglab-gallery-art {
+  position: relative;
+  min-height: 15rem;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ddd5e6, #e8edf0);
+}
+
+body[data-template="wanglab"] .wanglab-gallery-art::before {
+  position: absolute;
+  inset: 18% 15% 0;
+  border: 3px solid rgba(70, 22, 107, 0.42);
+  border-bottom: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 2.3rem, rgba(213, 176, 27, 0.55) 2.35rem 2.7rem);
+  content: "";
+}
+
+body[data-template="wanglab"] .wanglab-gallery-tile-molecules .wanglab-gallery-art,
+body[data-template="wanglab"] .wanglab-gallery-tile-data .wanglab-gallery-art {
+  background: linear-gradient(145deg, #f3ead4, #e8e1ed);
+}
+
+body[data-template="wanglab"] .wanglab-gallery-tile-people .wanglab-gallery-art,
+body[data-template="wanglab"] .wanglab-gallery-tile-bench .wanglab-gallery-art {
+  background: linear-gradient(145deg, #d5e8e8, #e8e1ed);
+}
+
+body[data-template="wanglab"] .wanglab-gallery-tile-microscope .wanglab-gallery-art::before {
+  inset: 18% 27%;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0 14%, #6e537f 15% 19%, transparent 20% 40%, #d5b01b 41% 44%, transparent 45%);
+}
+
+body[data-template="wanglab"] .wanglab-gallery-tile-molecules .wanglab-gallery-art::before {
+  inset: 35% 12%;
+  border: 0;
+  background:
+    radial-gradient(circle at 8% 50%, #46166b 0 0.65rem, transparent 0.72rem),
+    radial-gradient(circle at 36% 20%, #d5b01b 0 0.65rem, transparent 0.72rem),
+    radial-gradient(circle at 64% 80%, #8b709d 0 0.65rem, transparent 0.72rem),
+    radial-gradient(circle at 92% 50%, #46166b 0 0.65rem, transparent 0.72rem),
+    linear-gradient(155deg, transparent 0 24%, #8b709d 25% 28%, transparent 29% 70%, #8b709d 71% 74%, transparent 75%);
+}
+
+body[data-template="wanglab"] .wanglab-gallery-tile-bench .wanglab-gallery-art::before {
+  inset: 48% 10% 18%;
+  border: 0;
+  border-top: 0.5rem solid #46166b;
+  background:
+    linear-gradient(#d5b01b, #d5b01b) 12% 10% / 1.4rem 65% no-repeat,
+    linear-gradient(#8b709d, #8b709d) 40% 10% / 2.2rem 65% no-repeat,
+    linear-gradient(#d5b01b, #d5b01b) 76% 10% / 1.6rem 65% no-repeat;
+}
+
+body[data-template="wanglab"] .wanglab-gallery-tile-data .wanglab-gallery-art::before {
+  inset: 18% 14%;
+  border: 0;
+  background:
+    linear-gradient(to top, #8b709d 0 46%, transparent 47%) 5% 100% / 14% 100% no-repeat,
+    linear-gradient(to top, #d5b01b 0 73%, transparent 74%) 28% 100% / 14% 100% no-repeat,
+    linear-gradient(to top, #46166b 0 58%, transparent 59%) 51% 100% / 14% 100% no-repeat,
+    linear-gradient(to top, #8b709d 0 91%, transparent 92%) 74% 100% / 14% 100% no-repeat,
+    linear-gradient(#c9c1d0, #c9c1d0) 0 100% / 100% 2px no-repeat;
+}
+
+body[data-template="wanglab"] .wanglab-gallery-tile-people .wanglab-gallery-art::before {
+  inset: 26% 12% 16%;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 20% 28%, #d5b01b 0 0.8rem, transparent 0.85rem),
+    radial-gradient(circle at 50% 20%, #8b709d 0 0.85rem, transparent 0.9rem),
+    radial-gradient(circle at 80% 28%, #46166b 0 0.8rem, transparent 0.85rem),
+    radial-gradient(ellipse at 20% 85%, #8b709d 0 18%, transparent 19%),
+    radial-gradient(ellipse at 50% 85%, #46166b 0 20%, transparent 21%),
+    radial-gradient(ellipse at 80% 85%, #d5b01b 0 18%, transparent 19%);
+}
+
+body[data-template="wanglab"] .wanglab-gallery-art > span {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.5rem;
+  color: rgba(70, 22, 107, 0.55);
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+
+body[data-template="wanglab"] .wanglab-gallery-tile figcaption {
+  padding: 0.8rem 0;
+  color: #514d55;
+  font-size: 1.05rem;
+}
+
+body[data-template="wanglab"] .wanglab-live-gallery .wanglab-gallery-content {
+  max-width: 74rem;
+  margin: 0 auto;
+  color: #625e66;
+  font-size: 1.16rem;
+  line-height: 1.75;
+}
+
+body[data-template="wanglab"] .wanglab-gallery-content img {
+  max-width: 100%;
+  height: auto;
+  margin-block: 1rem;
+  border-radius: 0.25rem;
+}
+
+body[data-template="wanglab"] .template-preview-picker {
+  margin-top: 4rem;
+}
+
+@media (max-width: 760px) {
+  body[data-template="wanglab"] .wanglab-header-inner {
+    width: calc(100% - 1.5rem);
+    gap: 1.2rem;
+    padding-block: 2rem 1.1rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-nav ul {
+    gap: 0.15rem 1rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-nav a {
+    font-size: 0.88rem;
+    letter-spacing: 0.055em;
+  }
+
+  body[data-template="wanglab"] .main-container {
+    padding-block: 2.3rem 3.5rem;
+  }
+
+  body[data-template="wanglab"] .main-container > :not(.wanglab-home-hero),
+  body[data-template="wanglab"] .wanglab-home-hero {
+    width: calc(100% - 1.5rem);
+  }
+
+  body[data-template="wanglab"] .wanglab-process-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0;
+  }
+
+  body[data-template="wanglab"] .wanglab-publications-page {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-publication-sidebar {
+    position: static;
+  }
+
+  body[data-template="wanglab"] .wanglab-publication-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-template="wanglab"] .wanglab-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-gallery-art {
+    min-height: 11rem;
+  }
+}
+
+@media (max-width: 480px) {
+  body[data-template="wanglab"] .wanglab-brand {
+    font-size: 2.1rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-pi-profile {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+    padding-bottom: 2.5rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-profile-portrait {
+    width: min(13rem, 70%);
+  }
+
+  body[data-template="wanglab"] .wanglab-member-row {
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.4rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-member-portrait {
+    width: 5.5rem;
+    border-radius: 0.8rem;
+    font-size: 1.5rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-member-copy h3 {
+    font-size: 1.35rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-member-copy > p,
+  body[data-template="wanglab"] .wanglab-member-copy .prose {
+    font-size: 1rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-alumni-section li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  body[data-template="wanglab"] .wanglab-gallery-art {
+    min-height: 8.5rem;
+  }
+}

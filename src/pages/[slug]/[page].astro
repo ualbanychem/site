@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 const { slug, page } = Astro.params;
 const { settings } = Astro.props;
 const title = page === 'facilities'
-  ? settings.theme === 'wendlandt' ? 'Lab space' : 'Facilities'
+  ? settings.theme === 'wendlandt' ? 'Lab space' : settings.theme === 'wanglab' ? 'Lab Gallery' : 'Facilities'
   : 'Instrumentation';
 const entry = (await getCollection('labPages')).find(
   (item) => item.id === `${slug}/pages/${page}`
@@ -28,7 +28,15 @@ const Content = rendered?.Content;
 ---
 
 <LabLayout slug={slug} settings={settings} title={`${title} | ${settings.group_name || `${slug} Lab`}`}>
-  {settings.theme === 'wendlandt' && page === 'facilities' ? (
+  {settings.theme === 'wanglab' && page === 'facilities' ? (
+    <div class="wanglab-gallery-page wanglab-live-gallery">
+      <header class="wanglab-page-heading">
+        <p class="wanglab-eyebrow">A closer look</p>
+        <h1>{entry?.data.title || title}</h1>
+      </header>
+      {Content ? <article class="prose wanglab-gallery-content"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+    </div>
+  ) : settings.theme === 'wendlandt' && page === 'facilities' ? (
     <div class="wendlandt-space-page wendlandt-live-space">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">Inside our laboratory</p>

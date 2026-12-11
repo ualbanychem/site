@@ -1,6 +1,7 @@
 ---
 import type { LabTheme } from '../data/labThemes';
 import WendlandtHomeHero from './WendlandtHomeHero.astro';
+import WangLabHomeHero from './WangLabHomeHero.astro';
 
 interface Props {
   theme: LabTheme;
@@ -68,6 +69,7 @@ const take2Topics = [
 )}
 
 {theme === 'wendlandt' && <WendlandtHomeHero groupName="Jeremy Feldblyum Lab" />}
+{theme === 'wanglab' && <WangLabHomeHero groupName="Jeremy Feldblyum Lab" />}
 
 {theme === 'celestial' && (
   <section class="home-showcase standard-showcase" aria-labelledby="standard-title">

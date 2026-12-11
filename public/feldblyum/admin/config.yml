@@ -69,6 +69,7 @@ collections:
               - { label: Celestial, value: celestial }
               - { label: Take 2, value: take2 }
               - { label: Workflow, value: wendlandt }
+              - { label: Wang Lab, value: wanglab }
       - name: home
         label: Home Page
         file: src/content/labs/feldblyum/pages/home.md

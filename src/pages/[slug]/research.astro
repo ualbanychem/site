@@ -22,7 +22,34 @@ const renderedEntries = await Promise.all(entries.map(async (entry) => ({
 ---
 
 <LabLayout slug={slug} settings={settings} title={`Research | ${settings.group_name || `${slug} Lab`}`}>
-  {settings.theme === 'wendlandt' ? (
+  {settings.theme === 'wanglab' ? (
+    <div class="wanglab-research-page wanglab-live-research">
+      <header class="wanglab-page-heading">
+        <p class="wanglab-eyebrow">Research themes</p>
+        <h1>Research</h1>
+        <p>{settings.tagline || 'We bring chemistry, measurement, and engineering together to understand how molecular messages move through living systems.'}</p>
+      </header>
+      <ol class="wanglab-process-flow" aria-label="Stages of a molecular message">
+        <li><span>01</span><strong>Sequence</strong><small>Information</small></li>
+        <li><span>02</span><strong>Structure</strong><small>Form</small></li>
+        <li><span>03</span><strong>Location</strong><small>Context</small></li>
+        <li><span>04</span><strong>Function</strong><small>Outcome</small></li>
+      </ol>
+      {renderedEntries.length ? (
+        <div class="wanglab-research-list">
+          {renderedEntries.map(({ entry, Content }, index) => (
+            <article>
+              <span class="wanglab-topic-number">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h2>{entry.data.title}</h2>
+                <div class="prose"><Content /></div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : <p class="empty-state">Nothing here yet.</p>}
+    </div>
+  ) : settings.theme === 'wendlandt' ? (
     <div class="wendlandt-live-research">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">Research in the lab</p>

@@ -1,0 +1,52 @@
+---
+interface Props {
+  groupName: string;
+  image?: string;
+}
+
+const { groupName, image } = Astro.props;
+---
+
+<section class="wanglab-home-hero" aria-label={`${groupName} home`}>
+  <figure class="wanglab-home-figure">
+    {image ? (
+      <img class="wanglab-home-image" src={image} alt={`${groupName} research space`} />
+    ) : (
+      <svg class="wanglab-campus-art" viewBox="0 0 960 560" role="img" aria-labelledby="wanglab-campus-title wanglab-campus-description">
+        <title id="wanglab-campus-title">Illustrated research campus</title>
+        <desc id="wanglab-campus-description">An original illustration of a research building in UAlbany purple and gold.</desc>
+        <defs>
+          <linearGradient id="wanglab-sky" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#ded8e8" />
+            <stop offset="1" stop-color="#dcecf0" />
+          </linearGradient>
+          <linearGradient id="wanglab-building" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#542574" />
+            <stop offset="1" stop-color="#321349" />
+          </linearGradient>
+        </defs>
+        <rect width="960" height="560" fill="#f3f0ed" />
+        <path d="M0 0h960v346H0z" fill="url(#wanglab-sky)" />
+        <circle cx="771" cy="96" r="44" fill="#d5b01b" opacity=".8" />
+        <path d="M0 310 176 225l162 85v126H0z" fill="#bba9c9" />
+        <path d="M34 290h45v60H34zm71-35h47v66h-47zm74 37h46v59h-46zm81-39h47v68h-47z" fill="#f0dd9e" opacity=".82" />
+        <path d="M279 169h354v291H279z" fill="url(#wanglab-building)" />
+        <path d="M259 169h394v28H259z" fill="#d5b01b" />
+        <path d="M307 224h54v55h-54zm91 0h54v55h-54zm91 0h54v55h-54zm91 0h21v55h-21zM307 308h54v55h-54zm91 0h54v55h-54zm91 0h54v55h-54zm91 0h21v55h-21z" fill="#e7d7a2" />
+        <path d="M444 389h66v71h-66z" fill="#d5b01b" />
+        <path d="M634 251h205v209H634z" fill="#6a4d7e" />
+        <path d="M662 278h45v45h-45zm77 0h45v45h-45zm-77 72h45v45h-45zm77 0h45v45h-45z" fill="#dce9e9" opacity=".8" />
+        <path d="M0 460h960v100H0z" fill="#d9d3dc" />
+        <path d="M0 472h960" stroke="#d5b01b" stroke-width="8" />
+        <path d="M98 430c93-47 124 28 207-8s120 4 190-31 114 23 189-11" fill="none" stroke="#8b709d" stroke-width="7" stroke-linecap="round" />
+        <g fill="#d5b01b">
+          <circle cx="98" cy="430" r="10" />
+          <circle cx="305" cy="422" r="10" />
+          <circle cx="495" cy="391" r="10" />
+          <circle cx="684" cy="380" r="10" />
+        </g>
+      </svg>
+    )}
+    <figcaption>{groupName} · University at Albany</figcaption>
+  </figure>
+</section>
