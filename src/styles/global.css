@@ -1783,6 +1783,307 @@ body[data-template="mcguire"] .university-brand {
   color: #ffffff;
 }
 
+body[data-template="take2"] {
+  background: #edf2f4;
+  color: #1d2b3d;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body[data-template="take2"] .site-header {
+  border-bottom: 4px solid #d5b01b;
+  background: #142337;
+  color: #ffffff;
+}
+
+body[data-template="take2"] .header-inner {
+  min-height: 0;
+  padding-block: 0.95rem;
+}
+
+body[data-template="take2"] .brand {
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+body[data-template="take2"] .brand img {
+  max-width: 9.5rem;
+  max-height: 2.7rem;
+}
+
+body[data-template="take2"] .lab-nav a {
+  color: #e8eef4;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+body[data-template="take2"] .lab-nav a[aria-current="page"],
+body[data-template="take2"] .lab-nav a:hover {
+  color: #9ce0d4;
+}
+
+body[data-template="take2"] .main-container {
+  width: min(1160px, calc(100% - 2rem));
+  padding-block: 2.25rem 4rem;
+}
+
+body[data-template="take2"] .hero {
+  max-width: 58rem;
+  border: 0;
+  margin-bottom: 1.4rem;
+}
+
+body[data-template="take2"] .hero h1 {
+  color: #17283d;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.3rem, 5.5vw, 3.8rem);
+  font-weight: 400;
+}
+
+body[data-template="take2"] .tagline {
+  color: #556572;
+}
+
+body[data-template="take2"] a {
+  color: #176f78;
+}
+
+body[data-template="take2"] .take2-homepage {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4.5rem);
+  margin-top: 2rem;
+}
+
+body[data-template="take2"] .take2-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.92fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  background:
+    radial-gradient(ellipse at 86% 20%, rgba(75, 175, 176, 0.24), transparent 34%),
+    linear-gradient(125deg, #142337, #253b54 68%, #34405a);
+  color: #ffffff;
+}
+
+body[data-template="take2"] .take2-eyebrow {
+  margin: 0 0 0.65rem;
+  color: #8edbd2;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+body[data-template="take2"] .take2-intro h2 {
+  max-width: 35rem;
+  margin: 0;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+body[data-template="take2"] .take2-intro-copy > p:not(.take2-eyebrow) {
+  max-width: 34rem;
+  margin-block: 1rem;
+  color: #d7e1eb;
+  font-size: 1.05rem;
+}
+
+body[data-template="take2"] .take2-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+  color: #f0c64e;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+body[data-template="take2"] .take2-text-link:hover,
+body[data-template="take2"] .take2-section-heading > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+body[data-template="take2"] .take2-feature-figure {
+  min-width: 0;
+  margin: 0;
+}
+
+body[data-template="take2"] .take2-space-image {
+  width: 100%;
+  min-width: 0;
+  min-height: 17rem;
+  background:
+    radial-gradient(circle at 72% 27%, #f2ce75 0 0.12rem, transparent 0.2rem),
+    radial-gradient(circle at 28% 42%, rgba(187, 228, 230, 0.9) 0 0.08rem, transparent 0.16rem),
+    radial-gradient(circle at 57% 68%, rgba(187, 228, 230, 0.8) 0 0.1rem, transparent 0.18rem),
+    radial-gradient(ellipse at 74% 44%, rgba(75, 175, 176, 0.48), transparent 44%),
+    linear-gradient(145deg, #101c30, #263d5a 65%, #40536b);
+  color: #ffffff;
+}
+
+body[data-template="take2"] .take2-space-image span {
+  background: rgba(15, 28, 46, 0.72);
+  color: #ffffff;
+}
+
+body[data-template="take2"] .take2-feature-figure figcaption {
+  margin-top: 0.55rem;
+  color: #c9d6e0;
+  font-size: 0.82rem;
+}
+
+body[data-template="take2"] .take2-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+body[data-template="take2"] .take2-section-heading h2 {
+  margin: 0;
+  color: #182b40;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.65rem, 3vw, 2.3rem);
+  font-weight: 400;
+}
+
+body[data-template="take2"] .take2-section-heading .take2-eyebrow {
+  margin-bottom: 0.35rem;
+  color: #287c82;
+}
+
+body[data-template="take2"] .take2-section-heading > a {
+  flex: 0 0 auto;
+  padding-bottom: 0.35rem;
+  color: #176f78;
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+body[data-template="take2"] .take2-news-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+body[data-template="take2"] .take2-news-list li {
+  display: flex;
+  min-height: 8.5rem;
+  flex-direction: column;
+  border-top: 2px solid #4bafb0;
+  padding: 0.9rem 0.2rem 0;
+}
+
+body[data-template="take2"] .take2-news-list time {
+  color: #637584;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+body[data-template="take2"] .take2-news-list a {
+  margin-top: 0.55rem;
+  color: #1c344b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+body[data-template="take2"] .take2-news-list a:hover {
+  color: #176f78;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+body[data-template="take2"] .take2-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+body[data-template="take2"] .take2-topic-card {
+  display: flex;
+  min-height: 15rem;
+  flex-direction: column;
+  border: 1px solid #d5dfe5;
+  border-top: 3px solid #4bafb0;
+  padding: 1.1rem;
+  background: #ffffff;
+  color: #1d2b3d;
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+body[data-template="take2"] .take2-topic-card:hover {
+  transform: translateY(-3px);
+  border-top-color: #d5b01b;
+  box-shadow: 0 0.6rem 1.5rem rgba(20, 35, 55, 0.1);
+}
+
+body[data-template="take2"] .take2-topic-number {
+  color: #267c82;
+  font-size: 0.75rem;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+
+body[data-template="take2"] .take2-topic-card h3 {
+  margin: 1.4rem 0 0.5rem;
+  color: #1c344b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+body[data-template="take2"] .take2-topic-card p {
+  margin: 0;
+  color: #586976;
+  font-size: 0.9rem;
+}
+
+body[data-template="take2"] .take2-topic-more {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  color: #176f78;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+body[data-template="take2"] .card {
+  border-color: #d5dfe5;
+  border-radius: 0.2rem;
+  box-shadow: 0 0.35rem 1rem rgba(20, 35, 55, 0.05);
+}
+
+body[data-template="take2"] .section-title {
+  border-color: #4bafb0;
+  color: #1c344b;
+}
+
+body[data-template="take2"] .site-footer {
+  border-top: 4px solid #d5b01b;
+  background: #142337;
+  color: #ffffff;
+}
+
+body[data-template="take2"] .university-brand,
+body[data-template="take2"] .back-to-top {
+  color: #ffffff;
+}
+
 body[data-template="solomon"] {
   background: #f9f8f2;
   color: #283a32;
@@ -2068,8 +2369,17 @@ body[data-template="wendlandt"] .back-to-top {
   .materials-grid,
   .climate-grid,
   .workflow-grid,
-  .standard-showcase-grid {
+  .standard-showcase-grid,
+  body[data-template="take2"] .take2-news-list {
     grid-template-columns: 1fr;
+  }
+
+  body[data-template="take2"] .take2-intro {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-template="take2"] .take2-topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .cosmic-route {
@@ -2090,6 +2400,17 @@ body[data-template="wendlandt"] .back-to-top {
   body[data-template="feldblyum"] .feldblyum-home-images img,
   body[data-template="feldblyum"] .feldblyum-home-images .template-image-placeholder {
     aspect-ratio: 1.5;
+  }
+}
+
+@media (max-width: 480px) {
+  body[data-template="take2"] .take2-topic-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-template="take2"] .take2-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 

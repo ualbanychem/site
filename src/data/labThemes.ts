@@ -6,6 +6,7 @@ export const labThemeIds = [
   'chakraborty',
   'freedman',
   'mcguire',
+  'take2',
   'solomon',
   'wangxiao',
   'wendlandt',
@@ -56,6 +57,12 @@ export const labThemeInfo: Record<
   mcguire: {
     label: 'Cosmic Chemistry',
     description: 'An observatory-inspired style for molecular discoveries, research updates, and scientific tools.',
+    brandLogo: '/branding/ualbany/informal-left-gold-white-transparent.png',
+    universityLogo: '/branding/ualbany/informal-left-gold-white-transparent.png',
+  },
+  take2: {
+    label: 'Take 2',
+    description: 'A content-led astrochemistry design with research themes, recent updates, and a deep-sky palette.',
     brandLogo: '/branding/ualbany/informal-left-gold-white-transparent.png',
     universityLogo: '/branding/ualbany/informal-left-gold-white-transparent.png',
   },

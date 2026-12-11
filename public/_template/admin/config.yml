@@ -72,6 +72,7 @@ collections:
               - { label: Members & Milestones, value: chakraborty }
               - { label: Quantum Materials, value: freedman }
               - { label: Cosmic Chemistry, value: mcguire }
+              - { label: Take 2, value: take2 }
               - { label: Climate & Atmosphere, value: solomon }
               - { label: Research Network, value: wangxiao }
               - { label: Research Workflow, value: wendlandt }

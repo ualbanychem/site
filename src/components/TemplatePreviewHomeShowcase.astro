@@ -24,6 +24,19 @@ const workflow = [
   { number: '02', title: 'Measure', text: 'Use complementary tools to reveal structure and behavior.' },
   { number: '03', title: 'Understand', text: 'Connect experimental results to broader chemical principles.' },
 ];
+
+const take2News = [
+  { date: 'DEC 09, 2026', title: 'A new molecular fingerprint in a star-forming cloud' },
+  { date: 'OCT 21, 2026', title: 'Mapping the chemistry behind interstellar carbon' },
+  { date: 'SEP 04, 2026', title: 'New tools connect laboratory spectra and telescope data' },
+];
+
+const take2Topics = [
+  { number: '01', title: 'Aromatic carbon in space', text: 'Tracking carbon-rich molecules as they grow, react, and persist in cold clouds.' },
+  { number: '02', title: 'Laboratory spectra', text: 'Measuring molecular fingerprints that help identify species across the universe.' },
+  { number: '03', title: 'Chemical pathways', text: 'Testing reaction networks that explain how complex molecules form.' },
+  { number: '04', title: 'Data and discovery', text: 'Using computational tools to find patterns and guide the next observation.' },
+];
 ---
 
 {theme === 'nanocluster' && (
@@ -85,6 +98,63 @@ const workflow = [
       <li><span>04</span><strong>Explain</strong><small>Test how it forms and survives</small></li>
     </ol>
   </section>
+)}
+
+{theme === 'take2' && (
+  <div class="home-showcase take2-homepage">
+    <section class="take2-intro" aria-labelledby="take2-intro-title">
+      <div class="take2-intro-copy">
+        <p class="take2-eyebrow">Astrochemistry / Laboratory + Telescope</p>
+        <h2 id="take2-intro-title">Reading the chemistry written in starlight.</h2>
+        <p>We study the molecules that fill interstellar clouds and the chemical journeys that connect stars to planets.</p>
+        <a class="take2-text-link" href="/template-previews/take2/research/">Explore our research <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="take2-feature-figure">
+        <div class="template-image-placeholder template-image-placeholder--wide take2-space-image" role="img" aria-label="Interstellar cloud image placeholder">
+          <span>MOLECULAR CLOUDS</span>
+        </div>
+        <figcaption>Laboratory measurements help reveal the molecules hidden in distant clouds.</figcaption>
+      </figure>
+    </section>
+
+    <section class="take2-news" aria-labelledby="take2-news-title">
+      <header class="take2-section-heading">
+        <div>
+          <p class="take2-eyebrow">Dispatches from the lab</p>
+          <h2 id="take2-news-title">Recent updates</h2>
+        </div>
+        <a href="/template-previews/take2/news/">All news <span aria-hidden="true">→</span></a>
+      </header>
+      <ul class="take2-news-list">
+        {take2News.map((item) => (
+          <li>
+            <time>{item.date}</time>
+            <a href="/template-previews/take2/news/">{item.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="take2-research" aria-labelledby="take2-research-title">
+      <header class="take2-section-heading">
+        <div>
+          <p class="take2-eyebrow">Questions we're exploring</p>
+          <h2 id="take2-research-title">What we're thinking about</h2>
+        </div>
+        <a href="/template-previews/take2/research/">Research overview <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="take2-topic-grid">
+        {take2Topics.map((topic) => (
+          <a class="take2-topic-card" href="/template-previews/take2/research/">
+            <span class="take2-topic-number">{topic.number}</span>
+            <h3>{topic.title}</h3>
+            <p>{topic.text}</p>
+            <span class="take2-topic-more">Explore topic <span aria-hidden="true">↗</span></span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
 )}
 
 {theme === 'solomon' && (

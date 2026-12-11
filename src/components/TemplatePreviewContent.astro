@@ -53,7 +53,9 @@ const newsItems = [
   <section class:list={['hero', { 'feldblyum-home-hero': theme === 'feldblyum' }]}>
     <h1>Jeremy Feldblyum Lab</h1>
     <p class="tagline">Exploring chemistry through molecular design and materials discovery.</p>
-    {theme !== 'feldblyum' && <p>Our group studies how molecular structure and chemical environments shape useful materials and reactions.</p>}
+    {theme === 'take2'
+      ? <p>We pair laboratory spectroscopy, astronomy, and chemical models to trace how molecules form and survive among the stars.</p>
+      : theme !== 'feldblyum' && <p>Our group studies how molecular structure and chemical environments shape useful materials and reactions.</p>}
   </section>
 )}
 
