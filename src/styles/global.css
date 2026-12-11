@@ -2231,3 +2231,804 @@ body[data-template="take2"] .publication .take2-publication-links {
     padding: 1rem 0.15rem;
   }
 }
+
+body[data-template="wendlandt"] {
+  background: #ffffff;
+  color: #33313a;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body[data-template="wendlandt"] a {
+  color: #46166b;
+}
+
+body[data-template="wendlandt"] a:hover {
+  color: #2f1049;
+}
+
+body[data-template="wendlandt"] .wendlandt-header {
+  border-bottom: 1px solid #e6e2eb;
+  background: #ffffff;
+  color: #302d35;
+}
+
+body[data-template="wendlandt"] .wendlandt-header-inner {
+  width: min(1440px, calc(100% - 2rem));
+  min-height: 7.5rem;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.35rem 0.5rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-brand {
+  flex: 0 0 auto;
+  gap: 0.8rem;
+  color: #1f1b25;
+  font-size: clamp(1.35rem, 2.5vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+body[data-template="wendlandt"] .wendlandt-brand-mark {
+  width: clamp(2.6rem, 4vw, 3.5rem);
+  height: auto;
+  overflow: visible;
+}
+
+body[data-template="wendlandt"] .wendlandt-brand-mark path:first-child,
+body[data-template="wendlandt"] .wendlandt-brand-mark path:nth-child(2) {
+  fill: none;
+  stroke: #46166b;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body[data-template="wendlandt"] .wendlandt-brand-mark circle {
+  fill: #d5b01b;
+}
+
+body[data-template="wendlandt"] .wendlandt-brand-mark path:last-child {
+  fill: #d5b01b;
+}
+
+body[data-template="wendlandt"] .wendlandt-nav ul {
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-nav a {
+  border-bottom: 3px solid transparent;
+  padding: 0.45rem 0 0.6rem;
+  color: #6f737c;
+  font-size: clamp(0.95rem, 1.45vw, 1.35rem);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+body[data-template="wendlandt"] .wendlandt-nav a[aria-current="page"],
+body[data-template="wendlandt"] .wendlandt-nav a:hover {
+  border-bottom-color: #d5b01b;
+  color: #46166b;
+}
+
+body[data-template="wendlandt"] .main-container {
+  width: 100%;
+  padding-block: 3rem 4rem;
+}
+
+body[data-template="wendlandt"] .main-container > :not(.wendlandt-home-hero) {
+  width: min(1280px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+body[data-template="wendlandt"] .site-footer {
+  border-top: 5px solid #d5b01b;
+  background: #46166b;
+  color: #ffffff;
+}
+
+body[data-template="wendlandt"] .site-footer a {
+  color: #ffffff;
+}
+
+body[data-template="wendlandt"] .wendlandt-home-hero {
+  position: relative;
+  width: 100%;
+  min-height: clamp(34rem, 75vh, 58rem);
+  overflow: hidden;
+  margin: -3rem 0 -4rem;
+  background: #e7edf5;
+}
+
+body[data-template="wendlandt"] .wendlandt-home-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body[data-template="wendlandt"] .wendlandt-home-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 90%;
+  margin-inline: auto;
+  padding: clamp(2.25rem, 5vw, 4.5rem) 1.25rem 0;
+  color: #46166b;
+  text-align: center;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+
+body[data-template="wendlandt"] .wendlandt-home-copy p {
+  margin: 0;
+  font-size: clamp(1.4rem, 4vw, 3.6rem);
+  font-weight: 750;
+  line-height: 1.05;
+}
+
+body[data-template="wendlandt"] .wendlandt-home-copy h1 {
+  margin: 0.1em 0 0;
+  font-size: clamp(2.4rem, 5.3vw, 5.4rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+body[data-template="wendlandt"] .wendlandt-home-content {
+  max-width: 54rem;
+  margin: 6rem auto 1rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-eyebrow {
+  margin: 0 0 0.6rem;
+  color: #73518b;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+body[data-template="wendlandt"] .wendlandt-page-intro {
+  max-width: 58rem;
+  margin: 0 auto 2.7rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-page-intro h1 {
+  margin: 0 0 0.7rem;
+  color: #33313a;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+body[data-template="wendlandt"] .wendlandt-page-intro > p:last-child {
+  max-width: 52rem;
+  margin: 0;
+  color: #61616b;
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-research-stories {
+  border-top: 1px solid #ded9e5;
+}
+
+body[data-template="wendlandt"] .wendlandt-research-story {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(20rem, 1.1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  border-bottom: 1px solid #ded9e5;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-research-story:nth-child(even) .wendlandt-story-copy {
+  order: 2;
+}
+
+body[data-template="wendlandt"] .wendlandt-story-copy h2 {
+  margin: 0 0 0.8rem;
+  color: #302d35;
+  font-size: clamp(1.55rem, 3vw, 2.35rem);
+  line-height: 1.18;
+}
+
+body[data-template="wendlandt"] .wendlandt-story-copy > p:last-child {
+  margin: 0;
+  color: #5d5a64;
+  font-size: 1.05rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-reaction-figure {
+  display: grid;
+  min-width: 0;
+  min-height: 15rem;
+  place-items: center;
+  margin: 0;
+  border: 1px solid #e5e0e9;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  background:
+    radial-gradient(ellipse at 75% 18%, rgba(213, 176, 27, 0.17), transparent 34%),
+    linear-gradient(140deg, #f8f6fa, #eef2f8);
+}
+
+body[data-template="wendlandt"] .wendlandt-reaction-figure svg {
+  width: 100%;
+  max-width: 34rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-reaction-figure svg path {
+  fill: none;
+  stroke: #8d78a1;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body[data-template="wendlandt"] .wendlandt-reaction-figure svg path:nth-of-type(2) {
+  stroke: #d5b01b;
+  stroke-width: 10;
+}
+
+body[data-template="wendlandt"] .wendlandt-reaction-figure svg circle {
+  fill: #ffffff;
+  stroke: #46166b;
+  stroke-width: 7;
+}
+
+body[data-template="wendlandt"] .wendlandt-reaction-figure figcaption {
+  color: #716b79;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+body[data-template="wendlandt"] .wendlandt-live-research .wendlandt-reaction-figure {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  color: #46166b;
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+body[data-template="wendlandt"] .wendlandt-live-research .wendlandt-reaction-figure img {
+  width: 100%;
+  max-height: 22rem;
+  object-fit: contain;
+}
+
+body[data-template="wendlandt"] .wendlandt-live-research .wendlandt-reaction-figure i {
+  color: #d5b01b;
+  font-size: 2rem;
+  font-style: normal;
+}
+
+body[data-template="wendlandt"] .wendlandt-support-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-support-strip span {
+  border: 1px solid #ddd6e5;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  color: #554663;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+body[data-template="wendlandt"] .wendlandt-pi-profile {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.6fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+  border-bottom: 1px solid #ded9e5;
+  padding: 0 0 2.5rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-pi-profile h2 {
+  margin: 0 0 0.3rem;
+  color: #302d35;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-pi-role {
+  color: #73518b;
+  font-weight: 750;
+}
+
+body[data-template="wendlandt"] .wendlandt-pi-portrait {
+  display: grid;
+  width: min(100%, 18rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 36%, #d7c8e3 0 19%, transparent 20%),
+    radial-gradient(ellipse at 50% 100%, #46166b 0 39%, transparent 40%),
+    linear-gradient(135deg, #f0ebf5, #dce8f3);
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+body[data-template="wendlandt"] .wendlandt-pi-portrait span {
+  margin-top: 6.8rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-team-section,
+body[data-template="wendlandt"] .wendlandt-alumni-section {
+  margin-top: 3rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-team-section > h2,
+body[data-template="wendlandt"] .wendlandt-alumni-section > h2 {
+  margin: 0 0 1.25rem;
+  color: #33313a;
+  font-size: clamp(1.65rem, 3vw, 2.4rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-team-grid,
+body[data-template="wendlandt"] .wendlandt-member-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-team-card,
+body[data-template="wendlandt"] .wendlandt-person-card {
+  min-width: 0;
+  border: 1px solid #e3dfe8;
+  border-radius: 0.55rem;
+  padding: 1rem;
+  background: #ffffff;
+  box-shadow: 0 0.4rem 1.2rem rgba(44, 29, 58, 0.06);
+}
+
+body[data-template="wendlandt"] .wendlandt-team-portrait,
+body[data-template="wendlandt"] .wendlandt-member-photo {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  place-items: center;
+  border-radius: 0.35rem;
+  background: linear-gradient(135deg, #e8e0ef, #dce8f3);
+  color: #46166b;
+  font-size: 1.6rem;
+  font-weight: 800;
+  object-fit: cover;
+}
+
+body[data-template="wendlandt"] .wendlandt-team-card h3,
+body[data-template="wendlandt"] .wendlandt-person-card h3 {
+  margin: 0.85rem 0 0.2rem;
+  color: #302d35;
+  font-size: 1.08rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-team-card p,
+body[data-template="wendlandt"] .wendlandt-person-card > p {
+  margin: 0.2rem 0;
+  color: #696570;
+  font-size: 0.9rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-person-card .prose {
+  margin-top: 0.65rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-join-panel {
+  margin-top: 3rem;
+  border-left: 0.45rem solid #d5b01b;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  background: #f3eff7;
+}
+
+body[data-template="wendlandt"] .wendlandt-join-panel h2 {
+  margin: 0 0 0.5rem;
+  color: #46166b;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-join-panel p:not(.wendlandt-eyebrow) {
+  max-width: 45rem;
+  color: #5b5662;
+}
+
+body[data-template="wendlandt"] .wendlandt-join-panel a {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+body[data-template="wendlandt"] .wendlandt-alumni-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-alumni-grid article {
+  border-top: 2px solid #d5b01b;
+  padding: 0.9rem 0.2rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-alumni-grid h3 {
+  margin: 0 0 0.25rem;
+  color: #302d35;
+}
+
+body[data-template="wendlandt"] .wendlandt-alumni-grid p {
+  margin: 0;
+  color: #696570;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-filter {
+  margin: 0 0 2.5rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-filter label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #5b5662;
+  font-weight: 700;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-filter input {
+  width: 100%;
+  border: 1px solid #dcd7e2;
+  border-radius: 0.55rem;
+  padding: 1rem 1.15rem;
+  background: #ffffff;
+  color: #302d35;
+  font: inherit;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-filter [data-publication-empty] {
+  margin: 0.75rem 0 0;
+  color: #696570;
+}
+
+body[data-template="wendlandt"] [data-publication-entry][hidden] {
+  display: none !important;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-year {
+  margin-block: 2rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-year .section-title {
+  border-color: #d5b01b;
+  color: #46166b;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-card {
+  overflow: hidden;
+  margin-block: 1.25rem;
+  border: 1px solid #dfe5ed;
+  border-radius: 0.6rem;
+  background: #f1f5fa;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+  min-height: 3rem;
+  border-bottom: 3px solid #d5b01b;
+  padding: 0.65rem 1rem;
+  background: #46166b;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-meta a {
+  margin-left: auto;
+  color: #f5d96f;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-body {
+  padding: clamp(1rem, 3vw, 1.7rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-body h2 {
+  margin: 0 0 0.55rem;
+  color: #34313a;
+  font-size: clamp(1.25rem, 2.6vw, 1.9rem);
+  line-height: 1.25;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-body > p {
+  margin: 0.35rem 0;
+  color: #55535d;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-authors {
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-graphic {
+  display: flex;
+  min-height: 10rem;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  margin: 1.2rem 0;
+  padding: 1rem;
+  background: #ffffff;
+}
+
+body[data-template="wendlandt"] .wendlandt-graphic-molecule {
+  display: grid;
+  width: clamp(3.5rem, 8vw, 5.5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 4px solid #46166b;
+  border-radius: 50%;
+  background: #f5f0f8;
+  color: #46166b;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+body[data-template="wendlandt"] .wendlandt-graphic-product {
+  border-color: #d5b01b;
+  background: #fbf7e9;
+}
+
+body[data-template="wendlandt"] .wendlandt-graphic-arrow {
+  color: #d5b01b;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-graphic figcaption {
+  flex-basis: 100%;
+  color: #686570;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-publication-resources span {
+  border: 1px solid #8a759d;
+  border-radius: 0.25rem;
+  padding: 0.35rem 0.6rem;
+  color: #46166b;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 9.5rem;
+  gap: 1rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-tile {
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  border-radius: 0.8rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-tile:nth-child(1),
+body[data-template="wendlandt"] .wendlandt-lab-tile:nth-child(5) {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-tile:nth-child(3),
+body[data-template="wendlandt"] .wendlandt-lab-tile:nth-child(8) {
+  grid-column: span 2;
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-art {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: flex-end;
+  padding: 1rem;
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(255, 255, 255, 0.55), transparent 32%),
+    linear-gradient(135deg, #d9cfe4, #a9b5c8);
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-art::before {
+  position: absolute;
+  inset: 16% 12%;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  border-radius: 0.5rem;
+  content: "";
+  opacity: 0.7;
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-art span {
+  position: relative;
+  z-index: 1;
+  border-radius: 0.25rem;
+  padding: 0.4rem 0.6rem;
+  background: rgba(37, 25, 49, 0.78);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-tile-glassware .wendlandt-lab-art,
+body[data-template="wendlandt"] .wendlandt-lab-tile-analysis .wendlandt-lab-art {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9%, rgba(255, 255, 255, 0.55) 9.5% 10.5%, transparent 11% 18%),
+    linear-gradient(145deg, #ece8f0, #9eacc2);
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-tile-light .wendlandt-lab-art,
+body[data-template="wendlandt"] .wendlandt-lab-tile-synthesis .wendlandt-lab-art {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(244, 213, 103, 0.9), transparent 28%),
+    linear-gradient(140deg, #4a2d68, #251c3c);
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-tile-instrument .wendlandt-lab-art,
+body[data-template="wendlandt"] .wendlandt-lab-tile-samples .wendlandt-lab-art {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 18%, rgba(255, 255, 255, 0.28) 19% 20%, transparent 21% 40%),
+    linear-gradient(135deg, #c8d2df, #797d9d);
+}
+
+body[data-template="wendlandt"] .wendlandt-lab-tile-collaboration .wendlandt-lab-art {
+  background:
+    radial-gradient(circle at 30% 35%, #d5b01b 0 7%, transparent 8%),
+    radial-gradient(circle at 65% 42%, #8f76a5 0 9%, transparent 10%),
+    linear-gradient(135deg, #ede9f2, #c6d6e5);
+}
+
+body[data-template="wendlandt"] .template-preview-picker {
+  margin-top: 3rem;
+  border-color: #e2dce8;
+  border-radius: 0.5rem;
+}
+
+body[data-template="wendlandt"] .template-preview-picker a {
+  border-radius: 0.25rem;
+  background: #f1edf5;
+  color: #46166b;
+}
+
+body[data-template="wendlandt"] .template-preview-picker a[aria-current="page"] {
+  background: #46166b;
+  color: #ffffff;
+}
+
+@media (max-width: 960px) {
+  body[data-template="wendlandt"] .wendlandt-header-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding-block: 1rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-nav {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-nav ul {
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-team-grid,
+  body[data-template="wendlandt"] .wendlandt-member-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body[data-template="wendlandt"] .wendlandt-lab-gallery {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  body[data-template="wendlandt"] .main-container {
+    width: 100%;
+    padding-block: 2rem 3rem;
+  }
+
+  body[data-template="wendlandt"] .main-container > :not(.wendlandt-home-hero) {
+    width: calc(100% - 1.5rem);
+  }
+
+  body[data-template="wendlandt"] .wendlandt-home-hero {
+    min-height: 36rem;
+    margin: -2rem 0 -3rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-home-art {
+    width: auto;
+    min-width: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  body[data-template="wendlandt"] .wendlandt-home-art > g:nth-of-type(4),
+  body[data-template="wendlandt"] .wendlandt-home-art > g:nth-of-type(5) {
+    display: none;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-research-story {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-research-story:nth-child(even) .wendlandt-story-copy {
+    order: initial;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-pi-profile {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-pi-portrait {
+    width: min(14rem, 70%);
+  }
+
+  body[data-template="wendlandt"] .wendlandt-team-grid,
+  body[data-template="wendlandt"] .wendlandt-member-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-template="wendlandt"] .wendlandt-lab-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 8rem;
+    gap: 0.65rem;
+  }
+}
+
+@media (max-width: 480px) {
+  body[data-template="wendlandt"] .wendlandt-nav ul {
+    gap: 0.1rem 0.85rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-nav a {
+    font-size: 0.92rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-home-hero {
+    min-height: 31rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-home-copy {
+    padding-top: 2.3rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-team-grid,
+  body[data-template="wendlandt"] .wendlandt-member-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-lab-gallery {
+    grid-auto-rows: 7rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-publication-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+}

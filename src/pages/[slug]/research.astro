@@ -22,8 +22,31 @@ const renderedEntries = await Promise.all(entries.map(async (entry) => ({
 ---
 
 <LabLayout slug={slug} settings={settings} title={`Research | ${settings.group_name || `${slug} Lab`}`}>
-  <h1>Research</h1>
-  {renderedEntries.length ? <div class="card-grid">{renderedEntries.map(({ entry, Content }) => (
-    <article class="card research-card"><h2>{entry.data.title}</h2>{entry.data.image && <img src={entry.data.image} alt="" />}<div class="prose"><Content /></div></article>
-  ))}</div> : <p class="empty-state">Nothing here yet.</p>}
+  {settings.theme === 'wendlandt' ? (
+    <div class="wendlandt-live-research">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Research in the lab</p>
+        <h1>Research</h1>
+      </header>
+      {renderedEntries.length ? <div class="wendlandt-research-stories">{renderedEntries.map(({ entry, Content }, index) => (
+        <article class:list={['wendlandt-research-story', `wendlandt-research-story-${index + 1}`]}>
+          <div class="wendlandt-story-copy">
+            <p class="wendlandt-eyebrow">Research direction {String(index + 1).padStart(2, '0')}</p>
+            <h2>{entry.data.title}</h2>
+            <div class="prose"><Content /></div>
+          </div>
+          {entry.data.image
+            ? <figure class="wendlandt-reaction-figure"><img src={entry.data.image} alt="" /></figure>
+            : <figure class="wendlandt-reaction-figure" role="img" aria-label={`Conceptual reaction scheme for ${entry.data.title}`}><span>Reaction scheme</span><i aria-hidden="true">→</i><span>Product</span></figure>}
+        </article>
+      ))}</div> : <p class="empty-state">Nothing here yet.</p>}
+    </div>
+  ) : (
+    <>
+      <h1>Research</h1>
+      {renderedEntries.length ? <div class="card-grid">{renderedEntries.map(({ entry, Content }) => (
+        <article class="card research-card"><h2>{entry.data.title}</h2>{entry.data.image && <img src={entry.data.image} alt="" />}<div class="prose"><Content /></div></article>
+      ))}</div> : <p class="empty-state">Nothing here yet.</p>}
+    </>
+  )}
 </LabLayout>

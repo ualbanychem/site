@@ -1,0 +1,92 @@
+---
+interface Props {
+  groupName: string;
+}
+
+const { groupName } = Astro.props;
+---
+
+<section class="wendlandt-home-hero" aria-labelledby="wendlandt-home-title">
+  <svg class="wendlandt-home-art" viewBox="0 0 1600 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="wendlandt-wall" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#f0ebf5" />
+        <stop offset="1" stop-color="#dce8f3" />
+      </linearGradient>
+      <linearGradient id="wendlandt-board" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#38104f" />
+        <stop offset="1" stop-color="#653386" />
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="820" fill="url(#wendlandt-wall)" />
+    <path d="M0 618H1600M0 176H1600" stroke="#fff" stroke-width="18" opacity=".8" />
+    <path d="M70 90V170M1530 90V170M70 170H1530" stroke="#d4c8df" stroke-width="12" />
+    <path d="M0 650H1600V820H0Z" fill="#e2dce8" />
+    <path d="M0 704H1600" stroke="#d5b01b" stroke-width="12" />
+
+    <g fill="#fff" stroke="#b8c5d5" stroke-width="8" opacity=".95">
+      <path d="M95 260h76v72l58 104v121H37V436l58-104z" />
+      <path d="M174 436h-91l-29 63h149z" fill="#e7c85f" stroke="none" />
+      <path d="M1370 283h62v58l48 82v134h-158V423l48-82z" />
+      <path d="M1460 438h-110l-20 58h151z" fill="#bb9acb" stroke="none" />
+      <rect x="260" y="426" width="56" height="126" rx="8" />
+      <rect x="325" y="386" width="48" height="166" rx="8" />
+      <rect x="382" y="450" width="58" height="102" rx="8" />
+      <rect x="1180" y="408" width="48" height="144" rx="8" />
+      <rect x="1238" y="370" width="56" height="182" rx="8" />
+    </g>
+    <g fill="#d5b01b" opacity=".85">
+      <rect x="270" y="470" width="36" height="68" rx="6" />
+      <rect x="335" y="435" width="28" height="103" rx="6" />
+      <rect x="393" y="488" width="36" height="50" rx="6" />
+      <rect x="1189" y="454" width="30" height="84" rx="6" />
+      <rect x="1248" y="422" width="36" height="116" rx="6" />
+    </g>
+
+    <g transform="translate(0 100)">
+      <rect x="510" y="250" width="580" height="365" rx="32" fill="#1e1b31" opacity=".18" />
+      <rect x="488" y="220" width="580" height="365" rx="32" fill="url(#wendlandt-board)" stroke="#d5b01b" stroke-width="12" />
+      <path d="M580 405H975" stroke="#f8f6fb" stroke-width="10" stroke-linecap="round" />
+      <path d="m930 362 50 43-50 43" fill="none" stroke="#f4d15d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+      <g fill="#f8f6fb" stroke="#d5b01b" stroke-width="8">
+        <circle cx="620" cy="405" r="44" />
+        <circle cx="800" cy="326" r="37" />
+        <circle cx="800" cy="484" r="37" />
+        <circle cx="1010" cy="405" r="44" />
+      </g>
+      <g stroke="#f8f6fb" stroke-width="8" opacity=".85">
+        <path d="m654 382 111-45M654 428l111 45M838 326h48M838 484h48" />
+      </g>
+      <g fill="#d5b01b">
+        <circle cx="702" cy="366" r="10" />
+        <circle cx="702" cy="444" r="10" />
+        <circle cx="865" cy="326" r="8" />
+        <circle cx="865" cy="484" r="8" />
+      </g>
+    </g>
+
+    <g fill="none" stroke="#8c73a3" stroke-width="8" opacity=".7">
+      <path d="m420 178 65 34 58-34 60 34" />
+      <path d="m1050 165 61 36 58-34 59 34" />
+      <path d="m111 210 36-22 40 22 38-22" />
+    </g>
+    <g fill="#d5b01b">
+      <circle cx="420" cy="178" r="13" />
+      <circle cx="485" cy="212" r="13" />
+      <circle cx="543" cy="178" r="13" />
+      <circle cx="603" cy="212" r="13" />
+      <circle cx="1050" cy="165" r="13" />
+      <circle cx="1111" cy="201" r="13" />
+      <circle cx="1169" cy="167" r="13" />
+      <circle cx="1228" cy="201" r="13" />
+      <circle cx="111" cy="210" r="11" />
+      <circle cx="147" cy="188" r="11" />
+      <circle cx="187" cy="210" r="11" />
+      <circle cx="225" cy="188" r="11" />
+    </g>
+  </svg>
+  <div class="wendlandt-home-copy">
+    <p>Welcome to the</p>
+    <h1 id="wendlandt-home-title">{groupName}</h1>
+  </div>
+</section>

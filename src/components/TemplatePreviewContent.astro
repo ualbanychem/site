@@ -1,5 +1,6 @@
 ---
 import type { TemplatePreviewPage } from '../data/templatePreviewPages';
+import WendlandtPublicationFilter from './WendlandtPublicationFilter.astro';
 
 interface Props {
   page: TemplatePreviewPage;
@@ -41,6 +42,60 @@ const alumni = [
 const publications = [
   { title: 'A sample title for a recent publication', authors: 'A. Morgan, S. Rivera, and T. Chen', journal: 'Journal of Example Chemistry', year: 2026 },
   { title: 'A second example showing a longer publication title', authors: 'J. Patel and A. Morgan', journal: 'Materials Research Letters', year: 2025 },
+];
+
+const wendlandtResearchSections = [
+  {
+    title: 'Steering reactions away from equilibrium',
+    text: 'Our sample program explores how light and catalyst design can favor a chosen reaction pathway. By changing when energy enters a system, chemists can access products that ordinary thermal conditions may not favor.',
+  },
+  {
+    title: 'Changing stereochemistry late in a synthesis',
+    text: 'Selective editing can adjust a molecule after its main structure is in place. This approach offers a flexible way to compare closely related compounds without rebuilding each one from the beginning.',
+  },
+  {
+    title: 'Opening routes to unusual building blocks',
+    text: 'New reaction methods can make difficult-to-access molecular building blocks more practical to study. Our examples connect reaction design with concise routes to useful chemical structures.',
+  },
+];
+
+const wendlandtLabSpaces = [
+  { title: 'Reaction workbench', style: 'bench' },
+  { title: 'Glassware and preparation', style: 'glassware' },
+  { title: 'Photochemistry station', style: 'light' },
+  { title: 'Shared instruments', style: 'instrument' },
+  { title: 'Group workspace', style: 'workspace' },
+  { title: 'Sample organization', style: 'samples' },
+  { title: 'Synthesis setup', style: 'synthesis' },
+  { title: 'Analytical tools', style: 'analysis' },
+  { title: 'A place to collaborate', style: 'collaboration' },
+];
+
+const wendlandtPublications = [
+  {
+    id: 'workflow-publication-1',
+    title: 'Example: light-guided selectivity in a catalytic reaction',
+    authors: 'A. Morgan, S. Rivera, and T. Chen',
+    journal: 'Journal of Example Chemistry',
+    year: 2026,
+    summary: 'A sample graphical abstract showing how a reaction pathway can be directed.',
+  },
+  {
+    id: 'workflow-publication-2',
+    title: 'Example: late-stage editing of a molecular scaffold',
+    authors: 'J. Patel and A. Morgan',
+    journal: 'Materials Research Letters',
+    year: 2025,
+    summary: 'An example transformation that compares two related product structures.',
+  },
+  {
+    id: 'workflow-publication-3',
+    title: 'Example: concise access to uncommon chemical building blocks',
+    authors: 'S. Rivera, T. Chen, and J. Patel',
+    journal: 'Example Synthetic Methods',
+    year: 2024,
+    summary: 'A sample scheme connecting a simple starting material to a useful product.',
+  },
 ];
 
 const take2People = [
@@ -94,7 +149,7 @@ const newsItems = [
 ];
 ---
 
-{page === 'home' && theme !== 'take2' && (
+{page === 'home' && theme !== 'take2' && theme !== 'wendlandt' && (
   <section class:list={['hero', { 'feldblyum-home-hero': theme === 'feldblyum' }]}>
     <h1>Jeremy Feldblyum Lab</h1>
     <p class="tagline">Exploring chemistry through molecular design and materials discovery.</p>
@@ -105,6 +160,43 @@ const newsItems = [
 )}
 
 {page === 'research' && (
+  theme === 'wendlandt' ? (
+    <div class="wendlandt-research-page">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Research in the lab</p>
+        <h1>New ways to control chemical reactions</h1>
+        <p>We develop practical strategies for choosing how molecules change, then use those methods to ask broader questions about chemical reactivity.</p>
+      </header>
+      <div class="wendlandt-research-stories">
+        {wendlandtResearchSections.map((section, index) => (
+          <article class:list={['wendlandt-research-story', `wendlandt-research-story-${index + 1}`]}>
+            <div class="wendlandt-story-copy">
+              <p class="wendlandt-eyebrow">Research direction 0{index + 1}</p>
+              <h2>{section.title}</h2>
+              <p>{section.text}</p>
+            </div>
+            <figure class="wendlandt-reaction-figure" role="img" aria-label={`Conceptual reaction scheme for ${section.title.toLowerCase()}`}>
+              <svg viewBox="0 0 520 230" aria-hidden="true">
+                <path d="M92 116H420" />
+                <path d="m391 88 34 28-34 28" />
+                <circle cx="92" cy="116" r="44" />
+                <circle cx="260" cy="68" r="30" />
+                <circle cx="260" cy="164" r="30" />
+                <circle cx="420" cy="116" r="44" />
+                <path d="m134 103 98-30m-98 56 98 30m56-91h52m-52 96h52" />
+              </svg>
+              <figcaption>Concept schematic · example data</figcaption>
+            </figure>
+          </article>
+        ))}
+      </div>
+      <aside class="wendlandt-support-strip">
+        <span>University at Albany</span>
+        <span>Collaborative research</span>
+        <span>Shared scientific resources</span>
+      </aside>
+    </div>
+  ) : (
   <>
     <header class="hero">
       {theme === 'take2' ? <h2>Research</h2> : <h1>Research</h1>}
@@ -143,9 +235,28 @@ const newsItems = [
       </>
     )}
   </>
+  )
 )}
 
 {page === 'facilities' && (
+  theme === 'wendlandt' ? (
+    <div class="wendlandt-space-page">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Inside our laboratory</p>
+        <h1>Lab space</h1>
+        <p>A look at the work areas, equipment, and shared spaces that support day-to-day research.</p>
+      </header>
+      <div class="wendlandt-lab-gallery">
+        {wendlandtLabSpaces.map((space) => (
+          <figure class:list={['wendlandt-lab-tile', `wendlandt-lab-tile-${space.style}`]}>
+            <div class="wendlandt-lab-art" role="img" aria-label={`${space.title} image placeholder`}>
+              <span>{space.title}</span>
+            </div>
+          </figure>
+        ))}
+      </div>
+    </div>
+  ) : (
   <>
     <header class="hero">
       {theme === 'take2' ? <h2>Facilities</h2> : <h1>Facilities</h1>}
@@ -163,6 +274,7 @@ const newsItems = [
       ))}
     </div>
   </>
+  )
 )}
 
 {page === 'instrumentation' && (
@@ -226,6 +338,56 @@ const newsItems = [
         </div>
       </section>
     </div>
+  ) : theme === 'wendlandt' ? (
+    <div class="wendlandt-people-page">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">People</p>
+        <h1>Meet the group</h1>
+        <p>Researchers with different backgrounds work together to make new chemistry possible.</p>
+      </header>
+      <section class="wendlandt-pi-profile">
+        <div class="wendlandt-pi-portrait" role="img" aria-label="Portrait placeholder for Alex Morgan">
+          <span>AM</span>
+        </div>
+        <div>
+          <p class="wendlandt-eyebrow">Principal Investigator</p>
+          <h2>{people[0].name}</h2>
+          <p class="wendlandt-pi-role">{people[0].role}</p>
+          <p>Our faculty lead brings the group together around thoughtful experiments, creative synthesis, and a supportive research culture.</p>
+        </div>
+      </section>
+      <section class="wendlandt-team-section" aria-labelledby="wendlandt-team-title">
+        <h2 id="wendlandt-team-title">Current team</h2>
+        <div class="wendlandt-team-grid">
+          {people.slice(1).map((person) => (
+            <article class="wendlandt-team-card">
+              <div class="wendlandt-team-portrait" role="img" aria-label={`Portrait placeholder for ${person.name}`}>
+                <span>{person.name.split(' ').map((part) => part[0]).join('')}</span>
+              </div>
+              <h3>{person.name}</h3>
+              <p>{person.role}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section class="wendlandt-join-panel">
+        <p class="wendlandt-eyebrow">Interested in joining?</p>
+        <h2>You?</h2>
+        <p>We welcome curious researchers who enjoy asking questions, sharing ideas, and learning new techniques.</p>
+        <a href="/template-previews/wendlandt/join/">Explore opportunities <span aria-hidden="true">↗</span></a>
+      </section>
+      <section class="wendlandt-alumni-section">
+        <h2>Alumni</h2>
+        <div class="wendlandt-alumni-grid">
+          {alumni.map((person) => (
+            <article>
+              <h3>{person.name}</h3>
+              <p>{person.role}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
   ) : (
     <>
       <header class="hero">
@@ -260,7 +422,47 @@ const newsItems = [
 
 {page === 'publications' && (
   <>
-    {theme === 'take2' ? (
+    {theme === 'wendlandt' ? (
+      <div class="wendlandt-publications-page">
+        <header class="wendlandt-page-intro">
+          <p class="wendlandt-eyebrow">Research output</p>
+          <h1>Publications</h1>
+          <p>Search example records by title, author, journal, or year.</p>
+        </header>
+        <WendlandtPublicationFilter />
+        <div class="wendlandt-publication-list">
+          {wendlandtPublications.map((publication) => (
+            <article
+              class="wendlandt-publication-card"
+              id={publication.id}
+              data-publication-entry
+              data-search-text={`${publication.title} ${publication.authors} ${publication.journal} ${publication.year}`}
+            >
+              <div class="wendlandt-publication-meta">
+                <span>{publication.journal}</span>
+                <span>{publication.year}</span>
+                <span>Example record</span>
+              </div>
+              <div class="wendlandt-publication-body">
+                <h2>{publication.title}</h2>
+                <p class="wendlandt-publication-authors">{publication.authors}</p>
+                <p>{publication.journal}, {publication.year}.</p>
+                <figure class="wendlandt-publication-graphic" role="img" aria-label={publication.summary}>
+                  <span class="wendlandt-graphic-molecule">A</span>
+                  <span class="wendlandt-graphic-arrow" aria-hidden="true">→</span>
+                  <span class="wendlandt-graphic-molecule wendlandt-graphic-product">B</span>
+                  <figcaption>{publication.summary}</figcaption>
+                </figure>
+                <div class="wendlandt-publication-resources" aria-label="Example resources">
+                  <span>ARTICLE</span>
+                  <span>SUPPORTING INFORMATION</span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    ) : theme === 'take2' ? (
       <>
         <p class="take2-publication-intro">Example citations show how journal, preprint, astronomy database, and BibTeX links can be presented. Replace the sample records and link destinations with your group’s publications.</p>
         {take2PublicationYears.map((group) => (

@@ -1,5 +1,6 @@
 ---
 import LabLayout from '../../layouts/LabLayout.astro';
+import WendlandtPublicationFilter from '../../components/WendlandtPublicationFilter.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -19,9 +20,11 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
 ---
 
 <LabLayout slug={slug} settings={settings} title={`Publications | ${settings.group_name || `${slug} Lab`}`}>
+  <div class:list={['publications-page', { 'wendlandt-publications-page': settings.theme === 'wendlandt' }]}>
   <h1>Publications</h1>
+  {settings.theme === 'wendlandt' && <WendlandtPublicationFilter />}
   {entries.length ? years.map((year) => (
-    <section aria-labelledby={`year-${year}`}>
+    <section class:list={[{ 'wendlandt-publication-year': settings.theme === 'wendlandt' }]} aria-labelledby={`year-${year}`}>
       <h2 class="section-title" id={`year-${year}`}>{year}</h2>
       {entries.filter((entry) => entry.data.year === year).map((entry) => (
         settings.theme === 'take2' ? (
@@ -40,6 +43,32 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
               </nav>
             )}
           </article>
+        ) : settings.theme === 'wendlandt' ? (
+          <article
+            class="wendlandt-publication-card"
+            data-publication-entry
+            data-search-text={`${entry.data.title} ${entry.data.authors} ${entry.data.journal ?? ''} ${entry.data.year}`}
+          >
+            <div class="wendlandt-publication-meta">
+              <span>{entry.data.journal || 'Publication'}</span>
+              <span>{entry.data.year}</span>
+              {entry.data.doi && <a href={`https://doi.org/${entry.data.doi}`}>DOI</a>}
+            </div>
+            <div class="wendlandt-publication-body">
+              <h2>{entry.data.title}</h2>
+              <p class="wendlandt-publication-authors">{entry.data.authors}</p>
+              {(entry.data.journal || entry.data.volume || entry.data.pages) && <p>{entry.data.journal}{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>}
+              <div class="wendlandt-publication-graphic" aria-hidden="true">
+                <span class="wendlandt-graphic-molecule">A</span>
+                <span class="wendlandt-graphic-arrow">→</span>
+                <span class="wendlandt-graphic-molecule wendlandt-graphic-product">B</span>
+              </div>
+              <div class="wendlandt-publication-resources">
+                <span>ARTICLE</span>
+                <span>SUPPORTING INFORMATION</span>
+              </div>
+            </div>
+          </article>
         ) : (
           <article class="publication">
             <p><strong>{entry.data.title}</strong></p>
@@ -51,4 +80,5 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
       ))}
     </section>
   )) : <p class="empty-state">Nothing here yet.</p>}
+  </div>
 </LabLayout>

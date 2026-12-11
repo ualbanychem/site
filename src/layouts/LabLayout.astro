@@ -55,7 +55,7 @@ const previewPageName = previewPage
   ? {
       home: '',
       research: 'Research',
-      facilities: 'Facilities',
+      facilities: theme === 'wendlandt' ? 'Lab space' : 'Facilities',
       instrumentation: 'Instrumentation',
       people: 'People',
       publications: 'Publications',
@@ -121,21 +121,42 @@ const navigationHref = (key: keyof typeof navigation) =>
         </nav>
       </details>
     )}
-    <header class:list={['site-header', { 'take2-header': theme === 'take2' }]} role="banner">
-      <div class:list={['header-inner', { 'take2-header-inner': theme === 'take2' }]} id="top">
+    <header class:list={['site-header', { 'take2-header': theme === 'take2', 'wendlandt-header': theme === 'wendlandt' }]} role="banner">
+      <div class:list={['header-inner', { 'take2-header-inner': theme === 'take2', 'wendlandt-header-inner': theme === 'wendlandt' }]} id="top">
         {theme === 'take2' && preview ? (
           <h1 class="take2-header-title">
             <a class="brand" href={navigationHref('home')}>
               <span>{previewPageName ? `${groupName} · ${previewPageName}` : groupName}</span>
             </a>
           </h1>
+        ) : theme === 'wendlandt' ? (
+          <a class="brand wendlandt-brand" href={navigationHref('home')}>
+            <svg class="wendlandt-brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M23 7h18M28 7v17L14 49a6 6 0 0 0 5 9h26a6 6 0 0 0 5-9L36 24V7" />
+              <path d="M20 43h28" />
+              <circle cx="33" cy="50" r="4" />
+              <path d="m47 15 3-7 3 7 7 3-7 3-3 7-3-7-7-3z" />
+            </svg>
+            <span>{groupName}</span>
+          </a>
         ) : (
           <a class="brand" href={preview ? (theme === 'take2' ? navigationHref('home') : '/template-previews/') : `/${slug}/`}>
             {theme !== 'feldblyum' && theme !== 'take2' && <img src={settings.logo || '/favicon.svg'} alt="" />}
             <span>{theme === 'take2' && previewPageName ? `${groupName} · ${previewPageName}` : groupName}</span>
           </a>
         )}
-        {theme !== 'take2' && Object.values(navigation).some(Boolean) && (
+        {theme === 'wendlandt' ? (
+          (navigation.research || navigation.people || navigation.publications || navigation.facilities) && (
+            <nav class="lab-nav wendlandt-nav" aria-label="Lab navigation">
+              <ul>
+                {navigation.research && <li><a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Research</a></li>}
+                {navigation.people && <li><a href={navigationHref('people')} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>People</a></li>}
+                {navigation.publications && <li><a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publications</a></li>}
+                {navigation.facilities && <li><a href={navigationHref('facilities')} aria-current={preview && previewPage === 'facilities' ? 'page' : undefined}>Lab space</a></li>}
+              </ul>
+            </nav>
+          )
+        ) : theme !== 'take2' && Object.values(navigation).some(Boolean) && (
           <nav class="lab-nav" aria-label="Lab navigation">
             <ul>
               {navigation.home && <li><a href={navigationHref('home')} aria-current={preview && previewPage === 'home' ? 'page' : undefined}>Home</a></li>}

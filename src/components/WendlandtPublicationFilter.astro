@@ -1,0 +1,34 @@
+<div class="wendlandt-publication-filter">
+  <label for="wendlandt-publication-search">Search publications</label>
+  <input
+    id="wendlandt-publication-search"
+    type="search"
+    placeholder="Search by title, author, journal, or year"
+    data-wendlandt-publication-search
+  />
+  <p data-publication-empty hidden>No matching publications.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLInputElement>('[data-wendlandt-publication-search]').forEach((input) => {
+    const page = input.closest<HTMLElement>('.wendlandt-publications-page');
+    if (!page) return;
+
+    const entries = Array.from(page.querySelectorAll<HTMLElement>('[data-publication-entry]'));
+    const emptyState = page.querySelector<HTMLElement>('[data-publication-empty]');
+
+    input.addEventListener('input', () => {
+      const query = input.value.trim().toLowerCase();
+      let visible = 0;
+
+      for (const entry of entries) {
+        const text = entry.dataset.searchText || entry.textContent || '';
+        const matches = text.toLowerCase().includes(query);
+        entry.hidden = !matches;
+        if (matches) visible++;
+      }
+
+      if (emptyState) emptyState.hidden = visible > 0;
+    });
+  });
+</script>

@@ -30,12 +30,15 @@ const settings = {
   logo: labThemeInfo[theme].brandLogo,
   theme,
 };
+const pageLabel = theme === 'wendlandt' && page === 'facilities'
+  ? 'Lab space'
+  : templatePreviewPageLabels[page];
 ---
 
 <LabLayout
   slug="feldblyum"
   settings={settings}
-  title={`${templatePreviewPageLabels[page]} | ${labThemeInfo[theme].label} Template Preview`}
+  title={`${pageLabel} | ${labThemeInfo[theme].label} Template Preview`}
   preview
   previewPage={page}
 >

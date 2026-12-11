@@ -3,6 +3,7 @@ export const labThemeIds = [
   'mosaic',
   'celestial',
   'take2',
+  'wendlandt',
 ] as const;
 
 export type LabTheme = (typeof labThemeIds)[number];
@@ -34,5 +35,11 @@ export const labThemeInfo: Record<
     description: 'A McGuire-inspired editorial layout with a left sidebar, hexagonal portraits, and linked publication records.',
     brandLogo: '/branding/ualbany/informal-left-gold-white-transparent.png',
     universityLogo: '/branding/ualbany/informal-left-gold-white-transparent.png',
+  },
+  wendlandt: {
+    label: 'Workflow',
+    description: 'An illustration-led chemistry site with focused research stories, a searchable publication gallery, and a lab-space mosaic.',
+    brandLogo: '/branding/ualbany/formal-left-purple-black.png',
+    universityLogo: '/branding/ualbany/formal-left-purple-black.png',
   },
 };

@@ -17,7 +17,9 @@ export async function getStaticPaths() {
 
 const { slug, page } = Astro.params;
 const { settings } = Astro.props;
-const title = page === 'facilities' ? 'Facilities' : 'Instrumentation';
+const title = page === 'facilities'
+  ? settings.theme === 'wendlandt' ? 'Lab space' : 'Facilities'
+  : 'Instrumentation';
 const entry = (await getCollection('labPages')).find(
   (item) => item.id === `${slug}/pages/${page}`
 );
@@ -26,6 +28,18 @@ const Content = rendered?.Content;
 ---
 
 <LabLayout slug={slug} settings={settings} title={`${title} | ${settings.group_name || `${slug} Lab`}`}>
-  <h1>{entry?.data.title || title}</h1>
-  {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+  {settings.theme === 'wendlandt' && page === 'facilities' ? (
+    <div class="wendlandt-space-page wendlandt-live-space">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Inside our laboratory</p>
+        <h1>{entry?.data.title || title}</h1>
+      </header>
+      {Content ? <article class="prose wendlandt-space-content"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+    </div>
+  ) : (
+    <>
+      <h1>{entry?.data.title || title}</h1>
+      {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+    </>
+  )}
 </LabLayout>
