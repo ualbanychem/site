@@ -236,12 +236,11 @@ const navigationHref = (key: keyof typeof navigation) =>
     </main>
     <footer class="site-footer" role="contentinfo">
       <div class="footer-inner">
-        <span>{groupName}</span>
-        <a class="university-brand" href="/">
+        <a class="university-brand" href="/" aria-label="University at Albany">
           <img src={universityLogo} alt="" />
-          <span>University at Albany Department of Chemistry</span>
         </a>
         <a class="back-to-top" href="#top">Back to top ↑</a>
+        <span class="footer-group-name">{groupName}</span>
       </div>
     </footer>
   </body>
