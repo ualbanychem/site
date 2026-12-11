@@ -59,8 +59,8 @@ const previewPageName = previewPage
       instrumentation: 'Instrumentation',
       people: 'People',
       publications: 'Publications',
-      news: 'Group News',
-      join: 'Prospective Graduate Students',
+      news: 'News',
+      join: 'Join',
       contact: 'Contacts',
     }[previewPage]
   : '';
@@ -100,25 +100,20 @@ const navigationHref = (key: keyof typeof navigation) =>
         </summary>
         <nav class="take2-sidebar-nav" aria-label="Lab navigation">
           {navigation.home && <a href={navigationHref('home')} aria-current={preview && previewPage === 'home' ? 'page' : undefined}>Home</a>}
-          {navigation.news && <a href={navigationHref('news')} aria-current={preview && previewPage === 'news' ? 'page' : undefined}>Group News</a>}
+          {navigation.news && <a href={navigationHref('news')} aria-current={preview && previewPage === 'news' ? 'page' : undefined}>News</a>}
           {navigation.people && <a href={navigationHref('people')} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>People</a>}
-          {navigation.join && <a href={navigationHref('join')} aria-current={preview && previewPage === 'join' ? 'page' : undefined}>Prospective Graduate Students</a>}
-          {navigation.research && <a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Interstellar Molecules</a>}
+          {navigation.join && <a href={navigationHref('join')} aria-current={preview && previewPage === 'join' ? 'page' : undefined}>Join</a>}
           {(navigation.research || navigation.facilities || navigation.instrumentation) && (
             <details class="take2-sidebar-group">
-              <summary>Physical Chemistry</summary>
+              <summary>Research</summary>
+              {navigation.research && <a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Interstellar Molecules</a>}
               {navigation.research && <a href={`${navigationHref('research')}#spectroscopy`}>Rotational Spectroscopy</a>}
-              {navigation.instrumentation && <a href={navigationHref('instrumentation')}>Instrumentation</a>}
               {navigation.research && <a href={`${navigationHref('research')}#reaction-chemistry`}>Reaction Chemistry</a>}
+              {navigation.research && <a href={`${navigationHref('research')}#molecular-discovery`}>New Molecular Discovery</a>}
+              {navigation.research && <a href={`${navigationHref('research')}#molecular-clouds`}>Molecular Clouds</a>}
+              {navigation.research && <a href={`${navigationHref('research')}#star-forming-regions`}>Star-Forming Regions</a>}
               {navigation.facilities && <a href={navigationHref('facilities')}>Research Facilities</a>}
-            </details>
-          )}
-          {navigation.research && (
-            <details class="take2-sidebar-group">
-              <summary>Observational Astrophysics</summary>
-              <a href={`${navigationHref('research')}#molecular-discovery`}>New Molecular Discovery</a>
-              <a href={`${navigationHref('research')}#molecular-clouds`}>Molecular Clouds</a>
-              <a href={`${navigationHref('research')}#star-forming-regions`}>Star-Forming Regions</a>
+              {navigation.instrumentation && <a href={navigationHref('instrumentation')}>Instrumentation</a>}
             </details>
           )}
           {navigation.publications && <a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publications</a>}
