@@ -2,6 +2,7 @@
 import type { LabTheme } from '../data/labThemes';
 import WendlandtHomeHero from './WendlandtHomeHero.astro';
 import WangLabHomeHero from './WangLabHomeHero.astro';
+import ChakrabortyHomeHero from './ChakrabortyHomeHero.astro';
 
 interface Props {
   theme: LabTheme;
@@ -70,6 +71,17 @@ const take2Topics = [
 
 {theme === 'wendlandt' && <WendlandtHomeHero groupName="Jeremy Feldblyum Lab" />}
 {theme === 'wanglab' && <WangLabHomeHero groupName="Jeremy Feldblyum Lab" />}
+{theme === 'chakraborty' && (
+  <>
+    <ChakrabortyHomeHero groupName="Jeremy Feldblyum Lab" />
+    <section class="chakraborty-home-intro">
+      <p class="chakraborty-eyebrow">Research at the intersection of physical and life sciences</p>
+      <h2>Understanding how immune systems respond, adapt, and remember.</h2>
+      <p>Our group combines quantitative models and biological experiments to explore how cells communicate, how immune responses evolve, and how scientific insight can guide new therapies.</p>
+      <a href="/template-previews/chakraborty/research/">Explore our research <span aria-hidden="true">→</span></a>
+    </section>
+  </>
+)}
 
 {theme === 'celestial' && (
   <section class="home-showcase standard-showcase" aria-labelledby="standard-title">

@@ -18,6 +18,7 @@ interface Settings {
     instrumentation?: boolean;
     people?: boolean;
     publications?: boolean;
+    teaching?: boolean;
     news?: boolean;
     join?: boolean;
     contact?: boolean;
@@ -59,6 +60,7 @@ const previewPageName = previewPage
       instrumentation: 'Instrumentation',
       people: 'People',
       publications: 'Publications',
+      teaching: 'Teaching',
       news: 'News',
       join: 'Join',
       contact: 'Contacts',
@@ -71,6 +73,7 @@ const navigation = {
   instrumentation: settings.navigation?.instrumentation !== false,
   people: settings.navigation?.people !== false,
   publications: settings.navigation?.publications !== false,
+  teaching: settings.navigation?.teaching !== false,
   news: settings.navigation?.news !== false,
   join: settings.navigation?.join !== false,
   contact: settings.navigation?.contact !== false,
@@ -121,8 +124,8 @@ const navigationHref = (key: keyof typeof navigation) =>
         </nav>
       </details>
     )}
-    <header class:list={['site-header', { 'take2-header': theme === 'take2', 'wendlandt-header': theme === 'wendlandt', 'wanglab-header': theme === 'wanglab' }]} role="banner">
-      <div class:list={['header-inner', { 'take2-header-inner': theme === 'take2', 'wendlandt-header-inner': theme === 'wendlandt', 'wanglab-header-inner': theme === 'wanglab' }]} id="top">
+    <header class:list={['site-header', { 'take2-header': theme === 'take2', 'wendlandt-header': theme === 'wendlandt', 'wanglab-header': theme === 'wanglab', 'chakraborty-header': theme === 'chakraborty' }]} role="banner">
+      <div class:list={['header-inner', { 'take2-header-inner': theme === 'take2', 'wendlandt-header-inner': theme === 'wendlandt', 'wanglab-header-inner': theme === 'wanglab', 'chakraborty-header-inner': theme === 'chakraborty' }]} id="top">
         {theme === 'take2' && preview ? (
           <h1 class="take2-header-title">
             <a class="brand" href={navigationHref('home')}>
@@ -143,13 +146,41 @@ const navigationHref = (key: keyof typeof navigation) =>
           <a class="brand wanglab-brand" href={navigationHref('home')}>
             <span>{groupName}</span>
           </a>
+        ) : theme === 'chakraborty' ? (
+          <a class="brand chakraborty-brand" href={navigationHref('home')}>
+            <span>{groupName}</span>
+            <small>{settings.tagline || 'Laboratory for Immunology and Molecular Systems'}</small>
+          </a>
         ) : (
           <a class="brand" href={preview ? (theme === 'take2' ? navigationHref('home') : '/template-previews/') : `/${slug}/`}>
             {theme !== 'feldblyum' && theme !== 'take2' && <img src={settings.logo || '/favicon.svg'} alt="" />}
             <span>{theme === 'take2' && previewPageName ? `${groupName} · ${previewPageName}` : groupName}</span>
           </a>
         )}
-        {theme === 'wanglab' ? (
+        {theme === 'chakraborty' ? (
+          (navigation.home || navigation.research || navigation.people || navigation.publications || navigation.teaching || navigation.contact) && (
+            <nav class="lab-nav chakraborty-nav" aria-label="Lab navigation">
+              <ul>
+                {navigation.home && <li><a href={navigationHref('home')} aria-current={preview && previewPage === 'home' ? 'page' : undefined}>Home</a></li>}
+                {navigation.research && <li><a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Research</a></li>}
+                {navigation.people && (
+                  <li class="chakraborty-members-menu">
+                    <details>
+                      <summary>Members <span aria-hidden="true">⌄</span></summary>
+                      <ul>
+                        <li><a href={`${navigationHref('people')}#members-current`}>Current</a></li>
+                        {settings.show_alumni !== false && <li><a href={`${navigationHref('people')}#members-alumni`}>Alumni</a></li>}
+                      </ul>
+                    </details>
+                  </li>
+                )}
+                {navigation.publications && <li><a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publications</a></li>}
+                {navigation.teaching && <li><a href={navigationHref('teaching')} aria-current={preview && previewPage === 'teaching' ? 'page' : undefined}>Teaching</a></li>}
+                {navigation.contact && <li><a href={navigationHref('contact')} aria-current={preview && previewPage === 'contact' ? 'page' : undefined}>Contact</a></li>}
+              </ul>
+            </nav>
+          )
+        ) : theme === 'wanglab' ? (
           (navigation.home || navigation.research || navigation.people || navigation.publications || navigation.facilities || navigation.contact) && (
             <nav class="lab-nav wanglab-nav" aria-label="Lab navigation">
               <ul>

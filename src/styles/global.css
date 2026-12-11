@@ -3738,3 +3738,680 @@ body[data-template="wanglab"] .template-preview-picker {
     min-height: 8.5rem;
   }
 }
+
+body[data-template="chakraborty"] a {
+  color: #38165b;
+  text-decoration-color: #c59a37;
+  text-underline-offset: 0.18em;
+}
+
+body[data-template="chakraborty"] a:hover {
+  color: #7a4e19;
+}
+
+body[data-template="chakraborty"] .chakraborty-header {
+  border: 0;
+  background: #ffffff;
+  color: #251b32;
+}
+
+body[data-template="chakraborty"] .chakraborty-header-inner {
+  width: 100%;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+body[data-template="chakraborty"] .chakraborty-brand {
+  width: min(1440px, calc(100% - 3rem));
+  margin-inline: auto;
+  padding-block: 1.7rem 1.5rem;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: #351650;
+  font-size: clamp(2.2rem, 5.2vw, 4.7rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+body[data-template="chakraborty"] .chakraborty-brand small {
+  color: #5e5965;
+  font-size: clamp(1rem, 2.25vw, 1.75rem);
+  font-weight: 350;
+  letter-spacing: 0.005em;
+  line-height: 1.3;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav {
+  width: 100%;
+  margin: 0;
+  border-bottom: 3px solid #d5b01b;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(226, 190, 106, 0.16), transparent 28%),
+    radial-gradient(ellipse at 82% 100%, rgba(135, 96, 172, 0.44), transparent 36%),
+    linear-gradient(110deg, #211033 0%, #46166b 54%, #24133d 100%);
+}
+
+body[data-template="chakraborty"] .chakraborty-nav > ul {
+  width: min(1440px, 100%);
+  min-height: 4.6rem;
+  margin-inline: auto;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 0;
+  padding-inline: 1rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav > ul > li {
+  position: relative;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav a,
+body[data-template="chakraborty"] .chakraborty-nav summary {
+  display: flex;
+  min-height: 4.6rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.35rem;
+  border-bottom: 3px solid transparent;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: clamp(0.82rem, 1.22vw, 1.05rem);
+  font-weight: 500;
+  letter-spacing: 0.085em;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav a[aria-current="page"],
+body[data-template="chakraborty"] .chakraborty-nav a:hover,
+body[data-template="chakraborty"] .chakraborty-nav summary:hover,
+body[data-template="chakraborty"] .chakraborty-nav details[open] > summary {
+  border-bottom-color: #e0bd59;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav summary {
+  list-style: none;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav summary::-webkit-details-marker {
+  display: none;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav details > ul {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  left: 0;
+  display: none;
+  min-width: 13rem;
+  padding: 0.35rem;
+  border: 1px solid #e6e1ea;
+  background: #ffffff;
+  box-shadow: 0 0.7rem 1.6rem rgba(30, 18, 42, 0.2);
+  list-style: none;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav details[open] > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav details > ul a {
+  min-height: auto;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border: 0;
+  color: #351650;
+  font-size: 0.93rem;
+  letter-spacing: 0.035em;
+}
+
+body[data-template="chakraborty"] .chakraborty-nav details > ul a:hover {
+  background: #f3eff7;
+  color: #351650;
+}
+
+body[data-template="chakraborty"] .main-container {
+  width: 100%;
+  padding-block: 0 4.5rem;
+}
+
+body[data-template="chakraborty"] .main-container > :not(.chakraborty-home-hero) {
+  width: min(1180px, calc(100% - 3rem));
+  margin-inline: auto;
+}
+
+body[data-template="chakraborty"] .chakraborty-home-hero {
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #211033;
+}
+
+body[data-template="chakraborty"] .chakraborty-home-hero img,
+body[data-template="chakraborty"] .chakraborty-home-hero svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 34rem;
+  aspect-ratio: 10 / 3;
+  object-fit: cover;
+}
+
+body[data-template="chakraborty"] .chakraborty-home-intro,
+body[data-template="chakraborty"] .chakraborty-home-content {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-block: 3.5rem 1.5rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-home-intro h2 {
+  max-width: 58rem;
+  margin: 0.45rem 0 1.2rem;
+  color: #2f1745;
+  font-size: clamp(2rem, 4vw, 3.3rem);
+  font-weight: 400;
+  line-height: 1.18;
+}
+
+body[data-template="chakraborty"] .chakraborty-home-intro > p:not(.chakraborty-eyebrow) {
+  max-width: 65rem;
+  color: #514a58;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.75;
+}
+
+body[data-template="chakraborty"] .chakraborty-home-intro > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+body[data-template="chakraborty"] .chakraborty-eyebrow {
+  margin: 0 0 0.55rem;
+  color: #795727;
+  font-size: 0.83rem;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+body[data-template="chakraborty"] .chakraborty-page-intro {
+  margin: 2rem auto 3rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #ddd6e4;
+}
+
+body[data-template="chakraborty"] .chakraborty-page-intro h1 {
+  margin: 0 0 0.65rem;
+  color: #351650;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 400;
+  line-height: 1.12;
+}
+
+body[data-template="chakraborty"] .chakraborty-page-intro > p:last-child {
+  max-width: 58rem;
+  margin-bottom: 0;
+  color: #514a58;
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+}
+
+body[data-template="chakraborty"] .chakraborty-research-list {
+  display: grid;
+  gap: 1.25rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-research-topic {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) minmax(12rem, 0.6fr);
+  align-items: center;
+  gap: 1.4rem;
+  padding: 2rem 0;
+  border-bottom: 1px solid #e4dfe8;
+}
+
+body[data-template="chakraborty"] .chakraborty-topic-number {
+  color: #8d6a30;
+  font-family: Georgia, serif;
+  font-size: 2.5rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-research-topic h2 {
+  margin: 0 0 0.6rem;
+  color: #351650;
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  font-weight: 500;
+}
+
+body[data-template="chakraborty"] .chakraborty-research-topic p {
+  margin: 0;
+  color: #514a58;
+}
+
+body[data-template="chakraborty"] .chakraborty-research-topic .chakraborty-topic-focus {
+  margin-top: 0.9rem;
+  color: #755c39;
+  font-size: 0.91rem;
+  font-weight: 650;
+}
+
+body[data-template="chakraborty"] .chakraborty-research-visual {
+  position: relative;
+  display: flex;
+  min-height: 10rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background:
+    radial-gradient(circle at 30% 45%, rgba(220, 187, 111, 0.8) 0 0.35rem, transparent 0.45rem),
+    radial-gradient(circle at 68% 30%, rgba(255, 255, 255, 0.75) 0 0.2rem, transparent 0.3rem),
+    linear-gradient(130deg, #2a1741, #603a82 57%, #241936);
+}
+
+body[data-template="chakraborty"] .chakraborty-research-visual::before,
+body[data-template="chakraborty"] .chakraborty-research-visual::after {
+  position: absolute;
+  width: 7rem;
+  height: 7rem;
+  border: 1px solid rgba(240, 218, 166, 0.75);
+  border-radius: 50%;
+  content: "";
+}
+
+body[data-template="chakraborty"] .chakraborty-research-visual::after {
+  width: 4.4rem;
+  height: 4.4rem;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+body[data-template="chakraborty"] .chakraborty-research-visual span,
+body[data-template="chakraborty"] .chakraborty-research-visual i,
+body[data-template="chakraborty"] .chakraborty-research-visual b {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #e1bc60;
+}
+
+body[data-template="chakraborty"] .chakraborty-research-visual span { transform: translate(-4.2rem, -2rem); }
+body[data-template="chakraborty"] .chakraborty-research-visual i { transform: translate(4.1rem, 1.8rem); }
+body[data-template="chakraborty"] .chakraborty-research-visual b { transform: translate(0.1rem, -3.2rem); }
+body[data-template="chakraborty"] .chakraborty-research-visual-2 { background: linear-gradient(130deg, #f3edf7, #d6c1e5 55%, #bb9cce); }
+body[data-template="chakraborty"] .chakraborty-research-visual-2::before { border-color: rgba(70, 22, 107, 0.55); }
+body[data-template="chakraborty"] .chakraborty-research-visual-2::after { border-color: rgba(70, 22, 107, 0.35); }
+
+body[data-template="chakraborty"] .chakraborty-people-heading {
+  margin-bottom: 1.5rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-member-section,
+body[data-template="chakraborty"] .chakraborty-alumni-section {
+  padding-block: 1.5rem 2.5rem;
+  scroll-margin-top: 1rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.4rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 2px solid #d5b01b;
+}
+
+body[data-template="chakraborty"] .chakraborty-section-heading h2 {
+  margin: 0;
+  color: #351650;
+  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  font-weight: 500;
+}
+
+body[data-template="chakraborty"] .chakraborty-section-heading p {
+  margin: 0;
+  color: #6a6471;
+}
+
+body[data-template="chakraborty"] .chakraborty-member-grid,
+body[data-template="chakraborty"] .chakraborty-alumni-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-person-card,
+body[data-template="chakraborty"] .chakraborty-person-card.card {
+  overflow: hidden;
+  padding: 0 0 1.15rem;
+  border: 1px solid #e6e1e9;
+  border-radius: 0.2rem;
+  background: #ffffff;
+  box-shadow: 0 0.35rem 1rem rgba(37, 27, 50, 0.08);
+  text-align: center;
+}
+
+body[data-template="chakraborty"] .chakraborty-person-photo {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: none;
+  place-items: center;
+  object-fit: cover;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.8) 0 11%, transparent 11.5%),
+    radial-gradient(ellipse at 50% 110%, rgba(255, 255, 255, 0.68) 0 32%, transparent 32.5%),
+    linear-gradient(145deg, #d9c8e6, #7a5a96);
+}
+
+body[data-template="chakraborty"] .chakraborty-person-photo span,
+body[data-template="chakraborty"] .chakraborty-person-initials {
+  color: #ffffff;
+  font-size: 1.8rem;
+  font-weight: 750;
+  text-shadow: 0 1px 5px rgba(30, 18, 42, 0.65);
+}
+
+body[data-template="chakraborty"] .chakraborty-person-photo-2 { background-color: #d3b95d; filter: hue-rotate(15deg); }
+body[data-template="chakraborty"] .chakraborty-person-photo-3 { background-color: #9b7daf; filter: hue-rotate(-12deg); }
+body[data-template="chakraborty"] .chakraborty-person-photo-4 { background-color: #9d8b63; filter: hue-rotate(26deg); }
+body[data-template="chakraborty"] .chakraborty-person-photo-5 { background-color: #76899b; filter: hue-rotate(50deg); }
+body[data-template="chakraborty"] .chakraborty-person-photo-6 { background-color: #c1a671; filter: hue-rotate(-25deg); }
+
+body[data-template="chakraborty"] .chakraborty-person-card h3 {
+  margin: 1rem 0 0.25rem;
+  padding-inline: 0.65rem;
+  color: #352642;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+body[data-template="chakraborty"] .chakraborty-person-card p {
+  margin: 0.25rem 0 0.8rem;
+  padding-inline: 0.75rem;
+  color: #554f5a;
+}
+
+body[data-template="chakraborty"] .chakraborty-person-card a {
+  font-weight: 650;
+}
+
+body[data-template="chakraborty"] .chakraborty-alumni-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body[data-template="chakraborty"] .chakraborty-alumni-card {
+  padding: 1rem;
+  text-align: left;
+}
+
+body[data-template="chakraborty"] .chakraborty-person-initials {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #765497, #321449);
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-archive .chakraborty-page-intro {
+  margin-bottom: 1.2rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.3rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-years a {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #d9cfe1;
+  border-radius: 2rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+body[data-template="chakraborty"] .chakraborty-example-note {
+  color: #6a6471;
+  font-size: 0.88rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-year {
+  margin-top: 2.2rem;
+  scroll-margin-top: 1rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-year > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid #d5b01b;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-year > header h2 {
+  margin: 0;
+  color: #351650;
+  font-size: 1.8rem;
+  font-weight: 500;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-year > header span {
+  color: #6a6471;
+  font-size: 0.9rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-year ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-year li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.35rem 0;
+  border-bottom: 1px solid #e7e2ea;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-number {
+  color: #8d6a30;
+  font-family: Georgia, serif;
+  font-size: 1.3rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-year article h3 {
+  margin: 0 0 0.45rem;
+  color: #321449;
+  font-size: 1.18rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-year article p {
+  margin: 0.25rem 0;
+  color: #514a58;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-year article .chakraborty-publication-citation {
+  color: #766c7b;
+  font-size: 0.92rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-publication-link,
+body[data-template="chakraborty"] .chakraborty-publication-example {
+  display: inline-block;
+  margin-top: 0.45rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #d6c9e0;
+  border-radius: 0.2rem;
+  color: #4a2d65;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+body[data-template="chakraborty"] .chakraborty-teaching-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.3rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-teaching-grid article {
+  padding: 1.5rem;
+  border-top: 3px solid #d5b01b;
+  background: #f7f4f9;
+}
+
+body[data-template="chakraborty"] .chakraborty-teaching-grid article > span {
+  color: #8d6a30;
+  font-family: Georgia, serif;
+  font-size: 1.6rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-teaching-grid h2 {
+  margin: 0.6rem 0;
+  color: #351650;
+  font-size: 1.35rem;
+}
+
+body[data-template="chakraborty"] .chakraborty-teaching-content {
+  max-width: 58rem;
+}
+
+body[data-template="chakraborty"] .site-footer {
+  border-top: 1px solid #d9d2e0;
+  background: #f8f6fa;
+  color: #4d4654;
+}
+
+body[data-template="chakraborty"] .site-footer a {
+  color: #38165b;
+}
+
+body[data-template="chakraborty"] .template-preview-picker {
+  margin-top: 4rem;
+}
+
+@media (max-width: 900px) {
+  body[data-template="chakraborty"] .chakraborty-member-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-template="chakraborty"] .chakraborty-research-topic {
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(10rem, 0.45fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  body[data-template="chakraborty"] .chakraborty-brand {
+    width: calc(100% - 1.5rem);
+    padding-block: 1.4rem 1.2rem;
+    font-size: clamp(1.9rem, 8vw, 3rem);
+  }
+
+  body[data-template="chakraborty"] .chakraborty-brand small {
+    font-size: 1rem;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-nav > ul {
+    padding-inline: 0.4rem;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-nav a,
+  body[data-template="chakraborty"] .chakraborty-nav summary {
+    min-height: 3.5rem;
+    padding: 0.7rem 0.8rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.055em;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-nav details > ul a {
+    min-height: auto;
+    font-size: 0.9rem;
+  }
+
+  body[data-template="chakraborty"] .main-container > :not(.chakraborty-home-hero) {
+    width: calc(100% - 1.5rem);
+  }
+
+  body[data-template="chakraborty"] .chakraborty-home-hero img,
+  body[data-template="chakraborty"] .chakraborty-home-hero svg {
+    min-height: 13rem;
+    aspect-ratio: 4 / 3;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-home-intro,
+  body[data-template="chakraborty"] .chakraborty-home-content {
+    padding-block: 2.5rem 1rem;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-page-intro {
+    margin-block: 1.5rem 2rem;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-research-topic {
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    padding-block: 1.4rem;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-research-visual {
+    grid-column: 2;
+    min-height: 8rem;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-member-grid,
+  body[data-template="chakraborty"] .chakraborty-alumni-grid,
+  body[data-template="chakraborty"] .chakraborty-teaching-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-publication-year li {
+    grid-template-columns: 2.3rem minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+}
+
+@media (max-width: 420px) {
+  body[data-template="chakraborty"] .chakraborty-nav a,
+  body[data-template="chakraborty"] .chakraborty-nav summary {
+    padding-inline: 0.55rem;
+    font-size: 0.7rem;
+  }
+
+  body[data-template="chakraborty"] .chakraborty-member-grid,
+  body[data-template="chakraborty"] .chakraborty-alumni-grid,
+  body[data-template="chakraborty"] .chakraborty-teaching-grid {
+    grid-template-columns: 1fr;
+  }
+}

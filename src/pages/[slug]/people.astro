@@ -31,7 +31,13 @@ const initialsFor = (name: string) =>
 ---
 
 <LabLayout slug={slug} settings={settings} title={`People | ${settings.group_name || `${slug} Lab`}`}>
-  {settings.theme === 'wanglab' ? (
+  {settings.theme === 'chakraborty' ? (
+    <header class="chakraborty-page-intro chakraborty-people-heading" id="members-current">
+      <p class="chakraborty-eyebrow">The people behind the research</p>
+      <h1>Members</h1>
+      <p>Meet the current researchers and alumni who have contributed to our work.</p>
+    </header>
+  ) : settings.theme === 'wanglab' ? (
     <div class="wanglab-people-page">
       {principalInvestigator ? (
         <section class="wanglab-pi-profile" id="pi-profile">
@@ -99,9 +105,13 @@ const initialsFor = (name: string) =>
       <h2 class="section-title" id="members-current">Current members</h2>
     </>
   )}
-  {renderedCurrent.length ? <div class:list={['card-grid', 'person-grid', { 'take2-people-grid': settings.theme === 'take2', 'wendlandt-member-grid': settings.theme === 'wendlandt' }]}>{renderedCurrent.map(({ entry, Content }) => (
-    <article class:list={['card', 'person-card', { 'take2-person-card': settings.theme === 'take2', 'wendlandt-person-card': settings.theme === 'wendlandt' }]}>
-      {settings.theme === 'take2' ? (
+  {renderedCurrent.length ? <div class:list={['card-grid', 'person-grid', { 'take2-people-grid': settings.theme === 'take2', 'wendlandt-member-grid': settings.theme === 'wendlandt', 'chakraborty-member-grid': settings.theme === 'chakraborty' }]}>{renderedCurrent.map(({ entry, Content }) => (
+    <article class:list={['card', 'person-card', { 'take2-person-card': settings.theme === 'take2', 'wendlandt-person-card': settings.theme === 'wendlandt', 'chakraborty-person-card': settings.theme === 'chakraborty' }]}>
+      {settings.theme === 'chakraborty' ? (
+        entry.data.photo
+          ? <img class="chakraborty-person-photo" src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />
+          : <div class="chakraborty-person-photo chakraborty-person-photo--placeholder" role="img" aria-label={`Portrait placeholder for ${entry.data.name}`}><span>{initialsFor(entry.data.name)}</span></div>
+      ) : settings.theme === 'take2' ? (
         <div class="take2-portrait-frame">
           {entry.data.photo
             ? <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />
@@ -130,10 +140,14 @@ const initialsFor = (name: string) =>
     <>
       {settings.theme === 'take2'
         ? <h2 class="section-title" id="members-alumni">Previous group members</h2>
-        : <h2 class:list={['section-title', { 'wendlandt-alumni-title': settings.theme === 'wendlandt' }]} id="members-alumni">Alumni</h2>}
-      {renderedAlumni.length ? <div class:list={['card-grid', { 'take2-people-grid': settings.theme === 'take2', 'take2-alumni-grid': settings.theme === 'take2', 'wendlandt-member-grid': settings.theme === 'wendlandt' }]}>{renderedAlumni.map(({ entry, Content }) => (
-        <article class:list={['card', 'person-card', { 'take2-person-card': settings.theme === 'take2', 'wendlandt-person-card': settings.theme === 'wendlandt' }]}>
-          {settings.theme === 'take2' ? (
+        : <h2 class:list={['section-title', { 'wendlandt-alumni-title': settings.theme === 'wendlandt', 'chakraborty-alumni-title': settings.theme === 'chakraborty' }]} id="members-alumni">Alumni</h2>}
+      {renderedAlumni.length ? <div class:list={['card-grid', { 'take2-people-grid': settings.theme === 'take2', 'take2-alumni-grid': settings.theme === 'take2', 'wendlandt-member-grid': settings.theme === 'wendlandt', 'chakraborty-member-grid': settings.theme === 'chakraborty', 'chakraborty-alumni-grid': settings.theme === 'chakraborty' }]}>{renderedAlumni.map(({ entry, Content }) => (
+        <article class:list={['card', 'person-card', { 'take2-person-card': settings.theme === 'take2', 'wendlandt-person-card': settings.theme === 'wendlandt', 'chakraborty-person-card': settings.theme === 'chakraborty' }]}>
+          {settings.theme === 'chakraborty' ? (
+            entry.data.photo
+              ? <img class="chakraborty-person-photo" src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />
+              : <div class="chakraborty-person-photo chakraborty-person-photo--placeholder" role="img" aria-label={`Portrait placeholder for ${entry.data.name}`}><span>{initialsFor(entry.data.name)}</span></div>
+          ) : settings.theme === 'take2' ? (
             <div class="take2-portrait-frame">
               {entry.data.photo
                 ? <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />

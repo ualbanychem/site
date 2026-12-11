@@ -21,7 +21,35 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
 
 <LabLayout slug={slug} settings={settings} title={`Publications | ${settings.group_name || `${slug} Lab`}`}>
   <div class:list={['publications-page', { 'wendlandt-publications-page': settings.theme === 'wendlandt', 'wanglab-publications-page': settings.theme === 'wanglab' }]}>
-  {settings.theme === 'wanglab' ? (
+  {settings.theme === 'chakraborty' ? (
+    <div class="chakraborty-publication-archive">
+      <header class="chakraborty-page-intro">
+        <p class="chakraborty-eyebrow">Research output</p>
+        <h1>Publications</h1>
+        <p>Browse selected work from the group, organized by year.</p>
+      </header>
+      {entries.length ? years.map((year) => (
+        <section class="chakraborty-publication-year" id={`chakraborty-year-${year}`} aria-labelledby={`chakraborty-year-title-${year}`}>
+          <header><h2 id={`chakraborty-year-title-${year}`}>{year}</h2><span>Selected papers</span></header>
+          <ol>
+            {entries.filter((entry) => entry.data.year === year).map((entry, index) => (
+              <li>
+                <span class="chakraborty-publication-number">{String(index + 1).padStart(2, '0')}</span>
+                <article>
+                  <h3>{entry.data.title}</h3>
+                  <p>{entry.data.authors}</p>
+                  {(entry.data.journal || entry.data.volume || entry.data.pages) && (
+                    <p class="chakraborty-publication-citation"><em>{entry.data.journal}</em>{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''} ({entry.data.year})</p>
+                  )}
+                  {entry.data.doi && <a class="chakraborty-publication-link" href={`https://doi.org/${entry.data.doi}`}>View publication <span aria-hidden="true">↗</span></a>}
+                </article>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )) : <p class="empty-state">Nothing here yet.</p>}
+    </div>
+  ) : settings.theme === 'wanglab' ? (
     <>
       <aside class="wanglab-publication-sidebar">
         <p class="wanglab-eyebrow">Group Profiles</p>

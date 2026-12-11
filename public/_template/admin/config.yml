@@ -55,6 +55,7 @@ collections:
               - { label: Show Instrumentation, name: instrumentation, widget: boolean, required: false, default: true }
               - { label: Show People, name: people, widget: boolean, required: false, default: true }
               - { label: Show Publications, name: publications, widget: boolean, required: false, default: true }
+              - { label: Show Teaching, name: teaching, widget: boolean, required: false, default: true }
               - { label: Show News, name: news, widget: boolean, required: false, default: true }
               - { label: Show Join, name: join, widget: boolean, required: false, default: true }
               - { label: Show Contact, name: contact, widget: boolean, required: false, default: true }
@@ -71,6 +72,7 @@ collections:
               - { label: Take 2, value: take2 }
               - { label: Workflow, value: wendlandt }
               - { label: Wang Lab, value: wanglab }
+              - { label: Chakraborty Group, value: chakraborty }
       - name: home
         label: Home Page
         file: src/content/labs/_template/pages/home.md
@@ -86,6 +88,12 @@ collections:
       - name: instrumentation
         label: Instrumentation Page
         file: src/content/labs/_template/pages/instrumentation.md
+        fields:
+          - { label: Title, name: title, widget: string, required: false }
+          - { label: Body, name: body, widget: markdown }
+      - name: teaching
+        label: Teaching Page
+        file: src/content/labs/_template/pages/teaching.md
         fields:
           - { label: Title, name: title, widget: string, required: false }
           - { label: Body, name: body, widget: markdown }

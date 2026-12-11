@@ -151,6 +151,40 @@ const wanglabPublications = [
 ];
 const wanglabPublicationYears = [...new Set(wanglabPublications.map((publication) => publication.year))];
 
+const chakrabortyResearchTopics = [
+  {
+    title: 'Immune response and vaccine design',
+    text: 'Study how adaptive immune responses change over time, and how carefully designed signals can guide durable protection.',
+    focus: 'Antibody evolution · T-cell development · protective memory',
+  },
+  {
+    title: 'Cell signaling and molecular organization',
+    text: 'Explore how networks of molecular interactions help cells distinguish signals, coordinate activity, and maintain identity.',
+    focus: 'Signal processing · biomolecular condensates · cell identity',
+  },
+];
+
+const chakrabortyPeople = [
+  { name: 'Alex Morgan', role: 'Principal Investigator', initials: 'AM' },
+  { name: 'Sam Rivera', role: 'Postdoctoral Researcher', initials: 'SR' },
+  { name: 'Taylor Chen', role: 'Research Scientist', initials: 'TC' },
+  { name: 'Jordan Patel', role: 'Graduate Researcher', initials: 'JP' },
+  { name: 'Casey Brooks', role: 'Graduate Researcher', initials: 'CB' },
+  { name: 'Riley Kim', role: 'Graduate Researcher', initials: 'RK' },
+];
+
+const chakrabortyAlumni = [
+  { name: 'Morgan Lee', role: 'Graduate Researcher · 2022–2026', initials: 'ML' },
+  { name: 'Jamie Singh', role: 'Postdoctoral Researcher · 2020–2024', initials: 'JS' },
+];
+
+const chakrabortyPublications = [
+  { title: 'Example: modeling the evolution of protective immune responses', authors: 'S. Rivera, T. Chen, and A. Morgan', journal: 'Journal of Example Immunology', year: 2026 },
+  { title: 'Example: signal integration in dynamic cellular networks', authors: 'J. Patel and A. Morgan', journal: 'Example Molecular Systems', year: 2025 },
+  { title: 'Example: principles for organizing molecular assemblies', authors: 'C. Brooks, R. Kim, and A. Morgan', journal: 'Journal of Example Biology', year: 2024 },
+];
+const chakrabortyPublicationYears = [...new Set(chakrabortyPublications.map((publication) => publication.year))];
+
 const take2People = [
   { name: 'Alex Morgan', role: 'Principal Investigator', initials: 'AM' },
   { name: 'Sam Rivera', role: 'Postdoctoral Researcher', initials: 'SR' },
@@ -202,7 +236,7 @@ const newsItems = [
 ];
 ---
 
-{page === 'home' && theme !== 'take2' && theme !== 'wendlandt' && theme !== 'wanglab' && (
+{page === 'home' && theme !== 'take2' && theme !== 'wendlandt' && theme !== 'wanglab' && theme !== 'chakraborty' && (
   <section class:list={['hero', { 'feldblyum-home-hero': theme === 'feldblyum' }]}>
     <h1>Jeremy Feldblyum Lab</h1>
     <p class="tagline">Exploring chemistry through molecular design and materials discovery.</p>
@@ -213,7 +247,30 @@ const newsItems = [
 )}
 
 {page === 'research' && (
-  theme === 'wanglab' ? (
+  theme === 'chakraborty' ? (
+    <div class="chakraborty-research-page">
+      <header class="chakraborty-page-intro">
+        <p class="chakraborty-eyebrow">Research themes</p>
+        <h1>Research</h1>
+        <p>We connect quantitative thinking with biological discovery to understand how immune systems work and how cells organize information.</p>
+      </header>
+      <div class="chakraborty-research-list">
+        {chakrabortyResearchTopics.map((topic, index) => (
+          <article class="chakraborty-research-topic">
+            <span class="chakraborty-topic-number">{String(index + 1).padStart(2, '0')}</span>
+            <div>
+              <h2>{topic.title}</h2>
+              <p>{topic.text}</p>
+              <p class="chakraborty-topic-focus">{topic.focus}</p>
+            </div>
+            <div class:list={['chakraborty-research-visual', `chakraborty-research-visual-${index + 1}`]} aria-hidden="true">
+              <span></span><i></i><b></b>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  ) : theme === 'wanglab' ? (
     <div class="wanglab-research-page">
       <header class="wanglab-page-heading">
         <p class="wanglab-eyebrow">Research themes</p>
@@ -394,7 +451,48 @@ const newsItems = [
 )}
 
 {page === 'people' && (
-  theme === 'wanglab' ? (
+  theme === 'chakraborty' ? (
+    <div class="chakraborty-people-page">
+      <header class="chakraborty-page-intro chakraborty-people-heading">
+        <p class="chakraborty-eyebrow">The people behind the research</p>
+        <h1>Members</h1>
+        <p>Current researchers and former group members, brought together by shared questions.</p>
+      </header>
+      <section class="chakraborty-member-section" id="members-current">
+        <header class="chakraborty-section-heading">
+          <h2>Current</h2>
+          <p>Researchers in the group</p>
+        </header>
+        <div class="chakraborty-member-grid">
+          {chakrabortyPeople.map((person, index) => (
+            <article class="chakraborty-person-card">
+              <div class:list={['chakraborty-person-photo', `chakraborty-person-photo-${index + 1}`]} role="img" aria-label={`Portrait placeholder for ${person.name}`}>
+                <span>{person.initials}</span>
+              </div>
+              <h3>{person.name}</h3>
+              <p>{person.role}</p>
+              <a href="#members-current">View profile <span aria-hidden="true">↗</span></a>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section class="chakraborty-alumni-section" id="members-alumni">
+        <header class="chakraborty-section-heading">
+          <h2>Alumni</h2>
+          <p>Former members of the group</p>
+        </header>
+        <div class="chakraborty-alumni-grid">
+          {chakrabortyAlumni.map((person) => (
+            <article class="chakraborty-person-card chakraborty-alumni-card">
+              <div class="chakraborty-person-initials">{person.initials}</div>
+              <h3>{person.name}</h3>
+              <p>{person.role}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  ) : theme === 'wanglab' ? (
     <div class="wanglab-people-page">
       <section class="wanglab-pi-profile" id="pi-profile">
         <div class="wanglab-profile-portrait" role="img" aria-label="Portrait placeholder for Alex Morgan">
@@ -555,7 +653,37 @@ const newsItems = [
 
 {page === 'publications' && (
   <>
-    {theme === 'wanglab' ? (
+    {theme === 'chakraborty' ? (
+      <div class="chakraborty-publication-archive">
+        <header class="chakraborty-page-intro">
+          <p class="chakraborty-eyebrow">Research output</p>
+          <h1>Publications</h1>
+          <p>A year-organized archive of selected work from the group.</p>
+          <nav class="chakraborty-publication-years" aria-label="Jump to publication year">
+            {chakrabortyPublicationYears.map((year) => <a href={`#chakraborty-year-${year}`}>{year} <span aria-hidden="true">↓</span></a>)}
+          </nav>
+        </header>
+        <p class="chakraborty-example-note">Example citations for layout demonstration · Replace titles, authors, journals, and links with your own publications.</p>
+        {chakrabortyPublicationYears.map((year) => (
+          <section class="chakraborty-publication-year" id={`chakraborty-year-${year}`}>
+            <header><h2>{year}</h2><span>Selected papers</span></header>
+            <ol>
+              {chakrabortyPublications.filter((publication) => publication.year === year).map((publication, index) => (
+                <li>
+                  <span class="chakraborty-publication-number">{String(index + 1).padStart(2, '0')}</span>
+                  <article>
+                    <h3>{publication.title}</h3>
+                    <p>{publication.authors}</p>
+                    <p class="chakraborty-publication-citation"><em>{publication.journal}</em>, {publication.year}.</p>
+                    <span class="chakraborty-publication-example">Example record</span>
+                  </article>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+    ) : theme === 'wanglab' ? (
       <div class="wanglab-publications-page">
         <aside class="wanglab-publication-sidebar">
           <p class="wanglab-eyebrow">Group Profiles</p>
@@ -692,6 +820,27 @@ const newsItems = [
       ))}
     </div>
   </>
+)}
+
+{page === 'teaching' && (
+  theme === 'chakraborty' ? (
+    <div class="chakraborty-teaching-page">
+      <header class="chakraborty-page-intro">
+        <p class="chakraborty-eyebrow">Courses & mentorship</p>
+        <h1>Teaching</h1>
+        <p>Sharing the ideas and tools that help connect quantitative science with biological questions.</p>
+      </header>
+      <div class="chakraborty-teaching-grid">
+        <article><span>01</span><h2>Thermodynamics & statistical mechanics</h2><p>Graduate-level foundations for describing complex systems, molecular interactions, and change.</p></article>
+        <article><span>02</span><h2>Learning through research</h2><p>Students build practical skills through collaboration, discussion, and mentored project work.</p></article>
+      </div>
+    </div>
+  ) : (
+    <>
+      <header class="hero"><h1>Teaching</h1><p class="tagline">Courses, mentoring, and educational outreach.</p></header>
+      <article class="prose"><p>Describe courses, mentoring, and educational opportunities connected to the group.</p></article>
+    </>
+  )
 )}
 
 {page === 'join' && (

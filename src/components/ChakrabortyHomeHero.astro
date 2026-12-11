@@ -1,0 +1,70 @@
+---
+interface Props {
+  groupName: string;
+  image?: string;
+}
+
+const { groupName, image } = Astro.props;
+---
+
+<section class="chakraborty-home-hero" aria-label={`${groupName} research banner`}>
+  {image ? (
+    <img src={image} alt={`${groupName} research`} />
+  ) : (
+    <svg viewBox="0 0 1600 480" role="img" aria-labelledby="chakraborty-art-title chakraborty-art-description">
+      <title id="chakraborty-art-title">Immune cells and molecular signals</title>
+      <desc id="chakraborty-art-description">An original abstract illustration of cells and signals in UAlbany purple and gold.</desc>
+      <defs>
+        <linearGradient id="chakraborty-bg" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stop-color="#211035" />
+          <stop offset="0.5" stop-color="#46166b" />
+          <stop offset="1" stop-color="#111e46" />
+        </linearGradient>
+        <radialGradient id="chakraborty-cell" cx="0.42" cy="0.38" r="0.72">
+          <stop offset="0" stop-color="#d9c8ef" stop-opacity="0.92" />
+          <stop offset="0.42" stop-color="#8f63bb" stop-opacity="0.82" />
+          <stop offset="1" stop-color="#42136b" stop-opacity="0.74" />
+        </radialGradient>
+        <radialGradient id="chakraborty-nucleus" cx="0.36" cy="0.32" r="0.82">
+          <stop offset="0" stop-color="#f8d77a" />
+          <stop offset="0.62" stop-color="#c59a37" />
+          <stop offset="1" stop-color="#805c20" />
+        </radialGradient>
+        <pattern id="chakraborty-dots" width="36" height="36" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.5" fill="#ffffff" opacity="0.11" />
+        </pattern>
+        <filter id="chakraborty-glow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="7" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <rect width="1600" height="480" fill="url(#chakraborty-bg)" />
+      <rect width="1600" height="480" fill="url(#chakraborty-dots)" />
+      <g fill="none" stroke="#e9c363" stroke-opacity="0.64" stroke-width="2">
+        <path d="M75 354C253 273 279 119 451 143s211 194 365 123 241-166 367-96 206 96 345 36" />
+        <path d="M-23 219c159 5 228 115 358 83s179-124 310-95 194 134 319 102 221-137 348-81 196 63 327-4" stroke-opacity="0.32" />
+        <path d="M-5 412c129-39 235-41 349-4s178 20 276-18 205-17 300 14 194 20 292-28 210-53 399-4" stroke-opacity="0.28" />
+      </g>
+      <g fill="url(#chakraborty-cell)" stroke="#d7c5e8" stroke-opacity="0.6" stroke-width="3">
+        <path d="M128 62c53-42 121-34 155 12 23 31 30 67 19 105 45 21 70 62 65 108-6 55-51 93-106 91-25 43-73 63-120 50-54-16-80-64-69-116-41-34-50-89-21-132 18-27 45-43 78-48-13-25-14-50-1-70z" />
+        <path d="M1072 84c49-51 118-54 157-9 24 28 34 64 26 104 50 14 81 51 84 96 3 55-35 100-89 109-19 47-64 73-112 66-56-8-89-51-85-104-45-28-63-80-41-127 14-30 38-50 70-60-16-23-21-48-10-75z" />
+        <path d="M1398 248c34-34 82-35 109-4 17 20 23 45 18 73 35 10 57 37 59 69 2 38-25 70-62 76-13 33-45 51-79 46-39-6-62-36-59-73-32-20-44-56-29-89 10-21 27-35 49-42-11-16-15-34-6-53z" />
+      </g>
+      <g fill="url(#chakraborty-nucleus)" opacity="0.92">
+        <ellipse cx="273" cy="237" rx="47" ry="38" transform="rotate(-18 273 237)" />
+        <ellipse cx="1190" cy="251" rx="44" ry="34" transform="rotate(19 1190 251)" />
+        <ellipse cx="1482" cy="352" rx="28" ry="23" transform="rotate(-14 1482 352)" />
+      </g>
+      <g fill="#f3d37e" filter="url(#chakraborty-glow)">
+        <circle cx="501" cy="119" r="6" /><circle cx="575" cy="271" r="4" />
+        <circle cx="725" cy="183" r="7" /><circle cx="852" cy="325" r="5" />
+        <circle cx="963" cy="98" r="4" /><circle cx="1331" cy="152" r="7" />
+        <circle cx="402" cy="376" r="5" /><circle cx="1007" cy="389" r="4" />
+      </g>
+      <g fill="none" stroke="#ffffff" stroke-opacity="0.27" stroke-width="1">
+        <circle cx="273" cy="237" r="73" /><circle cx="1190" cy="251" r="68" />
+        <circle cx="1482" cy="352" r="45" />
+      </g>
+    </svg>
+  )}
+</section>

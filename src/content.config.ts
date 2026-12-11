@@ -50,6 +50,7 @@ const labSettings = defineCollection({
       instrumentation: z.boolean().optional(),
       people: z.boolean().optional(),
       publications: z.boolean().optional(),
+      teaching: z.boolean().optional(),
       news: z.boolean().optional(),
       join: z.boolean().optional(),
       contact: z.boolean().optional(),

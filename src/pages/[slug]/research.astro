@@ -22,7 +22,29 @@ const renderedEntries = await Promise.all(entries.map(async (entry) => ({
 ---
 
 <LabLayout slug={slug} settings={settings} title={`Research | ${settings.group_name || `${slug} Lab`}`}>
-  {settings.theme === 'wanglab' ? (
+  {settings.theme === 'chakraborty' ? (
+    <div class="chakraborty-research-page">
+      <header class="chakraborty-page-intro">
+        <p class="chakraborty-eyebrow">Research themes</p>
+        <h1>Research</h1>
+        <p>{settings.tagline || 'We study how immune cells interpret signals, adapt to changing environments, and build lasting memory.'}</p>
+      </header>
+      {renderedEntries.length ? (
+        <div class="chakraborty-research-list">
+          {renderedEntries.map(({ entry, Content }, index) => (
+            <article class="chakraborty-research-topic">
+              <span class="chakraborty-topic-number">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h2>{entry.data.title}</h2>
+                {Content && <div class="prose"><Content /></div>}
+              </div>
+              {entry.data.image && <img src={entry.data.image} alt="" />}
+            </article>
+          ))}
+        </div>
+      ) : <p class="empty-state">Nothing here yet.</p>}
+    </div>
+  ) : settings.theme === 'wanglab' ? (
     <div class="wanglab-research-page wanglab-live-research">
       <header class="wanglab-page-heading">
         <p class="wanglab-eyebrow">Research themes</p>

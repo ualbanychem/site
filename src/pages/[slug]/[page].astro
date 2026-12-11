@@ -3,7 +3,7 @@ import LabLayout from '../../layouts/LabLayout.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const pageIds = ['facilities', 'instrumentation'] as const;
+  const pageIds = ['facilities', 'instrumentation', 'teaching'] as const;
   const entries = await getCollection('labSettings');
   return entries
     .filter((entry) => !entry.id.startsWith('_'))
@@ -19,7 +19,7 @@ const { slug, page } = Astro.params;
 const { settings } = Astro.props;
 const title = page === 'facilities'
   ? settings.theme === 'wendlandt' ? 'Lab space' : settings.theme === 'wanglab' ? 'Lab Gallery' : 'Facilities'
-  : 'Instrumentation';
+  : page === 'teaching' ? 'Teaching' : 'Instrumentation';
 const entry = (await getCollection('labPages')).find(
   (item) => item.id === `${slug}/pages/${page}`
 );
@@ -35,6 +35,14 @@ const Content = rendered?.Content;
         <h1>{entry?.data.title || title}</h1>
       </header>
       {Content ? <article class="prose wanglab-gallery-content"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+    </div>
+  ) : settings.theme === 'chakraborty' && page === 'teaching' ? (
+    <div class="chakraborty-teaching-page">
+      <header class="chakraborty-page-intro">
+        <p class="chakraborty-eyebrow">Courses & mentorship</p>
+        <h1>{entry?.data.title || title}</h1>
+      </header>
+      {Content ? <article class="prose chakraborty-teaching-content"><Content /></article> : <p class="empty-state">Teaching details can be added in the CMS.</p>}
     </div>
   ) : settings.theme === 'wendlandt' && page === 'facilities' ? (
     <div class="wendlandt-space-page wendlandt-live-space">
