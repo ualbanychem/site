@@ -45,13 +45,13 @@ export const labThemeInfo: Record<
     universityLogo: '/branding/ualbany/formal-left-purple-black.png',
   },
   wanglab: {
-    label: 'Wang Lab',
+    label: 'Scenic',
     description: 'A spacious editorial style with oversized typography, people-first profiles, and a research publication archive.',
     brandLogo: '/branding/ualbany/formal-left-purple-black.png',
     universityLogo: '/branding/ualbany/formal-left-purple-black.png',
   },
   chakraborty: {
-    label: 'Chakraborty Group',
+    label: 'UAlbany Zen',
     description: 'A science-forward editorial style with an image-led hero, deep-color navigation, and a Current/Alumni members menu.',
     brandLogo: '/branding/ualbany/formal-left-purple-black.png',
     universityLogo: '/branding/ualbany/formal-left-purple-black.png',
