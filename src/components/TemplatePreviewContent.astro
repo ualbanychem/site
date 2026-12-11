@@ -43,13 +43,58 @@ const publications = [
   { title: 'A second example showing a longer publication title', authors: 'J. Patel and A. Morgan', journal: 'Materials Research Letters', year: 2025 },
 ];
 
+const take2People = [
+  { name: 'Alex Morgan', role: 'Principal Investigator', initials: 'AM' },
+  { name: 'Sam Rivera', role: 'Postdoctoral Researcher', initials: 'SR' },
+  { name: 'Taylor Chen', role: 'Graduate Researcher', initials: 'TC' },
+  { name: 'Jordan Patel', role: 'Graduate Researcher', initials: 'JP' },
+  { name: 'Casey Brooks', role: 'Graduate Researcher', initials: 'CB' },
+  { name: 'Riley Kim', role: 'Undergraduate Researcher', initials: 'RK' },
+  { name: 'Drew Ellis', role: 'Undergraduate Researcher', initials: 'DE' },
+  { name: 'Jamie Wu', role: 'Visiting Researcher', initials: 'JW' },
+];
+
+const take2Alumni = [
+  { name: 'Morgan Lee', role: 'Former Graduate Researcher', initials: 'ML' },
+  { name: 'Jamie Singh', role: 'Former Postdoctoral Researcher', initials: 'JS' },
+  { name: 'Avery Brooks', role: 'Former Undergraduate Researcher', initials: 'AB' },
+  { name: 'Quinn Davis', role: 'Former Graduate Researcher', initials: 'QD' },
+];
+
+const take2ResearchTopics = [
+  { id: 'molecular-clouds', title: 'Molecular Clouds', text: 'Follow how small molecules emerge and evolve in cold interstellar environments.' },
+  { id: 'spectroscopy', title: 'Rotational Spectroscopy', text: 'Measure molecular fingerprints that help identify species in astronomical data.' },
+  { id: 'reaction-chemistry', title: 'Reaction Chemistry', text: 'Test pathways that shape the chemical inventory of stars and planets.' },
+  { id: 'molecular-discovery', title: 'New Molecular Discovery', text: 'Identify promising candidates and connect their laboratory fingerprints with telescope observations.' },
+  { id: 'star-forming-regions', title: 'Star-Forming Regions', text: 'Connect laboratory measurements with observations of regions where stars are born.' },
+  { id: 'data-analysis', title: 'Machine Learning and Spectral Analysis', text: 'Use analytical tools to identify patterns and prioritize new molecular targets.' },
+];
+
+const take2PublicationYears = [
+  {
+    year: 2026,
+    entries: [
+      { number: 165, id: 'take2-publication-165', title: 'Molecular fingerprints in a young stellar nursery', authors: 'A. Morgan, S. Rivera, and T. Chen', journal: 'Journal of Example Astronomy', details: '12, 101-110', links: ['Journal', 'arXiv', 'BibTeX'] },
+      { number: 164, id: 'take2-publication-164', title: 'Laboratory spectra of complex carbon-bearing molecules', authors: 'J. Patel, A. Morgan, and R. Kim', journal: 'Example Physical Chemistry', details: '8, 44-53', links: ['Journal', 'BibTeX'] },
+      { number: 163, id: 'take2-publication-163', title: 'Searching for molecular structure in interstellar clouds', authors: 'T. Chen, S. Rivera, and A. Morgan', journal: 'The Example Astrophysical Journal', details: '401, 21', links: ['Journal', 'arXiv', 'SciX', 'BibTeX'] },
+    ],
+  },
+  {
+    year: 2025,
+    entries: [
+      { number: 162, id: 'take2-publication-162', title: 'Reaction networks and the growth of aromatic molecules', authors: 'R. Kim, J. Patel, and A. Morgan', journal: 'Example Chemical Science', details: '6, 210-219', links: ['Journal', 'SciX', 'BibTeX'] },
+      { number: 161, id: 'take2-publication-161', title: 'A new laboratory approach to rotational spectroscopy', authors: 'S. Rivera, T. Chen, and A. Morgan', journal: 'Journal of Example Molecular Science', details: '19, 88-97', links: ['Journal', 'arXiv', 'BibTeX'] },
+    ],
+  },
+];
+
 const newsItems = [
   { title: 'A recent lab announcement', date: 'October 14, 2026' },
   { title: 'A student presentation or award', date: 'September 2, 2026' },
 ];
 ---
 
-{page === 'home' && (
+{page === 'home' && theme !== 'take2' && (
   <section class:list={['hero', { 'feldblyum-home-hero': theme === 'feldblyum' }]}>
     <h1>Jeremy Feldblyum Lab</h1>
     <p class="tagline">Exploring chemistry through molecular design and materials discovery.</p>
@@ -62,30 +107,48 @@ const newsItems = [
 {page === 'research' && (
   <>
     <header class="hero">
-      <h1>Research</h1>
-      <p class="tagline">Exploring molecular design, materials discovery, and chemical measurement.</p>
+      {theme === 'take2' ? <h2>Research</h2> : <h1>Research</h1>}
+      <p class="tagline">{theme === 'take2' ? 'Physical chemistry and observational astrophysics.' : 'Exploring molecular design, materials discovery, and chemical measurement.'}</p>
     </header>
-    <article class="prose">
-      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus interdum felis vitae lectus varius, non tempor massa luctus. Curabitur vitae justo sed purus euismod malesuada. Integer at orci sit amet ipsum convallis tincidunt. Suspendisse potenti. Aenean nec neque sed erat tincidunt tincidunt. Donec commodo, nisl ut facilisis consequat, odio nibh feugiat lorem, eget porttitor velit sapien vel augue. Nullam interdum, justo a interdum dignissim, augue magna sodales mi, at faucibus nunc orci non sapien. Proin tincidunt neque ut libero consequat, at tincidunt orci cursus. Mauris euismod, erat at scelerisque suscipit, neque nisl lacinia magna, non condimentum lectus ipsum sed augue.</p>
-    </article>
-    <div class="card-grid">
-      {researchTopics.map((topic) => (
-        <article class="card research-card">
-          <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${topic.title} image placeholder`}>
-            <span>RESEARCH IMAGE</span>
-          </div>
-          <h2>{topic.title}</h2>
-          <p>{topic.text}</p>
+    {theme === 'take2' ? (
+      <>
+        <p class="take2-research-intro">We connect carefully measured molecular spectra with astronomical observations, chemical models, and data analysis.</p>
+        <div class="take2-research-grid">
+          {take2ResearchTopics.map((topic) => (
+            <article class="take2-research-card" id={topic.id}>
+              <span aria-hidden="true">✦</span>
+              <h2>{topic.title}</h2>
+              <p>{topic.text}</p>
+              <a href="/template-previews/take2/publications/">Explore related work <span aria-hidden="true">↗</span></a>
+            </article>
+          ))}
+        </div>
+      </>
+    ) : (
+      <>
+        <article class="prose">
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus interdum felis vitae lectus varius, non tempor massa luctus. Curabitur vitae justo sed purus euismod malesuada. Integer at orci sit amet ipsum convallis tincidunt. Suspendisse potenti. Aenean nec neque sed erat tincidunt tincidunt. Donec commodo, nisl ut facilisis consequat, odio nibh feugiat lorem, eget porttitor velit sapien vel augue. Nullam interdum, justo a interdum dignissim, augue magna sodales mi, at faucibus nunc orci non sapien. Proin tincidunt neque ut libero consequat, at tincidunt orci cursus. Mauris euismod, erat at scelerisque suscipit, neque nisl lacinia magna, non condimentum lectus ipsum sed augue.</p>
         </article>
-      ))}
-    </div>
+        <div class="card-grid">
+          {researchTopics.map((topic) => (
+            <article class="card research-card">
+              <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${topic.title} image placeholder`}>
+                <span>RESEARCH IMAGE</span>
+              </div>
+              <h2>{topic.title}</h2>
+              <p>{topic.text}</p>
+            </article>
+          ))}
+        </div>
+      </>
+    )}
   </>
 )}
 
 {page === 'facilities' && (
   <>
     <header class="hero">
-      <h1>Facilities</h1>
+      {theme === 'take2' ? <h2>Facilities</h2> : <h1>Facilities</h1>}
       <p class="tagline">Spaces and shared resources that support the group's work.</p>
     </header>
     <div class="card-grid">
@@ -105,7 +168,7 @@ const newsItems = [
 {page === 'instrumentation' && (
   <>
     <header class="hero">
-      <h1>Instrumentation</h1>
+      {theme === 'take2' ? <h2>Instrumentation</h2> : <h1>Instrumentation</h1>}
       <p class="tagline">Tools and capabilities available to the group.</p>
     </header>
     <div class="card-grid">
@@ -123,56 +186,126 @@ const newsItems = [
 )}
 
 {page === 'people' && (
-  <>
-    <header class="hero">
-      <h1>People</h1>
-      <p class="tagline">Meet the researchers in our group.</p>
-    </header>
-    <h2 class="section-title" id="members-current">Current members</h2>
-    <div class="card-grid person-grid">
-      {people.map((person) => (
-        <article class="card person-card">
-          <div class="template-image-placeholder template-image-placeholder--portrait" role="img" aria-label={`Portrait placeholder for ${person.name}`}>
-            <span>PORTRAIT</span>
-          </div>
-          <h2>{person.name}</h2>
-          <p>{person.role}</p>
-          <p>A short biography can go here.</p>
-        </article>
-      ))}
+  theme === 'take2' ? (
+    <div class="take2-people-page">
+      <div class="take2-members-heading" id="members-current">
+        <h2>Current group</h2>
+        <a href="#members-alumni">Alumni <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="take2-people-grid" aria-label="Current group members">
+        {take2People.map((person) => (
+          <article class="take2-person-card">
+            <div class="take2-portrait-frame">
+              <div class="take2-portrait-placeholder" role="img" aria-label={`Portrait placeholder for ${person.name}`}>
+                <span>{person.initials}</span>
+              </div>
+            </div>
+            <h2>{person.name}</h2>
+            <p>{person.role}</p>
+            <a href="#members-current">Full profile <span aria-hidden="true">↗</span></a>
+          </article>
+        ))}
+      </div>
+      <section class="take2-alumni-section" id="members-alumni" aria-labelledby="take2-alumni-title">
+        <header class="take2-members-heading">
+          <h2 id="take2-alumni-title">Previous group members</h2>
+          <a href="#members-current">Back to current members <span aria-hidden="true">↑</span></a>
+        </header>
+        <div class="take2-people-grid take2-alumni-grid" aria-label="Previous group members">
+          {take2Alumni.map((person) => (
+            <article class="take2-person-card">
+              <div class="take2-portrait-frame">
+                <div class="take2-portrait-placeholder" role="img" aria-label={`Portrait placeholder for ${person.name}`}>
+                  <span>{person.initials}</span>
+                </div>
+              </div>
+              <h3>{person.name}</h3>
+              <p>{person.role}</p>
+            </article>
+          ))}
+        </div>
+      </section>
     </div>
-    <h2 class="section-title" id="members-alumni">Alumni</h2>
-    <div class="card-grid">
-      {alumni.map((person) => (
-        <article class="card person-card">
-          <h3>{person.name}</h3>
-          <p>{person.role}</p>
-        </article>
-      ))}
-    </div>
-  </>
+  ) : (
+    <>
+      <header class="hero">
+        <h1>People</h1>
+        <p class="tagline">Meet the researchers in our group.</p>
+      </header>
+      <h2 class="section-title" id="members-current">Current members</h2>
+      <div class="card-grid person-grid">
+        {people.map((person) => (
+          <article class="card person-card">
+            <div class="template-image-placeholder template-image-placeholder--portrait" role="img" aria-label={`Portrait placeholder for ${person.name}`}>
+              <span>PORTRAIT</span>
+            </div>
+            <h2>{person.name}</h2>
+            <p>{person.role}</p>
+            <p>A short biography can go here.</p>
+          </article>
+        ))}
+      </div>
+      <h2 class="section-title" id="members-alumni">Alumni</h2>
+      <div class="card-grid">
+        {alumni.map((person) => (
+          <article class="card person-card">
+            <h3>{person.name}</h3>
+            <p>{person.role}</p>
+          </article>
+        ))}
+      </div>
+    </>
+  )
 )}
 
 {page === 'publications' && (
   <>
-    <header class="hero">
-      <h1>Selected Publications</h1>
-      <p class="tagline">A few examples from the group's recent work.</p>
-    </header>
-    {publications.map((publication) => (
-      <article class="publication">
-        <p><strong>{publication.title}</strong></p>
-        <p>{publication.authors}</p>
-        <p>{publication.journal}, {publication.year}.</p>
-      </article>
-    ))}
+    {theme === 'take2' ? (
+      <>
+        <p class="take2-publication-intro">Example citations show how journal, preprint, astronomy database, and BibTeX links can be presented. Replace the sample records and link destinations with your group’s publications.</p>
+        {take2PublicationYears.map((group) => (
+          <section class="take2-publication-year" aria-labelledby={`take2-year-${group.year}`}>
+            <h2 id={`take2-year-${group.year}`}>{group.year}</h2>
+            <ol class="take2-publication-list">
+              {group.entries.map((publication) => (
+                <li id={publication.id}>
+                  <span class="take2-publication-number">[{publication.number}]</span>
+                  <div class="take2-publication-content">
+                    <p><strong>{publication.title}.</strong> <em>{publication.authors}</em> <strong>({group.year})</strong> <em>{publication.journal}</em> {publication.details}.</p>
+                    <nav class="take2-publication-links" aria-label={`Example links for ${publication.title}`}>
+                      {publication.links.map((link) => (
+                        <a href={`#${publication.id}`} title={`${link} link placeholder`}>{link}</a>
+                      ))}
+                    </nav>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </>
+    ) : (
+      <>
+        <header class="hero">
+          <h1>Selected Publications</h1>
+          <p class="tagline">A few examples from the group's recent work.</p>
+        </header>
+        {publications.map((publication) => (
+          <article class="publication">
+            <p><strong>{publication.title}</strong></p>
+            <p>{publication.authors}</p>
+            <p>{publication.journal}, {publication.year}.</p>
+          </article>
+        ))}
+      </>
+    )}
   </>
 )}
 
 {page === 'news' && (
   <>
     <header class="hero">
-      <h1>News</h1>
+      {theme === 'take2' ? <h2>Group News</h2> : <h1>News</h1>}
       <p class="tagline">Recent announcements and updates from the lab.</p>
     </header>
     <div class="card-grid">
@@ -192,7 +325,7 @@ const newsItems = [
 {page === 'join' && (
   <>
     <header class="hero">
-      <h1>Join the Lab</h1>
+      {theme === 'take2' ? <h2>Prospective Graduate Students</h2> : <h1>Join the Lab</h1>}
       <p class="tagline">Interested in working with us?</p>
     </header>
     <article class="prose">
@@ -206,7 +339,7 @@ const newsItems = [
 {page === 'contact' && (
   <>
     <header class="hero">
-      <h1>Contact</h1>
+      {theme === 'take2' ? <h2>Contacts</h2> : <h1>Contact</h1>}
       <p class="tagline">Get in touch with the Feldblyum Lab.</p>
     </header>
     <address>

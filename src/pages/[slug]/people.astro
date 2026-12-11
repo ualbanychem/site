@@ -19,19 +19,55 @@ const current = entries.filter((entry) => !entry.data.alumni);
 const alumni = entries.filter((entry) => entry.data.alumni);
 const renderedCurrent = await Promise.all(current.map(async (entry) => ({ entry, ...(await render(entry)) })));
 const renderedAlumni = await Promise.all(alumni.map(async (entry) => ({ entry, ...(await render(entry)) })));
+const initialsFor = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 ---
 
 <LabLayout slug={slug} settings={settings} title={`People | ${settings.group_name || `${slug} Lab`}`}>
-  <h1>People</h1>
-  <h2 class="section-title" id="members-current">Current members</h2>
-  {renderedCurrent.length ? <div class="card-grid person-grid">{renderedCurrent.map(({ entry, Content }) => (
-    <article class="card person-card">{entry.data.photo && <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />}<h3>{entry.data.name}</h3>{entry.data.role && <p>{entry.data.role}</p>}{entry.data.email && <p><a href={`mailto:${entry.data.email}`}>{entry.data.email}</a></p>}<div class="prose"><Content /></div></article>
+  {settings.theme === 'take2' ? (
+    <div class="take2-members-heading" id="members-current">
+      <h1>Current group</h1>
+      {settings.show_alumni !== false && alumni.length > 0 && <a href="#members-alumni">Alumni <span aria-hidden="true">↓</span></a>}
+    </div>
+  ) : (
+    <>
+      <h1>People</h1>
+      <h2 class="section-title" id="members-current">Current members</h2>
+    </>
+  )}
+  {renderedCurrent.length ? <div class:list={['card-grid', 'person-grid', { 'take2-people-grid': settings.theme === 'take2' }]}>{renderedCurrent.map(({ entry, Content }) => (
+    <article class:list={['card', 'person-card', { 'take2-person-card': settings.theme === 'take2' }]}>
+      {settings.theme === 'take2' ? (
+        <div class="take2-portrait-frame">
+          {entry.data.photo
+            ? <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />
+            : <div class="take2-portrait-placeholder" role="img" aria-label={`Portrait placeholder for ${entry.data.name}`}><span>{initialsFor(entry.data.name)}</span></div>}
+        </div>
+      ) : entry.data.photo && <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />}
+      <h3>{entry.data.name}</h3>
+      {entry.data.role && <p>{entry.data.role}</p>}
+      {entry.data.email && <p><a href={`mailto:${entry.data.email}`}>{entry.data.email}</a></p>}
+      <div class="prose"><Content /></div>
+    </article>
   ))}</div> : <p class="empty-state">Nothing here yet.</p>}
   {settings.show_alumni !== false && (
     <>
-      <h2 class="section-title" id="members-alumni">Alumni</h2>
-      {renderedAlumni.length ? <div class="card-grid">{renderedAlumni.map(({ entry, Content }) => (
-        <article class="card person-card">{entry.data.photo && <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />}<h3>{entry.data.name}</h3>{entry.data.role && <p>{entry.data.role}</p>}<div class="prose"><Content /></div></article>
+      {settings.theme === 'take2'
+        ? <h2 class="section-title" id="members-alumni">Previous group members</h2>
+        : <h2 class="section-title" id="members-alumni">Alumni</h2>}
+      {renderedAlumni.length ? <div class:list={['card-grid', { 'take2-people-grid': settings.theme === 'take2', 'take2-alumni-grid': settings.theme === 'take2' }]}>{renderedAlumni.map(({ entry, Content }) => (
+        <article class:list={['card', 'person-card', { 'take2-person-card': settings.theme === 'take2' }]}>
+          {settings.theme === 'take2' ? (
+            <div class="take2-portrait-frame">
+              {entry.data.photo
+                ? <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />
+                : <div class="take2-portrait-placeholder" role="img" aria-label={`Portrait placeholder for ${entry.data.name}`}><span>{initialsFor(entry.data.name)}</span></div>}
+            </div>
+          ) : entry.data.photo && <img src={entry.data.photo} alt={`Portrait of ${entry.data.name}`} />}
+          <h3>{entry.data.name}</h3>
+          {entry.data.role && <p>{entry.data.role}</p>}
+          <div class="prose"><Content /></div>
+        </article>
       ))}</div> : <p class="empty-state">Nothing here yet.</p>}
     </>
   )}

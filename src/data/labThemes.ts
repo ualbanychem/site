@@ -62,7 +62,7 @@ export const labThemeInfo: Record<
   },
   take2: {
     label: 'Take 2',
-    description: 'A content-led astrochemistry design with research themes, recent updates, and a deep-sky palette.',
+    description: 'A McGuire-inspired editorial layout with a left sidebar, hexagonal portraits, and linked publication records.',
     brandLogo: '/branding/ualbany/informal-left-gold-white-transparent.png',
     universityLogo: '/branding/ualbany/informal-left-gold-white-transparent.png',
   },

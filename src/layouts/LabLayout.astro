@@ -51,6 +51,19 @@ const textColor = luminance > 0.64 ? '#111111' : '#ffffff';
 const groupName = settings.group_name || `${slug} Lab`;
 const theme = settings.theme || 'feldblyum';
 const universityLogo = labThemeInfo[theme].universityLogo;
+const previewPageName = previewPage
+  ? {
+      home: '',
+      research: 'Research',
+      facilities: 'Facilities',
+      instrumentation: 'Instrumentation',
+      people: 'People',
+      publications: 'Publications',
+      news: 'Group News',
+      join: 'Prospective Graduate Students',
+      contact: 'Contacts',
+    }[previewPage]
+  : '';
 const navigation = {
   home: settings.navigation?.home !== false,
   research: settings.navigation?.research !== false,
@@ -78,13 +91,56 @@ const navigationHref = (key: keyof typeof navigation) =>
   </head>
   <body data-template={theme} style={`--lab-primary: ${primary}; --lab-text: ${textColor};`}>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="site-header" role="banner">
-      <div class="header-inner" id="top">
-        <a class="brand" href={preview ? '/template-previews/' : `/${slug}/`}>
-          {theme !== 'feldblyum' && <img src={settings.logo || '/favicon.svg'} alt="" />}
-          <span>{groupName}</span>
-        </a>
-        {Object.values(navigation).some(Boolean) && (
+    {theme === 'take2' && (
+      <details class="take2-sidebar">
+        <summary aria-label="Open or close lab navigation">
+          <span class="take2-menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="take2-menu-open-label">Menu</span>
+          <span class="take2-menu-close-label">Close menu</span>
+        </summary>
+        <nav class="take2-sidebar-nav" aria-label="Lab navigation">
+          {navigation.home && <a href={navigationHref('home')} aria-current={preview && previewPage === 'home' ? 'page' : undefined}>Home</a>}
+          {navigation.news && <a href={navigationHref('news')} aria-current={preview && previewPage === 'news' ? 'page' : undefined}>Group News</a>}
+          {navigation.people && <a href={navigationHref('people')} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>People</a>}
+          {navigation.join && <a href={navigationHref('join')} aria-current={preview && previewPage === 'join' ? 'page' : undefined}>Prospective Graduate Students</a>}
+          {navigation.research && <a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Interstellar Molecules</a>}
+          {(navigation.research || navigation.facilities || navigation.instrumentation) && (
+            <details class="take2-sidebar-group">
+              <summary>Physical Chemistry</summary>
+              {navigation.research && <a href={`${navigationHref('research')}#spectroscopy`}>Rotational Spectroscopy</a>}
+              {navigation.instrumentation && <a href={navigationHref('instrumentation')}>Instrumentation</a>}
+              {navigation.research && <a href={`${navigationHref('research')}#reaction-chemistry`}>Reaction Chemistry</a>}
+              {navigation.facilities && <a href={navigationHref('facilities')}>Research Facilities</a>}
+            </details>
+          )}
+          {navigation.research && (
+            <details class="take2-sidebar-group">
+              <summary>Observational Astrophysics</summary>
+              <a href={`${navigationHref('research')}#molecular-discovery`}>New Molecular Discovery</a>
+              <a href={`${navigationHref('research')}#molecular-clouds`}>Molecular Clouds</a>
+              <a href={`${navigationHref('research')}#star-forming-regions`}>Star-Forming Regions</a>
+            </details>
+          )}
+          {navigation.publications && <a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publications</a>}
+          {navigation.contact && <a href={navigationHref('contact')} aria-current={preview && previewPage === 'contact' ? 'page' : undefined}>Contacts</a>}
+        </nav>
+      </details>
+    )}
+    <header class:list={['site-header', { 'take2-header': theme === 'take2' }]} role="banner">
+      <div class:list={['header-inner', { 'take2-header-inner': theme === 'take2' }]} id="top">
+        {theme === 'take2' && preview ? (
+          <h1 class="take2-header-title">
+            <a class="brand" href={navigationHref('home')}>
+              <span>{previewPageName ? `${groupName} · ${previewPageName}` : groupName}</span>
+            </a>
+          </h1>
+        ) : (
+          <a class="brand" href={preview ? (theme === 'take2' ? navigationHref('home') : '/template-previews/') : `/${slug}/`}>
+            {theme !== 'feldblyum' && theme !== 'take2' && <img src={settings.logo || '/favicon.svg'} alt="" />}
+            <span>{theme === 'take2' && previewPageName ? `${groupName} · ${previewPageName}` : groupName}</span>
+          </a>
+        )}
+        {theme !== 'take2' && Object.values(navigation).some(Boolean) && (
           <nav class="lab-nav" aria-label="Lab navigation">
             <ul>
               {navigation.home && <li><a href={navigationHref('home')} aria-current={preview && previewPage === 'home' ? 'page' : undefined}>Home</a></li>}

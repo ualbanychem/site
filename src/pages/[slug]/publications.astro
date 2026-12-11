@@ -24,12 +24,30 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
     <section aria-labelledby={`year-${year}`}>
       <h2 class="section-title" id={`year-${year}`}>{year}</h2>
       {entries.filter((entry) => entry.data.year === year).map((entry) => (
-        <article class="publication">
-          <p><strong>{entry.data.title}</strong></p>
-          <p>{entry.data.authors}</p>
-          {(entry.data.journal || entry.data.volume || entry.data.pages) && <p>{entry.data.journal}{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>}
-          {entry.data.doi && <p><a href={`https://doi.org/${entry.data.doi}`}>DOI: {entry.data.doi}</a></p>}
-        </article>
+        settings.theme === 'take2' ? (
+          <article class="publication">
+            <p class="take2-publication-citation">
+              <strong>{entry.data.title}.</strong>{' '}
+              <em>{entry.data.authors}</em>{' '}
+              <strong>({entry.data.year})</strong>{' '}
+              {entry.data.journal && <em>{entry.data.journal}</em>}
+              {entry.data.volume ? ` ${entry.data.volume}` : ''}
+              {entry.data.pages ? `, ${entry.data.pages}` : ''}.
+            </p>
+            {entry.data.doi && (
+              <nav class="take2-publication-links" aria-label={`Links for ${entry.data.title}`}>
+                <a href={`https://doi.org/${entry.data.doi}`}>DOI</a>
+              </nav>
+            )}
+          </article>
+        ) : (
+          <article class="publication">
+            <p><strong>{entry.data.title}</strong></p>
+            <p>{entry.data.authors}</p>
+            {(entry.data.journal || entry.data.volume || entry.data.pages) && <p>{entry.data.journal}{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>}
+            {entry.data.doi && <p><a href={`https://doi.org/${entry.data.doi}`}>DOI: {entry.data.doi}</a></p>}
+          </article>
+        )
       ))}
     </section>
   )) : <p class="empty-state">Nothing here yet.</p>}

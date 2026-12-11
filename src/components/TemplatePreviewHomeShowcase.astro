@@ -26,16 +26,18 @@ const workflow = [
 ];
 
 const take2News = [
-  { date: 'DEC 09, 2026', title: 'A new molecular fingerprint in a star-forming cloud' },
-  { date: 'OCT 21, 2026', title: 'Mapping the chemistry behind interstellar carbon' },
-  { date: 'SEP 04, 2026', title: 'New tools connect laboratory spectra and telescope data' },
+  { date: 'DEC 09, 2026', title: 'Example: a new molecular fingerprint in a star-forming cloud' },
+  { date: 'OCT 21, 2026', title: 'Example: mapping the chemistry behind interstellar carbon' },
+  { date: 'SEP 04, 2026', title: 'Example: new tools connect laboratory spectra and telescope data' },
+  { date: 'JUL 18, 2026', title: 'Example: graduate researcher receives a department award' },
+  { date: 'MAY 02, 2026', title: 'Example: group members present new research' },
 ];
 
 const take2Topics = [
-  { number: '01', title: 'Aromatic carbon in space', text: 'Tracking carbon-rich molecules as they grow, react, and persist in cold clouds.' },
-  { number: '02', title: 'Laboratory spectra', text: 'Measuring molecular fingerprints that help identify species across the universe.' },
-  { number: '03', title: 'Chemical pathways', text: 'Testing reaction networks that explain how complex molecules form.' },
-  { number: '04', title: 'Data and discovery', text: 'Using computational tools to find patterns and guide the next observation.' },
+  { icon: '⌬', id: 'molecular-clouds', title: 'Aromatic Carbon in Space', text: 'Trace carbon-rich molecules as they grow and persist in cold interstellar environments.' },
+  { icon: '⌖', id: 'spectroscopy', title: 'Laboratory Spectra and Molecular Structure', text: 'Measure molecular fingerprints that help identify species in telescope data.' },
+  { icon: '⇄', id: 'reaction-chemistry', title: 'Chemical Reactions and Carbon Reservoirs', text: 'Test pathways that shape the chemical inventory of stars and planets.' },
+  { icon: '✳', id: 'data-analysis', title: 'Machine Learning and Spectral Analysis', text: 'Use analytical tools to identify patterns and prioritize new molecular targets.' },
 ];
 ---
 
@@ -101,56 +103,42 @@ const take2Topics = [
 )}
 
 {theme === 'take2' && (
-  <div class="home-showcase take2-homepage">
-    <section class="take2-intro" aria-labelledby="take2-intro-title">
-      <div class="take2-intro-copy">
-        <p class="take2-eyebrow">Astrochemistry / Laboratory + Telescope</p>
-        <h2 id="take2-intro-title">Reading the chemistry written in starlight.</h2>
-        <p>We study the molecules that fill interstellar clouds and the chemical journeys that connect stars to planets.</p>
-        <a class="take2-text-link" href="/template-previews/take2/research/">Explore our research <span aria-hidden="true">→</span></a>
+  <div class="home-showcase take2-mcguire-home">
+    <section class="take2-overview" aria-label="Group overview and recent news">
+      <div class="take2-introduction">
+        <p class="take2-eyebrow">Research at the interface of physical chemistry and observational astrophysics</p>
+        <p>Our group studies how molecules form, react, and survive as interstellar clouds become stars and planets.</p>
+        <p>We combine laboratory spectroscopy, radio astronomy, chemical models, and data analysis to connect the molecules we observe with the chemistry that made them.</p>
+        <p>By moving between the laboratory and the telescope, we can test how molecular structures emerge, change, and persist across space.</p>
       </div>
-      <figure class="take2-feature-figure">
-        <div class="template-image-placeholder template-image-placeholder--wide take2-space-image" role="img" aria-label="Interstellar cloud image placeholder">
-          <span>MOLECULAR CLOUDS</span>
-        </div>
-        <figcaption>Laboratory measurements help reveal the molecules hidden in distant clouds.</figcaption>
-      </figure>
+      <aside class="take2-news-panel" aria-labelledby="take2-news-title">
+        <h2 id="take2-news-title">Recent News</h2>
+        <ul class="take2-editorial-news-list">
+          {take2News.map((item) => (
+            <li>
+              <time>{item.date}</time>
+              <p>{item.title}</p>
+              <a href="/template-previews/take2/news/">Read More <span aria-hidden="true">↗</span></a>
+            </li>
+          ))}
+        </ul>
+        <a class="take2-all-news" href="/template-previews/take2/news/">All group news <span aria-hidden="true">→</span></a>
+      </aside>
     </section>
 
-    <section class="take2-news" aria-labelledby="take2-news-title">
-      <header class="take2-section-heading">
-        <div>
-          <p class="take2-eyebrow">Dispatches from the lab</p>
-          <h2 id="take2-news-title">Recent updates</h2>
-        </div>
-        <a href="/template-previews/take2/news/">All news <span aria-hidden="true">→</span></a>
-      </header>
-      <ul class="take2-news-list">
-        {take2News.map((item) => (
-          <li>
-            <time>{item.date}</time>
-            <a href="/template-previews/take2/news/">{item.title}</a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="take2-research" aria-labelledby="take2-research-title">
-      <header class="take2-section-heading">
-        <div>
-          <p class="take2-eyebrow">Questions we're exploring</p>
-          <h2 id="take2-research-title">What we're thinking about</h2>
-        </div>
-        <a href="/template-previews/take2/research/">Research overview <span aria-hidden="true">→</span></a>
-      </header>
-      <div class="take2-topic-grid">
+    <section class="take2-areas" aria-labelledby="take2-areas-title">
+      <div class="take2-section-heading">
+        <h2 id="take2-areas-title">What We're Thinking About</h2>
+        <a href="/template-previews/take2/research/">Explore all research <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="take2-area-grid">
         {take2Topics.map((topic) => (
-          <a class="take2-topic-card" href="/template-previews/take2/research/">
-            <span class="take2-topic-number">{topic.number}</span>
+          <article class="take2-area-card">
+            <span class="take2-area-icon" aria-hidden="true">{topic.icon}</span>
             <h3>{topic.title}</h3>
             <p>{topic.text}</p>
-            <span class="take2-topic-more">Explore topic <span aria-hidden="true">↗</span></span>
-          </a>
+            <a href={`/template-previews/take2/research/#${topic.id}`}>Explore this topic <span aria-hidden="true">↗</span></a>
+          </article>
         ))}
       </div>
     </section>

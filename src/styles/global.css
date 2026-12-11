@@ -2425,3 +2425,806 @@ body[data-template="wendlandt"] .back-to-top {
     max-height: 2.6rem;
   }
 }
+
+body[data-template="take2"] {
+  background: #ffffff;
+  color: #53545a;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body[data-template="take2"] a {
+  color: #46166b;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+body[data-template="take2"] a:hover {
+  color: #2f1049;
+  text-decoration-thickness: 2px;
+}
+
+body[data-template="take2"] .take2-header {
+  border: 0;
+  background: #ffffff;
+  color: #3d3d43;
+}
+
+body[data-template="take2"] .take2-header-inner {
+  width: min(1440px, calc(100% - 2rem));
+  min-height: 7.25rem;
+  padding: 1.15rem 1rem 1.2rem 5.25rem;
+  background: linear-gradient(90deg, #46166b 0 84%, #d5b01b 84%) left bottom / 100% 4px no-repeat;
+}
+
+body[data-template="take2"] .take2-header .brand {
+  color: #414047;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.7rem, 3.2vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+body[data-template="take2"] .take2-header-title {
+  margin: 0;
+  font: inherit;
+}
+
+body[data-template="take2"] .main-container {
+  width: min(1440px, calc(100% - 2rem));
+  padding-block: 2.5rem 4rem;
+}
+
+body[data-template="take2"] .hero {
+  border: 0;
+  margin-bottom: 2rem;
+  padding: 0 0 1.4rem;
+}
+
+body[data-template="take2"] .hero h1,
+body[data-template="take2"] .hero h2,
+body[data-template="take2"] .take2-members-heading h1,
+body[data-template="take2"] .take2-members-heading h2,
+body[data-template="take2"] .take2-publication-year > h1,
+body[data-template="take2"] .take2-publication-year > h2 {
+  color: #3c3d43;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+body[data-template="take2"] .tagline {
+  color: #777a80;
+  font-size: 1.15rem;
+}
+
+body[data-template="take2"] .take2-sidebar {
+  position: fixed;
+  z-index: 80;
+  inset: 1.15rem auto auto 1.2rem;
+  color: #35323b;
+}
+
+body[data-template="take2"] .take2-sidebar > summary {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.7rem;
+  cursor: pointer;
+  list-style: none;
+  color: #46166b;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body[data-template="take2"] .take2-sidebar > summary::-webkit-details-marker,
+body[data-template="take2"] .take2-sidebar-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+body[data-template="take2"] .take2-menu-icon {
+  display: grid;
+  width: 1.8rem;
+  gap: 0.28rem;
+}
+
+body[data-template="take2"] .take2-menu-icon i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: #46166b;
+  transition: transform 160ms ease;
+}
+
+body[data-template="take2"] .take2-sidebar[open] {
+  inset: 0 auto 0 0;
+  width: min(20rem, 88vw);
+  overflow-y: auto;
+  border-right: 1px solid #e3e1e7;
+  background: #fbfafc;
+  box-shadow: 0.6rem 0 2rem rgba(35, 25, 45, 0.15);
+}
+
+body[data-template="take2"] .take2-sidebar[open] > summary {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  min-height: 4.5rem;
+  padding: 0 1.25rem;
+  border-bottom: 3px solid #46166b;
+  background: #ffffff;
+}
+
+body[data-template="take2"] .take2-sidebar[open] .take2-menu-open-label {
+  display: none;
+}
+
+body[data-template="take2"] .take2-sidebar:not([open]) .take2-menu-close-label {
+  display: none;
+}
+
+body[data-template="take2"] .take2-sidebar[open] .take2-menu-icon i:first-child {
+  transform: translateY(0.39rem) rotate(45deg);
+}
+
+body[data-template="take2"] .take2-sidebar[open] .take2-menu-icon i:nth-child(2) {
+  opacity: 0;
+}
+
+body[data-template="take2"] .take2-sidebar[open] .take2-menu-icon i:last-child {
+  transform: translateY(-0.39rem) rotate(-45deg);
+}
+
+body[data-template="take2"] .take2-sidebar-nav {
+  display: grid;
+  padding: 0.5rem 1.25rem 1.5rem;
+}
+
+body[data-template="take2"] .take2-sidebar-nav > a,
+body[data-template="take2"] .take2-sidebar-group > summary,
+body[data-template="take2"] .take2-sidebar-group > a {
+  display: block;
+  padding: 0.8rem 0.15rem;
+  border-bottom: 1px solid #e4e1e8;
+  color: #48454f;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+body[data-template="take2"] .take2-sidebar-nav a[aria-current="page"],
+body[data-template="take2"] .take2-sidebar-nav a:hover,
+body[data-template="take2"] .take2-sidebar-group > summary:hover {
+  color: #46166b;
+}
+
+body[data-template="take2"] .take2-sidebar-group > summary {
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+}
+
+body[data-template="take2"] .take2-sidebar-group > summary::after {
+  position: absolute;
+  right: 0.1rem;
+  content: "+";
+  color: #46166b;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+body[data-template="take2"] .take2-sidebar-group[open] > summary::after {
+  content: "−";
+}
+
+body[data-template="take2"] .take2-sidebar-group > a {
+  padding-left: 1rem;
+  border-bottom: 0;
+  color: #69666f;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+body[data-template="take2"] .take2-mcguire-home {
+  display: grid;
+  gap: 3.5rem;
+}
+
+body[data-template="take2"] .take2-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 0.9fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  padding-bottom: 3rem;
+  border-bottom: 2px solid #dfe1e4;
+}
+
+body[data-template="take2"] .take2-introduction {
+  min-width: 0;
+}
+
+body[data-template="take2"] .take2-introduction .take2-eyebrow {
+  max-width: 48rem;
+  margin: 0 0 2.4rem;
+  color: #777a80;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.05rem, 2vw, 1.45rem);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.65;
+  text-transform: uppercase;
+}
+
+body[data-template="take2"] .take2-introduction > p:not(.take2-eyebrow) {
+  margin: 0 0 2rem;
+  color: #777a80;
+  font-size: clamp(1rem, 1.5vw, 1.22rem);
+  line-height: 1.8;
+}
+
+body[data-template="take2"] .take2-news-panel h2 {
+  margin: 0 0 2rem;
+  color: #3d3d43;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body[data-template="take2"] .take2-editorial-news-list {
+  display: grid;
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+body[data-template="take2"] .take2-editorial-news-list li {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e4e1e8;
+  color: #777a80;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+body[data-template="take2"] .take2-editorial-news-list time {
+  margin-right: 0.3rem;
+}
+
+body[data-template="take2"] .take2-editorial-news-list p {
+  display: inline;
+  margin: 0;
+  font-style: italic;
+}
+
+body[data-template="take2"] .take2-editorial-news-list a {
+  display: inline-block;
+  margin-left: 0.25rem;
+  color: #39363f;
+  font-weight: 700;
+}
+
+body[data-template="take2"] .take2-all-news {
+  display: inline-block;
+  margin-top: 1.2rem;
+  font-weight: 700;
+}
+
+body[data-template="take2"] .take2-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+body[data-template="take2"] .take2-section-heading h2 {
+  margin: 0;
+  color: #3c3d43;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 700;
+}
+
+body[data-template="take2"] .take2-section-heading > a {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+body[data-template="take2"] .take2-area-grid,
+body[data-template="take2"] .take2-research-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+body[data-template="take2"] .take2-area-card,
+body[data-template="take2"] .take2-research-card {
+  min-width: 0;
+  border-top: 2px solid #dfe1e4;
+  padding: 1.35rem 0.75rem 1.4rem;
+  scroll-margin-top: 1.5rem;
+}
+
+body[data-template="take2"] .take2-area-icon,
+body[data-template="take2"] .take2-research-card > span {
+  display: grid;
+  width: 2.7rem;
+  height: 2.7rem;
+  place-items: center;
+  border: 1px solid #d5b01b;
+  border-radius: 50%;
+  color: #46166b;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+body[data-template="take2"] .take2-area-card h3,
+body[data-template="take2"] .take2-research-card h2 {
+  margin: 1.2rem 0 0.6rem;
+  color: #3c3d43;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+body[data-template="take2"] .take2-area-card p,
+body[data-template="take2"] .take2-research-card p {
+  margin: 0 0 1rem;
+  color: #777a80;
+  line-height: 1.65;
+}
+
+body[data-template="take2"] .take2-area-card > a,
+body[data-template="take2"] .take2-research-card > a {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+body[data-template="take2"] .take2-research-intro,
+body[data-template="take2"] .take2-publication-intro {
+  max-width: 70rem;
+  margin: 0 0 2.2rem;
+  color: #777a80;
+  font-size: 1.15rem;
+  line-height: 1.75;
+}
+
+body[data-template="take2"] .take2-research-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body[data-template="take2"] .take2-members-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0 0 2rem;
+}
+
+body[data-template="take2"] .take2-members-heading h1,
+body[data-template="take2"] .take2-members-heading h2 {
+  margin: 0;
+  color: #3c3d43;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+body[data-template="take2"] .take2-members-heading a {
+  flex: 0 0 auto;
+  font-size: 1.1rem;
+}
+
+body[data-template="take2"] .take2-people-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 1.25rem;
+  row-gap: 1.75rem;
+}
+
+body[data-template="take2"] .take2-person-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  border-top: 1px solid #dfe1e4;
+  padding: 1.4rem 0.4rem 1.25rem;
+  text-align: center;
+}
+
+body[data-template="take2"] .take2-portrait-frame,
+body[data-template="take2"] .take2-portrait-placeholder {
+  display: grid;
+  width: min(10rem, 100%);
+  aspect-ratio: 1;
+  place-items: center;
+  clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+}
+
+body[data-template="take2"] .take2-portrait-frame {
+  padding: 0.32rem;
+  background: linear-gradient(145deg, #46166b 0 58%, #d5b01b 58% 100%);
+}
+
+body[data-template="take2"] .take2-portrait-placeholder {
+  width: 100%;
+  background:
+    radial-gradient(circle at 50% 37%, rgba(255, 255, 255, 0.82) 0 19%, transparent 20%),
+    radial-gradient(ellipse at 50% 94%, rgba(255, 255, 255, 0.82) 0 34%, transparent 35%),
+    linear-gradient(135deg, #e8e4ed, #d6c6df 52%, #b3a5c3);
+  color: #46166b;
+}
+
+body[data-template="take2"] .take2-portrait-placeholder span {
+  position: relative;
+  z-index: 1;
+  margin-top: 4.2rem;
+  padding: 0.12rem 0.35rem;
+  background: rgba(255, 255, 255, 0.88);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+body[data-template="take2"] .take2-person-card h2,
+body[data-template="take2"] .take2-person-card h3 {
+  margin: 1rem 0 0.2rem;
+  color: #414047;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+body[data-template="take2"] .take2-person-card p {
+  min-height: 2.8rem;
+  margin: 0.15rem 0 0.7rem;
+  color: #777a80;
+  font-size: 0.95rem;
+}
+
+body[data-template="take2"] .take2-person-card > a {
+  margin-top: auto;
+  padding: 0.3rem 0.2rem;
+  border-bottom: 1px dotted #46166b;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+body[data-template="take2"] .take2-alumni-section {
+  margin-top: 3.5rem;
+  scroll-margin-top: 1rem;
+}
+
+body[data-template="take2"] .take2-alumni-section .take2-members-heading {
+  padding-top: 1.6rem;
+  border-top: 2px solid #dfe1e4;
+}
+
+body[data-template="take2"] .take2-alumni-grid .take2-person-card {
+  background: #fbfafc;
+}
+
+body[data-template="take2"] .take2-publication-intro {
+  padding-bottom: 1.8rem;
+  border-bottom: 2px solid #dfe1e4;
+}
+
+body[data-template="take2"] .take2-publication-year {
+  margin-top: 4rem;
+}
+
+body[data-template="take2"] .take2-publication-year > h1,
+body[data-template="take2"] .take2-publication-year > h2 {
+  width: fit-content;
+  margin: 0 0 1.8rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 3px solid #46166b;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 2.5rem;
+}
+
+body[data-template="take2"] .take2-publication-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+body[data-template="take2"] .take2-publication-list > li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  border-top: 1px solid #dfe1e4;
+  padding: 1.25rem 1rem;
+  background: #fbfcfc;
+  scroll-margin-top: 1rem;
+}
+
+body[data-template="take2"] .take2-publication-list > li:nth-child(even) {
+  background: #ffffff;
+}
+
+body[data-template="take2"] .take2-publication-number {
+  padding-top: 0.15rem;
+  color: #85878c;
+  font-size: 1.1rem;
+}
+
+body[data-template="take2"] .take2-publication-content > p {
+  margin: 0 0 0.9rem;
+  color: #777a80;
+  font-size: 1.03rem;
+  line-height: 1.7;
+}
+
+body[data-template="take2"] .take2-publication-content > p strong {
+  color: #4a4b51;
+}
+
+body[data-template="take2"] .take2-publication-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+body[data-template="take2"] .take2-publication-links a {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #46166b;
+  border-radius: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  color: #46166b;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+body[data-template="take2"] .take2-publication-links a:hover {
+  border-color: #d5b01b;
+  background: #46166b;
+  color: #ffffff;
+}
+
+body[data-template="take2"] .card {
+  border-color: #dfe1e4;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body[data-template="take2"] .section-title {
+  border-color: #46166b;
+  color: #3c3d43;
+}
+
+body[data-template="take2"] .template-preview-picker {
+  margin-top: 3.5rem;
+  border: 0;
+  border-top: 2px solid #dfe1e4;
+  border-radius: 0;
+  background: #ffffff;
+}
+
+body[data-template="take2"] .template-preview-picker a {
+  border: 1px solid #d8d5dd;
+  border-radius: 0.25rem;
+  background: #ffffff;
+  color: #46166b;
+}
+
+body[data-template="take2"] .template-preview-picker a[aria-current="page"] {
+  border-color: #46166b;
+  background: #46166b;
+  color: #ffffff;
+}
+
+body[data-template="take2"] .site-footer {
+  border-top: 4px solid #d5b01b;
+  background: #46166b;
+  color: #ffffff;
+}
+
+body[data-template="take2"] .site-footer a {
+  color: #ffffff;
+}
+
+body[data-template="take2"] .take2-people-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+body[data-template="take2"] .person-card.take2-person-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  border-top: 1px solid #dfe1e4;
+  padding: 1.4rem 0.4rem 1.25rem;
+  background: #ffffff;
+  text-align: center;
+}
+
+body[data-template="take2"] .take2-person-card .take2-portrait-frame > img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+  clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+}
+
+body[data-template="take2"] .take2-person-card .take2-portrait-placeholder {
+  padding: 0;
+}
+
+body[data-template="take2"] .take2-person-card .take2-portrait-placeholder span {
+  margin-top: 4.2rem;
+}
+
+body[data-template="take2"] section[aria-labelledby^="year-"] {
+  counter-reset: take2-publication;
+}
+
+body[data-template="take2"] .publication {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  border-top: 1px solid #dfe1e4;
+  border-bottom: 0;
+  padding: 1.25rem 1rem;
+  background: #fbfcfc;
+  counter-increment: take2-publication;
+}
+
+body[data-template="take2"] .publication:nth-of-type(even) {
+  background: #ffffff;
+}
+
+body[data-template="take2"] .publication::before {
+  grid-row: 1 / span 2;
+  content: "[" counter(take2-publication) "]";
+  padding-top: 0.15rem;
+  color: #85878c;
+  font-size: 1.1rem;
+}
+
+body[data-template="take2"] .take2-publication-citation {
+  grid-column: 2;
+  margin: 0 0 0.9rem;
+  color: #777a80;
+  font-size: 1.03rem;
+  line-height: 1.7;
+}
+
+body[data-template="take2"] .take2-publication-citation strong {
+  color: #4a4b51;
+}
+
+body[data-template="take2"] .publication .take2-publication-links {
+  grid-column: 2;
+}
+
+@media (max-width: 960px) {
+  body[data-template="take2"] .take2-overview {
+    grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 0.9fr);
+    gap: 2rem;
+  }
+
+  body[data-template="take2"] .take2-area-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-template="take2"] .take2-people-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  body[data-template="take2"] .take2-portrait-frame,
+  body[data-template="take2"] .take2-portrait-placeholder {
+    width: min(9rem, 100%);
+  }
+
+  body[data-template="take2"] .take2-research-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  body[data-template="take2"] .take2-header-inner {
+    min-height: 6rem;
+    padding-left: 4.25rem;
+  }
+
+  body[data-template="take2"] .take2-overview {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-template="take2"] .take2-introduction .take2-eyebrow {
+    margin-bottom: 1.3rem;
+  }
+
+  body[data-template="take2"] .take2-news-panel {
+    padding-top: 1.5rem;
+    border-top: 2px solid #dfe1e4;
+  }
+
+  body[data-template="take2"] .take2-people-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-template="take2"] .take2-publication-list > li {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    padding-inline: 0.4rem;
+  }
+
+  body[data-template="take2"] .publication {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    padding-inline: 0.4rem;
+  }
+}
+
+@media (max-width: 480px) {
+  body[data-template="take2"] .main-container {
+    width: calc(100% - 1.5rem);
+    padding-top: 1.8rem;
+  }
+
+  body[data-template="take2"] .take2-header-inner {
+    width: calc(100% - 1rem);
+    padding-left: 3.8rem;
+  }
+
+  body[data-template="take2"] .take2-header .brand {
+    font-size: 1.5rem;
+  }
+
+  body[data-template="take2"] .take2-area-grid,
+  body[data-template="take2"] .take2-research-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-template="take2"] .take2-section-heading,
+  body[data-template="take2"] .take2-members-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  body[data-template="take2"] .take2-members-heading h1,
+  body[data-template="take2"] .take2-members-heading h2 {
+    font-size: 2.2rem;
+  }
+
+  body[data-template="take2"] .take2-people-grid {
+    gap: 0.7rem;
+  }
+
+  body[data-template="take2"] .take2-person-card {
+    padding-inline: 0.1rem;
+  }
+
+  body[data-template="take2"] .take2-portrait-frame,
+  body[data-template="take2"] .take2-portrait-placeholder {
+    width: min(8.5rem, 100%);
+  }
+
+  body[data-template="take2"] .take2-publication-list > li {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    gap: 0.45rem;
+    padding: 1rem 0.15rem;
+  }
+
+  body[data-template="take2"] .publication {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    gap: 0.45rem;
+    padding: 1rem 0.15rem;
+  }
+}
