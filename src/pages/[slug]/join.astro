@@ -20,6 +20,22 @@ const Content = rendered?.Content;
 ---
 
 <LabLayout slug={slug} settings={settings} title={`Join | ${settings.group_name || `${slug} Lab`}`}>
-  <h1>{page?.data.title || 'Join'}</h1>
-  {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+  {settings.theme === 'wendlandt' ? (
+    <div class="wendlandt-join-page wendlandt-live-join">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Join the group</p>
+        <h1>{page?.data.title || 'Join'}</h1>
+        <p>We are glad to hear from thoughtful, curious people who want to learn by doing and contribute to a supportive team.</p>
+      </header>
+      <section class="wendlandt-join-panel">
+        <p class="wendlandt-eyebrow">Getting started</p>
+        {Content ? <article class="prose wendlandt-join-content"><Content /></article> : <p>Details about opportunities and how to apply can be added in the CMS.</p>}
+      </section>
+    </div>
+  ) : (
+    <>
+      <h1>{page?.data.title || 'Join'}</h1>
+      {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+    </>
+  )}
 </LabLayout>

@@ -71,6 +71,25 @@ const wendlandtLabSpaces = [
   { title: 'A place to collaborate', style: 'collaboration' },
 ];
 
+const wendlandtInstruments = [
+  { title: 'Photochemical reactors', focus: 'Controlled light delivery', text: 'Compare reaction outcomes under repeatable wavelengths, intensities, and irradiation times.', style: 'light' },
+  { title: 'Chromatography systems', focus: 'Reaction monitoring', text: 'Track conversion and product mixtures as reactions progress from screening to optimization.', style: 'analysis' },
+  { title: 'Spectroscopic tools', focus: 'Molecular characterization', text: 'Identify and characterize products with complementary optical and magnetic-resonance methods.', style: 'instrument' },
+  { title: 'Synthesis workstations', focus: 'Parallel experimentation', text: 'Organize small-scale reactions so conditions can be tested, compared, and repeated efficiently.', style: 'bench' },
+];
+
+const wendlandtTeachingTopics = [
+  { title: 'Organic chemistry', label: 'Coursework', text: 'Build a practical understanding of structure, reactivity, and the logic behind synthetic transformations.' },
+  { title: 'Chemical research methods', label: 'Research training', text: 'Learn how to plan experiments, keep clear records, evaluate evidence, and communicate results.' },
+  { title: 'Mentoring through discovery', label: 'Community', text: 'Develop confidence and independence through collaborative projects and regular scientific discussion.' },
+];
+
+const wendlandtNewsItems = [
+  { date: 'October 14, 2026', dateTime: '2026-10-14', category: 'Research', title: 'A new approach to light-controlled selectivity', summary: 'The group is exploring how carefully chosen irradiation conditions can steer a reaction toward a desired product.' },
+  { date: 'September 2, 2026', dateTime: '2026-09-02', category: 'People', title: 'Celebrating a student research presentation', summary: 'A team member shared recent results and connected with researchers working across synthetic chemistry.' },
+  { date: 'June 18, 2026', dateTime: '2026-06-18', category: 'In the lab', title: 'New experiments expand our reaction toolkit', summary: 'Fresh screening experiments are helping the group compare methods for building useful molecular structures.' },
+];
+
 const wendlandtPublications = [
   {
     id: 'workflow-publication-1',
@@ -396,7 +415,7 @@ const newsItems = [
     <div class="wendlandt-space-page">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">Inside our laboratory</p>
-        <h1>Lab space</h1>
+        <h1>Facilities</h1>
         <p>A look at the work areas, equipment, and shared spaces that support day-to-day research.</p>
       </header>
       <div class="wendlandt-lab-gallery">
@@ -431,23 +450,52 @@ const newsItems = [
 )}
 
 {page === 'instrumentation' && (
-  <>
-    <header class="hero">
-      {theme === 'take2' ? <h2>Instrumentation</h2> : <h1>Instrumentation</h1>}
-      <p class="tagline">Tools and capabilities available to the group.</p>
-    </header>
-    <div class="card-grid">
-      {instrumentExamples.map((item) => (
-        <article class="card">
-          <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${item.title} image placeholder`}>
-            <span>INSTRUMENT IMAGE</span>
-          </div>
-          <h2>{item.title}</h2>
-          <p>{item.text}</p>
-        </article>
-      ))}
+  theme === 'wendlandt' ? (
+    <div class="wendlandt-instrumentation-page">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Tools for discovery</p>
+        <h1>Instrumentation</h1>
+        <p>Purposeful experiments depend on reliable tools. These shared capabilities help us follow reactions from first screen to final structure.</p>
+      </header>
+      <div class="wendlandt-instrument-grid">
+        {wendlandtInstruments.map((instrument, index) => (
+          <article class="wendlandt-instrument-card">
+            <div class:list={['wendlandt-instrument-art', `wendlandt-instrument-art-${instrument.style}`]} aria-hidden="true">
+              <span>0{index + 1}</span><i></i>
+            </div>
+            <div class="wendlandt-instrument-copy">
+              <p class="wendlandt-eyebrow">{instrument.focus}</p>
+              <h2>{instrument.title}</h2>
+              <p>{instrument.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <aside class="wendlandt-support-strip">
+        <span>Hands-on training</span>
+        <span>Thoughtful measurement</span>
+        <span>Collaborative access</span>
+      </aside>
     </div>
-  </>
+  ) : (
+    <>
+      <header class="hero">
+        {theme === 'take2' ? <h2>Instrumentation</h2> : <h1>Instrumentation</h1>}
+        <p class="tagline">Tools and capabilities available to the group.</p>
+      </header>
+      <div class="card-grid">
+        {instrumentExamples.map((item) => (
+          <article class="card">
+            <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${item.title} image placeholder`}>
+              <span>INSTRUMENT IMAGE</span>
+            </div>
+            <h2>{item.title}</h2>
+            <p>{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </>
+  )
 )}
 
 {page === 'people' && (
@@ -803,27 +851,73 @@ const newsItems = [
 )}
 
 {page === 'news' && (
-  <>
-    <header class="hero">
-      {theme === 'take2' ? <h2>News</h2> : <h1>News</h1>}
-      <p class="tagline">Recent announcements and updates from the lab.</p>
-    </header>
-    <div class="card-grid">
-      {newsItems.map((item) => (
-        <article class="card preview-news-card">
-          <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${item.title} image placeholder`}>
-            <span>NEWS IMAGE</span>
-          </div>
-          <time>{item.date}</time>
-          <h2>{item.title}</h2>
-        </article>
-      ))}
+  theme === 'wendlandt' ? (
+    <div class="wendlandt-news-page">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">From the group</p>
+        <h1>News</h1>
+        <p>Updates from the lab: new ideas, shared milestones, and the people behind our chemistry.</p>
+      </header>
+      <div class="wendlandt-news-list">
+        {wendlandtNewsItems.map((item, index) => (
+          <article class="wendlandt-news-item" id={`workflow-news-${index + 1}`}>
+            <div class="wendlandt-news-meta">
+              <time datetime={item.dateTime}>{item.date}</time>
+              <span>{item.category}</span>
+            </div>
+            <div class="wendlandt-news-copy">
+              <h2>{item.title}</h2>
+              <p>{item.summary}</p>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
-  </>
+  ) : (
+    <>
+      <header class="hero">
+        {theme === 'take2' ? <h2>News</h2> : <h1>News</h1>}
+        <p class="tagline">Recent announcements and updates from the lab.</p>
+      </header>
+      <div class="card-grid">
+        {newsItems.map((item) => (
+          <article class="card preview-news-card">
+            <div class="template-image-placeholder template-image-placeholder--wide" role="img" aria-label={`${item.title} image placeholder`}>
+              <span>NEWS IMAGE</span>
+            </div>
+            <time>{item.date}</time>
+            <h2>{item.title}</h2>
+          </article>
+        ))}
+      </div>
+    </>
+  )
 )}
 
 {page === 'teaching' && (
-  theme === 'chakraborty' ? (
+  theme === 'wendlandt' ? (
+    <div class="wendlandt-teaching-page">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Learning by doing</p>
+        <h1>Teaching</h1>
+        <p>Strong chemistry grows from clear fundamentals, careful practice, and a community where questions are welcome.</p>
+      </header>
+      <div class="wendlandt-teaching-grid">
+        {wendlandtTeachingTopics.map((topic, index) => (
+          <article class="wendlandt-teaching-card">
+            <span class="wendlandt-teaching-number">0{index + 1}</span>
+            <p class="wendlandt-eyebrow">{topic.label}</p>
+            <h2>{topic.title}</h2>
+            <p>{topic.text}</p>
+          </article>
+        ))}
+      </div>
+      <aside class="wendlandt-teaching-note">
+        <p class="wendlandt-eyebrow">In every setting</p>
+        <p>We aim to make the reasoning behind an experiment as visible as the result, so learners can carry those skills into new questions.</p>
+      </aside>
+    </div>
+  ) : theme === 'chakraborty' ? (
     <div class="chakraborty-teaching-page">
       <header class="chakraborty-page-intro">
         <p class="chakraborty-eyebrow">Courses & mentorship</p>
@@ -844,30 +938,76 @@ const newsItems = [
 )}
 
 {page === 'join' && (
-  <>
-    <header class="hero">
-      {theme === 'take2' ? <h2>Join</h2> : <h1>Join the Lab</h1>}
-      <p class="tagline">Interested in working with us?</p>
-    </header>
-    <article class="prose">
-      <p>We welcome curious students interested in molecular design, materials discovery, and experimental chemistry.</p>
-      <p>To ask about research opportunities, send a brief introduction and your areas of interest.</p>
-      <p><a href="mailto:example@albany.edu">Contact the lab</a></p>
-    </article>
-  </>
+  theme === 'wendlandt' ? (
+    <div class="wendlandt-join-page">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Join the group</p>
+        <h1>Make good chemistry together.</h1>
+        <p>We are always glad to hear from thoughtful, curious people who want to learn by doing and contribute to a supportive team.</p>
+      </header>
+      <section class="wendlandt-join-panel">
+        <p class="wendlandt-eyebrow">What matters most</p>
+        <h2>Curiosity, care, and a willingness to learn.</h2>
+        <p>Experience is helpful, but a careful approach, an open mind, and respect for collaborative work are just as important.</p>
+        <a href="/template-previews/wendlandt/contact/">Start a conversation <span aria-hidden="true">↗</span></a>
+      </section>
+      <div class="wendlandt-join-steps">
+        <article><span>01</span><h2>Introduce yourself</h2><p>Share what you are studying and what kinds of questions interest you.</p></article>
+        <article><span>02</span><h2>Tell us what you hope to learn</h2><p>Let us know which skills or areas of chemistry you would like to explore.</p></article>
+        <article><span>03</span><h2>Plan a conversation</h2><p>We can discuss current projects, mentorship, and possible next steps.</p></article>
+      </div>
+    </div>
+  ) : (
+    <>
+      <header class="hero">
+        {theme === 'take2' ? <h2>Join</h2> : <h1>Join the Lab</h1>}
+        <p class="tagline">Interested in working with us?</p>
+      </header>
+      <article class="prose">
+        <p>We welcome curious students interested in molecular design, materials discovery, and experimental chemistry.</p>
+        <p>To ask about research opportunities, send a brief introduction and your areas of interest.</p>
+        <p><a href="mailto:example@albany.edu">Contact the lab</a></p>
+      </article>
+    </>
+  )
 )}
 
 {page === 'contact' && (
-  <>
-    <header class="hero">
-      {theme === 'take2' ? <h2>Contacts</h2> : <h1>Contact</h1>}
-      <p class="tagline">Get in touch with the Feldblyum Lab.</p>
-    </header>
-    <address>
-      Department of Chemistry<br />
-      University at Albany<br />
-      Albany, NY
-    </address>
-    <p><a href="mailto:example@albany.edu">example@albany.edu</a></p>
-  </>
+  theme === 'wendlandt' ? (
+    <div class="wendlandt-contact-page">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Get in touch</p>
+        <h1>Contact</h1>
+        <p>Questions about our work, a possible collaboration, or joining the group? We would be happy to hear from you.</p>
+      </header>
+      <div class="wendlandt-contact-grid">
+        <section class="wendlandt-contact-card">
+          <p class="wendlandt-eyebrow">Principal Investigator</p>
+          <h2>{people[0].name}</h2>
+          <p>{people[0].role}</p>
+          <a href="mailto:example@albany.edu">example@albany.edu <span aria-hidden="true">↗</span></a>
+        </section>
+        <address class="wendlandt-contact-address">
+          <p class="wendlandt-eyebrow">Visit the department</p>
+          <strong>Department of Chemistry</strong>
+          <span>University at Albany</span>
+          <span>Albany, NY</span>
+        </address>
+      </div>
+      <p class="wendlandt-contact-note">For prospective students, a short introduction and a few lines about your interests are a great place to start.</p>
+    </div>
+  ) : (
+    <>
+      <header class="hero">
+        {theme === 'take2' ? <h2>Contacts</h2> : <h1>Contact</h1>}
+        <p class="tagline">Get in touch with the Feldblyum Lab.</p>
+      </header>
+      <address>
+        Department of Chemistry<br />
+        University at Albany<br />
+        Albany, NY
+      </address>
+      <p><a href="mailto:example@albany.edu">example@albany.edu</a></p>
+    </>
+  )
 )}

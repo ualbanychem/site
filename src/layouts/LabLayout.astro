@@ -56,7 +56,7 @@ const previewPageName = previewPage
   ? {
       home: '',
       research: 'Research',
-      facilities: theme === 'wendlandt' ? 'Lab space' : theme === 'wanglab' ? 'Lab Gallery' : 'Facilities',
+      facilities: theme === 'wanglab' ? 'Lab Gallery' : 'Facilities',
       instrumentation: 'Instrumentation',
       people: 'People',
       publications: 'Publications',
@@ -195,13 +195,19 @@ const navigationHref = (key: keyof typeof navigation) =>
             </nav>
           )
         ) : theme === 'wendlandt' ? (
-          (navigation.research || navigation.people || navigation.publications || navigation.facilities) && (
+          Object.values(navigation).some(Boolean) && (
             <nav class="lab-nav wendlandt-nav" aria-label="Lab navigation">
               <ul>
+                {navigation.home && <li><a href={navigationHref('home')} aria-current={preview && previewPage === 'home' ? 'page' : undefined}>Home</a></li>}
                 {navigation.research && <li><a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Research</a></li>}
+                {navigation.facilities && <li><a href={navigationHref('facilities')} aria-current={preview && previewPage === 'facilities' ? 'page' : undefined}>Facilities</a></li>}
+                {navigation.instrumentation && <li><a href={navigationHref('instrumentation')} aria-current={preview && previewPage === 'instrumentation' ? 'page' : undefined}>Instrumentation</a></li>}
                 {navigation.people && <li><a href={navigationHref('people')} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>People</a></li>}
                 {navigation.publications && <li><a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publications</a></li>}
-                {navigation.facilities && <li><a href={navigationHref('facilities')} aria-current={preview && previewPage === 'facilities' ? 'page' : undefined}>Lab space</a></li>}
+                {navigation.teaching && <li><a href={navigationHref('teaching')} aria-current={preview && previewPage === 'teaching' ? 'page' : undefined}>Teaching</a></li>}
+                {navigation.news && <li><a href={navigationHref('news')} aria-current={preview && previewPage === 'news' ? 'page' : undefined}>News</a></li>}
+                {navigation.join && <li><a href={navigationHref('join')} aria-current={preview && previewPage === 'join' ? 'page' : undefined}>Join</a></li>}
+                {navigation.contact && <li><a href={navigationHref('contact')} aria-current={preview && previewPage === 'contact' ? 'page' : undefined}>Contact</a></li>}
               </ul>
             </nav>
           )

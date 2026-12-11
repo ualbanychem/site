@@ -27,11 +27,22 @@ const { Content } = await render(entry);
 ---
 
 <LabLayout slug={slug} settings={settings} title={`${entry.data.title} | ${settings.group_name || `${slug} Lab`}`} banner={entry.data.image}>
-  <article>
-    <header class="hero">
-      <h1>{entry.data.title}</h1>
-      <time datetime={entry.data.date.toISOString().slice(0, 10)}>{entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
-    </header>
-    <div class="prose"><Content /></div>
-  </article>
+  {settings.theme === 'wendlandt' ? (
+    <article class="wendlandt-news-article">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">From the group</p>
+        <h1>{entry.data.title}</h1>
+        <time datetime={entry.data.date.toISOString().slice(0, 10)}>{entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+      </header>
+      <div class="prose wendlandt-news-body"><Content /></div>
+    </article>
+  ) : (
+    <article>
+      <header class="hero">
+        <h1>{entry.data.title}</h1>
+        <time datetime={entry.data.date.toISOString().slice(0, 10)}>{entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+      </header>
+      <div class="prose"><Content /></div>
+    </article>
+  )}
 </LabLayout>

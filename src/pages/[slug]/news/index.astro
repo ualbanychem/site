@@ -18,9 +18,39 @@ const entries = (await getCollection('news'))
 ---
 
 <LabLayout slug={slug} settings={settings} title={`News | ${settings.group_name || `${slug} Lab`}`}>
-  <h1>News</h1>
-  {entries.length ? <ul class="news-list">{entries.map((entry) => {
-    const post = entry.id.split('/').at(-1);
-    return <li>{entry.data.image && <img src={entry.data.image} alt="" />}<div><time datetime={entry.data.date.toISOString().slice(0, 10)}>{entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time><h2><a href={`/${slug}/news/${post}/`}>{entry.data.title}</a></h2></div></li>;
-  })}</ul> : <p class="empty-state">Nothing here yet.</p>}
+  {settings.theme === 'wendlandt' ? (
+    <div class="wendlandt-news-page">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">From the group</p>
+        <h1>News</h1>
+        <p>Updates from the lab: new ideas, shared milestones, and the people behind our chemistry.</p>
+      </header>
+      {entries.length ? (
+        <div class="wendlandt-news-list">
+          {entries.map((entry) => {
+            const post = entry.id.split('/').at(-1);
+            return (
+              <article class="wendlandt-news-item">
+                <div class="wendlandt-news-meta">
+                  <time datetime={entry.data.date.toISOString().slice(0, 10)}>{entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+                  <span>Lab update</span>
+                </div>
+                <div class="wendlandt-news-copy">
+                  <h2><a href={`/${slug}/news/${post}/`}>{entry.data.title}</a></h2>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : <p class="empty-state">Nothing here yet.</p>}
+    </div>
+  ) : (
+    <>
+      <h1>News</h1>
+      {entries.length ? <ul class="news-list">{entries.map((entry) => {
+        const post = entry.id.split('/').at(-1);
+        return <li>{entry.data.image && <img src={entry.data.image} alt="" />}<div><time datetime={entry.data.date.toISOString().slice(0, 10)}>{entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time><h2><a href={`/${slug}/news/${post}/`}>{entry.data.title}</a></h2></div></li>;
+      })}</ul> : <p class="empty-state">Nothing here yet.</p>}
+    </>
+  )}
 </LabLayout>

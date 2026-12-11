@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 const { slug, page } = Astro.params;
 const { settings } = Astro.props;
 const title = page === 'facilities'
-  ? settings.theme === 'wendlandt' ? 'Lab space' : settings.theme === 'wanglab' ? 'Lab Gallery' : 'Facilities'
+  ? settings.theme === 'wanglab' ? 'Lab Gallery' : 'Facilities'
   : page === 'teaching' ? 'Teaching' : 'Instrumentation';
 const entry = (await getCollection('labPages')).find(
   (item) => item.id === `${slug}/pages/${page}`
@@ -51,6 +51,24 @@ const Content = rendered?.Content;
         <h1>{entry?.data.title || title}</h1>
       </header>
       {Content ? <article class="prose wendlandt-space-content"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+    </div>
+  ) : settings.theme === 'wendlandt' && page === 'instrumentation' ? (
+    <div class="wendlandt-instrumentation-page wendlandt-live-instrumentation">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Tools for discovery</p>
+        <h1>{entry?.data.title || title}</h1>
+        <p>Tools and methods that help us follow reactions from first screen to final structure.</p>
+      </header>
+      {Content ? <article class="prose wendlandt-instrumentation-content"><Content /></article> : <p class="empty-state">Instrumentation details can be added in the CMS.</p>}
+    </div>
+  ) : settings.theme === 'wendlandt' && page === 'teaching' ? (
+    <div class="wendlandt-teaching-page wendlandt-live-teaching">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Learning by doing</p>
+        <h1>{entry?.data.title || title}</h1>
+        <p>We value clear fundamentals, careful practice, and a community where questions are welcome.</p>
+      </header>
+      {Content ? <article class="prose wendlandt-teaching-content"><Content /></article> : <p class="empty-state">Teaching details can be added in the CMS.</p>}
     </div>
   ) : (
     <>

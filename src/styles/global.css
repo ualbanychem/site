@@ -2332,14 +2332,15 @@ body[data-template="wendlandt"] .wendlandt-brand-mark path:last-child {
 
 body[data-template="wendlandt"] .wendlandt-nav ul {
   align-items: center;
-  gap: clamp(1rem, 3vw, 3rem);
+  flex-wrap: wrap;
+  gap: clamp(0.55rem, 1.2vw, 1rem);
 }
 
 body[data-template="wendlandt"] .wendlandt-nav a {
   border-bottom: 3px solid transparent;
   padding: 0.45rem 0 0.6rem;
   color: #6f737c;
-  font-size: clamp(0.95rem, 1.45vw, 1.35rem);
+  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -2445,6 +2446,261 @@ body[data-template="wendlandt"] .wendlandt-page-intro > p:last-child {
   margin: 0;
   color: #61616b;
   font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-card {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(7rem, 0.7fr) minmax(0, 1.3fr);
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #e3dfe8;
+  border-radius: 0.65rem;
+  background: #ffffff;
+  box-shadow: 0 0.4rem 1.2rem rgba(44, 29, 58, 0.06);
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-art {
+  position: relative;
+  display: grid;
+  min-height: 14rem;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(145deg, #ede8f2, #c2cfdd);
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-art span {
+  position: relative;
+  z-index: 1;
+  color: rgba(70, 22, 107, 0.72);
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-art i {
+  position: absolute;
+  width: 72%;
+  aspect-ratio: 1;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-art-light,
+body[data-template="wendlandt"] .wendlandt-instrument-art-bench {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(245, 213, 106, 0.88), transparent 28%),
+    linear-gradient(145deg, #51356b, #272039);
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-art-analysis,
+body[data-template="wendlandt"] .wendlandt-instrument-art-instrument {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 15%, rgba(255, 255, 255, 0.35) 16% 17%, transparent 18% 33%),
+    linear-gradient(145deg, #e4e9ef, #9aa8bd);
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-art-light span,
+body[data-template="wendlandt"] .wendlandt-instrument-art-bench span {
+  color: #f3d87c;
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-copy {
+  align-self: center;
+  padding: clamp(1rem, 2vw, 1.7rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-copy h2,
+body[data-template="wendlandt"] .wendlandt-teaching-card h2,
+body[data-template="wendlandt"] .wendlandt-join-steps h2 {
+  margin: 0 0 0.6rem;
+  color: #302d35;
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  line-height: 1.2;
+}
+
+body[data-template="wendlandt"] .wendlandt-instrument-copy > p:last-child,
+body[data-template="wendlandt"] .wendlandt-teaching-card > p:last-child,
+body[data-template="wendlandt"] .wendlandt-join-steps p {
+  margin: 0;
+  color: #696570;
+  line-height: 1.65;
+}
+
+body[data-template="wendlandt"] .wendlandt-news-list {
+  border-top: 1px solid #ded9e5;
+}
+
+body[data-template="wendlandt"] .wendlandt-news-item {
+  display: grid;
+  grid-template-columns: minmax(9rem, 0.35fr) minmax(0, 1.65fr);
+  gap: 2rem;
+  border-bottom: 1px solid #ded9e5;
+  padding: 1.7rem 0;
+}
+
+body[data-template="wendlandt"] .wendlandt-news-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: #73518b;
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+body[data-template="wendlandt"] .wendlandt-news-meta span {
+  color: #78727e;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+body[data-template="wendlandt"] .wendlandt-news-copy h2 {
+  margin: 0 0 0.45rem;
+  color: #302d35;
+  font-size: clamp(1.25rem, 2.4vw, 1.8rem);
+}
+
+body[data-template="wendlandt"] .wendlandt-news-copy p {
+  max-width: 52rem;
+  margin: 0;
+  color: #696570;
+  line-height: 1.7;
+}
+
+body[data-template="wendlandt"] .wendlandt-teaching-grid,
+body[data-template="wendlandt"] .wendlandt-join-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-teaching-card,
+body[data-template="wendlandt"] .wendlandt-join-steps article {
+  position: relative;
+  min-width: 0;
+  border-top: 3px solid #d5b01b;
+  padding: 1.5rem 1.25rem;
+  background: #f6f4f8;
+}
+
+body[data-template="wendlandt"] .wendlandt-teaching-number,
+body[data-template="wendlandt"] .wendlandt-join-steps article > span {
+  display: block;
+  margin-bottom: 1.2rem;
+  color: #73518b;
+  font-size: 1.2rem;
+  font-weight: 850;
+}
+
+body[data-template="wendlandt"] .wendlandt-teaching-note {
+  max-width: 58rem;
+  margin: 2.5rem auto 0;
+  border-left: 0.35rem solid #46166b;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-teaching-note > p:last-child {
+  margin: 0;
+  color: #5b5662;
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+body[data-template="wendlandt"] .wendlandt-join-steps {
+  margin-top: 2rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-contact-card,
+body[data-template="wendlandt"] .wendlandt-contact-address {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #e3dfe8;
+  border-radius: 0.65rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: #ffffff;
+  box-shadow: 0 0.4rem 1.2rem rgba(44, 29, 58, 0.06);
+}
+
+body[data-template="wendlandt"] .wendlandt-contact-card h2 {
+  margin: 0 0 0.35rem;
+  color: #302d35;
+  font-size: 1.8rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-contact-card > p:not(.wendlandt-eyebrow) {
+  margin: 0 0 1rem;
+  color: #696570;
+}
+
+body[data-template="wendlandt"] .wendlandt-contact-card a {
+  font-weight: 750;
+  text-decoration: none;
+}
+
+body[data-template="wendlandt"] .wendlandt-contact-address {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  color: #5b5662;
+  font-style: normal;
+}
+
+body[data-template="wendlandt"] .wendlandt-contact-address strong {
+  margin-top: 0.35rem;
+  color: #302d35;
+}
+
+body[data-template="wendlandt"] .wendlandt-contact-note {
+  max-width: 58rem;
+  margin: 1.5rem auto 0;
+  color: #696570;
+}
+
+body[data-template="wendlandt"] .wendlandt-live-instrumentation .wendlandt-instrumentation-content,
+body[data-template="wendlandt"] .wendlandt-live-teaching .wendlandt-teaching-content,
+body[data-template="wendlandt"] .wendlandt-live-contact .wendlandt-contact-content {
+  max-width: 58rem;
+  margin: 0 auto;
+  border-top: 1px solid #ded9e5;
+  padding-top: 1.5rem;
+}
+
+body[data-template="wendlandt"] .wendlandt-news-copy h2 a {
+  color: #302d35;
+  text-decoration: none;
+}
+
+body[data-template="wendlandt"] .wendlandt-news-copy h2 a:hover {
+  color: #46166b;
+}
+
+body[data-template="wendlandt"] .wendlandt-news-article .wendlandt-page-intro time {
+  display: block;
+  margin-top: 1rem;
+  color: #73518b;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+body[data-template="wendlandt"] .wendlandt-news-body {
+  max-width: 58rem;
+  margin: 0 auto;
+  border-top: 1px solid #ded9e5;
+  padding-top: 1.5rem;
 }
 
 body[data-template="wendlandt"] .wendlandt-research-stories {
@@ -3016,6 +3272,26 @@ body[data-template="wendlandt"] .template-preview-picker a[aria-current="page"] 
 
   body[data-template="wendlandt"] .wendlandt-research-story:nth-child(even) .wendlandt-story-copy {
     order: initial;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-instrument-grid,
+  body[data-template="wendlandt"] .wendlandt-teaching-grid,
+  body[data-template="wendlandt"] .wendlandt-join-steps,
+  body[data-template="wendlandt"] .wendlandt-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-instrument-card {
+    grid-template-columns: minmax(5.5rem, 0.65fr) minmax(0, 1.35fr);
+  }
+
+  body[data-template="wendlandt"] .wendlandt-instrument-art {
+    min-height: 11rem;
+  }
+
+  body[data-template="wendlandt"] .wendlandt-news-item {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
   body[data-template="wendlandt"] .wendlandt-pi-profile {

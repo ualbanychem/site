@@ -20,9 +20,43 @@ const Content = rendered?.Content;
 ---
 
 <LabLayout slug={slug} settings={settings} title={`Contact | ${settings.group_name || `${slug} Lab`}`}>
-  <h1>{page?.data.title || 'Contact'}</h1>
-  {settings.contact_email && <p>Email: <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a></p>}
-  {settings.address && <address>{settings.address}</address>}
-  {settings.links?.length && <ul>{settings.links.map((link) => <li><a href={link.url}>{link.label}</a></li>)}</ul>}
-  {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+  {settings.theme === 'wendlandt' ? (
+    <div class="wendlandt-contact-page wendlandt-live-contact">
+      <header class="wendlandt-page-intro">
+        <p class="wendlandt-eyebrow">Get in touch</p>
+        <h1>{page?.data.title || 'Contact'}</h1>
+        <p>Questions about our work, a possible collaboration, or joining the group? We would be happy to hear from you.</p>
+      </header>
+      <div class="wendlandt-contact-grid">
+        {settings.contact_email && (
+          <section class="wendlandt-contact-card">
+            <p class="wendlandt-eyebrow">Email the group</p>
+            <a href={`mailto:${settings.contact_email}`}>{settings.contact_email} <span aria-hidden="true">↗</span></a>
+          </section>
+        )}
+        {settings.address && (
+          <address class="wendlandt-contact-address">
+            <p class="wendlandt-eyebrow">Visit us</p>
+            {settings.address.split('\n').map((line) => <span>{line}</span>)}
+          </address>
+        )}
+        {settings.links?.length && (
+          <nav class="wendlandt-contact-card" aria-label="Group links">
+            <p class="wendlandt-eyebrow">Explore</p>
+            {settings.links.map((link) => <p><a href={link.url}>{link.label} <span aria-hidden="true">↗</span></a></p>)}
+          </nav>
+        )}
+      </div>
+      {Content && <article class="prose wendlandt-contact-content"><Content /></article>}
+      {!settings.contact_email && !settings.address && !settings.links?.length && !Content && <p class="empty-state">Contact details can be added in the CMS.</p>}
+    </div>
+  ) : (
+    <>
+      <h1>{page?.data.title || 'Contact'}</h1>
+      {settings.contact_email && <p>Email: <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a></p>}
+      {settings.address && <address>{settings.address}</address>}
+      {settings.links?.length && <ul>{settings.links.map((link) => <li><a href={link.url}>{link.label}</a></li>)}</ul>}
+      {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+    </>
+  )}
 </LabLayout>
