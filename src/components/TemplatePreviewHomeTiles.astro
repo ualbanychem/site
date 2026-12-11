@@ -8,7 +8,10 @@ interface Props {
 const { theme } = Astro.props;
 
 const pages = [
+  { title: 'Home', page: 'home' },
   { title: 'Research', page: 'research' },
+  { title: 'Facilities', page: 'facilities' },
+  { title: 'Instrumentation', page: 'instrumentation' },
   { title: 'People', page: 'people' },
   { title: 'Publications', page: 'publications' },
   { title: 'News', page: 'news' },
@@ -19,7 +22,7 @@ const pages = [
 
 <nav class="preview-home-tiles" aria-label="Explore the lab">
   {pages.map(({ title, page }) => (
-    <a class="preview-home-tile" href={`/template-previews/${theme}/${page}/`}>
+    <a class="preview-home-tile" href={`/template-previews/${theme}/${page === 'home' ? '' : `${page}/`}`}>
       <span class="template-image-placeholder preview-home-tile-image" role="img" aria-label={`${title} image placeholder`}>
         <span>IMAGE PLACEHOLDER</span>
       </span>
