@@ -103,19 +103,19 @@ const navigationHref = (key: keyof typeof navigation) =>
           {navigation.news && <a href={navigationHref('news')} aria-current={preview && previewPage === 'news' ? 'page' : undefined}>News</a>}
           {navigation.people && <a href={navigationHref('people')} aria-current={preview && previewPage === 'people' ? 'page' : undefined}>People</a>}
           {navigation.join && <a href={navigationHref('join')} aria-current={preview && previewPage === 'join' ? 'page' : undefined}>Join</a>}
-          {(navigation.research || navigation.facilities || navigation.instrumentation) && (
+          {navigation.research && (
             <details class="take2-sidebar-group">
               <summary>Research</summary>
-              {navigation.research && <a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Interstellar Molecules</a>}
-              {navigation.research && <a href={`${navigationHref('research')}#spectroscopy`}>Rotational Spectroscopy</a>}
-              {navigation.research && <a href={`${navigationHref('research')}#reaction-chemistry`}>Reaction Chemistry</a>}
-              {navigation.research && <a href={`${navigationHref('research')}#molecular-discovery`}>New Molecular Discovery</a>}
-              {navigation.research && <a href={`${navigationHref('research')}#molecular-clouds`}>Molecular Clouds</a>}
-              {navigation.research && <a href={`${navigationHref('research')}#star-forming-regions`}>Star-Forming Regions</a>}
-              {navigation.facilities && <a href={navigationHref('facilities')}>Research Facilities</a>}
-              {navigation.instrumentation && <a href={navigationHref('instrumentation')}>Instrumentation</a>}
+              <a href={navigationHref('research')} aria-current={preview && previewPage === 'research' ? 'page' : undefined}>Interstellar Molecules</a>
+              <a href={`${navigationHref('research')}#spectroscopy`}>Rotational Spectroscopy</a>
+              <a href={`${navigationHref('research')}#reaction-chemistry`}>Reaction Chemistry</a>
+              <a href={`${navigationHref('research')}#molecular-discovery`}>New Molecular Discovery</a>
+              <a href={`${navigationHref('research')}#molecular-clouds`}>Molecular Clouds</a>
+              <a href={`${navigationHref('research')}#star-forming-regions`}>Star-Forming Regions</a>
             </details>
           )}
+          {navigation.facilities && <a href={navigationHref('facilities')} aria-current={preview && previewPage === 'facilities' ? 'page' : undefined}>Research Facilities</a>}
+          {navigation.instrumentation && <a href={navigationHref('instrumentation')} aria-current={preview && previewPage === 'instrumentation' ? 'page' : undefined}>Instrumentation</a>}
           {navigation.publications && <a href={navigationHref('publications')} aria-current={preview && previewPage === 'publications' ? 'page' : undefined}>Publications</a>}
           {navigation.contact && <a href={navigationHref('contact')} aria-current={preview && previewPage === 'contact' ? 'page' : undefined}>Contacts</a>}
         </nav>
