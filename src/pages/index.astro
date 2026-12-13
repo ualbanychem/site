@@ -27,8 +27,10 @@ faculty.sort((a, b) => surname(a.data.name).localeCompare(surname(b.data.name)))
         </section>
         <ul class="faculty-list">
           {faculty.map((person) => {
-            const href = person.data.type === 'managed' ? `/${person.data.slug}/` : person.data.url;
-            const external = person.data.type !== 'managed';
+            const href = person.data.type === 'managed' || person.data.type === 'redirect'
+              ? `/${person.data.slug}/`
+              : person.data.url;
+            const external = person.data.type === 'independent';
             return (
               <li>
                 <h2>{external && href ? <a href={href} target="_blank" rel="noopener noreferrer">{person.data.name}</a> : href ? <a href={href}>{person.data.name}</a> : <span>{person.data.name}</span>}</h2>

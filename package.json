@@ -7,15 +7,20 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro build && wrangler dev",
-    "deploy": "astro build && wrangler deploy",
-    "astro": "astro"
+    "build": "astro build && node scripts/generate-redirects.mjs",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "astro": "astro",
+    "auth:dev": "wrangler dev --config auth-worker/wrangler.jsonc --port 8787",
+    "auth:deploy": "node scripts/check-auth-worker-deploy.mjs && wrangler deploy --config auth-worker/wrangler.jsonc",
+    "auth:check": "tsc --noEmit -p auth-worker/tsconfig.json"
   },
   "dependencies": {
-    "astro": "^7.4.14"
+    "astro": "^7.4.14",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "typescript": "^7.0.2",
     "wrangler": "^4.0.0"
   }
 }

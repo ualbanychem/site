@@ -16,6 +16,29 @@ const faculty = defineCollection({
     area: z.string().optional(),
     type: z.enum(['managed', 'redirect', 'independent']),
     url: z.string().optional(),
+  }).superRefine((entry, context) => {
+    if (entry.type === 'redirect' && !entry.url) {
+      context.addIssue({
+        code: 'custom',
+        path: ['url'],
+        message: 'Redirect entries require a destination URL.',
+      });
+    }
+    if (entry.type === 'redirect' && entry.url) {
+      try {
+        const url = new URL(entry.url);
+        if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsupported protocol');
+        if (['ualbanychem.org', 'www.ualbanychem.org'].includes(url.hostname)) {
+          throw new Error('A redirect cannot point back to this site');
+        }
+      } catch {
+        context.addIssue({
+          code: 'custom',
+          path: ['url'],
+          message: 'Redirect destination must be an external http or https URL.',
+        });
+      }
+    }
   }),
 });
 

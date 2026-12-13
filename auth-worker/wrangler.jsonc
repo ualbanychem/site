@@ -1,0 +1,32 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "ualbanychem-editor-auth",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "auth.ualbanychem.org",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ualbanychem-editor-auth",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
+  "vars": {
+    "GITHUB_OWNER": "ualbanychem",
+    "GITHUB_REPO": "site",
+    "GITHUB_BRANCH": "main",
+    "EMAIL_FROM": "editor@ualbanychem.org"
+  }
+}

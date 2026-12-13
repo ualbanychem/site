@@ -1,6 +1,6 @@
 # University at Albany Department of Chemistry Web Hub
 
-This is a static Astro 7 site for the department and for managed faculty lab sites. It uses plain Astro components, one global CSS file, and build-time content collections. The production site is deployed as an assets-only Cloudflare Worker.
+This is a static Astro 7 site for the department and for managed faculty lab sites. It uses plain Astro components, one global CSS file, and build-time content collections. The public site is deployed as an assets-only Cloudflare Worker. A separate Cloudflare Worker provides one-time-code sign-in and editor administration.
 
 ## Local commands
 
@@ -10,9 +10,12 @@ npm run dev
 npm run build
 npm run preview
 npm run deploy
+npm run auth:dev
+npm run auth:deploy
 ```
 
 `npm run preview` builds the site and starts Wrangler locally. `npm run deploy` builds and deploys the static `dist/` directory; it does not run automatically for ordinary local work.
+`npm run auth:dev` starts the editor authentication API locally. The auth Worker cannot send sign-in email or access the production GitHub App until its Cloudflare bindings and secrets are configured.
 
 ## Folder map
 
@@ -22,7 +25,11 @@ npm run deploy
 - `src/content.config.ts` - Astro 7 content collections.
 - `src/data/faculty.yaml` - Department faculty index.
 - `src/content/labs/` - Lab settings and Markdown content.
-- `public/<slug>/admin/` - Decap CMS editor for a lab.
+- `public/<slug>/admin/` - Authenticated editor page for a lab.
+- `public/editor-admin/` - Admin-only account and redirect management page.
+- `public/editor/` - Shared editor interface assets.
+- `auth-worker/` - Editor authentication API, D1 schema, and GitHub App integration.
+- `scripts/generate-redirects.mjs` - Generates Cloudflare Workers static-asset redirect rules at build time.
 - `public/<slug>/uploads/` - Lab media files.
 - `wrangler.jsonc` - Static assets-only Worker configuration.
 
@@ -55,17 +62,35 @@ Add an entry to `src/data/faculty.yaml` and provide `url`:
   url: https://example.edu/profile/
 ```
 
-Use `type: independent` for a faculty member with an independent profile that is not a managed lab. Redirect and independent entries are marked as external links on the department landing page.
+Use `type: independent` for a faculty member with an independent profile that is not a managed lab. `type: redirect` entries send `/<slug>/` to the external URL using a temporary HTTP 302 redirect. The redirect list is generated into `dist/_redirects` on every site build. `type: independent` entries remain direct external links on the department landing page.
+
+Administrators can update redirect destinations at `/editor-admin/`. Saving a redirect changes `src/data/faculty.yaml` through the authenticated editor service; the public redirect updates after the normal site build and deployment.
+
+## Editor access and deployment setup
+
+Faculty sign in with a one-time email code. Administrators add editor email addresses and assign one or more faculty slugs at `/editor-admin/`. Editors do not need GitHub accounts. A GitHub App is used only by the server to save authorized content changes to this repository. The current implementation stage provides sign-in, account assignment, and redirect management; guided lab content editing is the next stage.
+
+The editor API is a separate Worker configured in `auth-worker/wrangler.jsonc`. Before deploying it, an administrator must:
+
+1. Create a Cloudflare D1 database named `ualbanychem-editor-auth`, update the `database_id` in `auth-worker/wrangler.jsonc`, then apply `auth-worker/migrations/0001_init.sql`.
+2. Onboard a sender domain in Cloudflare Email Service. Cloudflare’s current Email Sending feature is Beta; sending to arbitrary faculty inboxes requires the Workers Paid plan. Review any proposed DNS records before accepting them.
+3. Create and install a GitHub App on `ualbanychem/site` with repository Contents read/write permission. Faculty do not use this app or need GitHub accounts.
+4. Add the GitHub App ID, installation ID, private key, `OTP_PEPPER`, and the first administrator’s email using `wrangler secret put` for the auth Worker. Never put these values in this public repository.
+5. Deploy the auth Worker and test one-time sign-in, editor access, admin permissions, and a redirect before inviting faculty.
+
+The first administrator is provisioned when `BOOTSTRAP_ADMIN_EMAIL` is set as a Worker secret and that email requests a sign-in code. Remove that secret after the administrator has signed in. To change the first admin later, another active administrator can grant admin access in the management page.
+
+The 30-day option creates a revocable server-side session that expires no later than 30 days after sign-in. Without the option, the session expires after 12 hours and uses a browser-session cookie.
 
 ## Test the editor locally
 
-From the project root, run:
+Run the auth Worker and Astro dev server in separate terminals:
 
 ```sh
-npx decap-server
+npm run auth:dev
 npm run dev
 ```
 
-Open `/feldblyum/admin/` during local development. `local_backend: true` in each editor configuration allows local Git-free editing when `npx decap-server` is running.
+Open `/feldblyum/admin/` for the lab editor or `/editor-admin/` for administration. Local sign-in requires a local D1 database and test email binding; the production email and GitHub App credentials must not be copied into local files.
 
 Live at https://ualbanychem.org
