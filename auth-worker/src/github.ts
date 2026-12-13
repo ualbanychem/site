@@ -12,6 +12,8 @@ interface GitHubFile {
   content: string;
 }
 
+type WriteMode = 'create' | 'update' | 'upsert';
+
 const encodeBase64Url = (value: string | Uint8Array) => {
   const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value;
   let binary = '';
@@ -180,6 +182,7 @@ export const writeRepositoryFile = async (
   filePath: string,
   content: string | Uint8Array,
   message: string,
+  mode: WriteMode = 'upsert',
 ) => {
   const apiPath = repositoryPath(env, filePath);
   let sha: string | undefined;
@@ -197,8 +200,11 @@ export const writeRepositoryFile = async (
   if (existing.ok) {
     const file = await existing.json() as GitHubFile;
     sha = file.sha;
+    if (mode === 'create') throw new Error('A file with that name already exists.');
   } else if (existing.status !== 404) {
     throw new Error(`Could not check the current version of ${filePath} (${existing.status}).`);
+  } else if (mode === 'update') {
+    throw new Error('The file no longer exists. Reload the editor and try again.');
   }
 
   const result = await githubRequest<{ commit?: { html_url?: string } }>(

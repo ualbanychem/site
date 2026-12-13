@@ -68,7 +68,9 @@ Administrators can update redirect destinations at `/editor-admin/`. Saving a re
 
 ## Editor access and deployment setup
 
-Faculty sign in with a one-time email code. Administrators add editor email addresses and assign one or more faculty slugs at `/editor-admin/`. Editors do not need GitHub accounts. A GitHub App is used only by the server to save authorized content changes to this repository. The current implementation stage provides sign-in, account assignment, and redirect management; guided lab content editing is the next stage.
+Faculty sign in with a one-time email code. Administrators add editor email addresses and assign one or more faculty slugs at `/editor-admin/`. Editors do not need GitHub accounts. A GitHub App is used only by the server to save authorized content changes to this repository.
+
+The lab editor is designed for novice users: it opens on basic website settings, with separate sections for pages, people, research, publications, and news. Advanced settings reveal the accent color, additional links, navigation visibility, sorting order, and other less common controls. Editors can upload JPG, PNG, WebP, or GIF images up to 5 MB. Saving content commits it directly to the repository and starts the normal website build; editors are asked to confirm before each save. Image uploads are committed immediately, so the editor explains that the image is not shown on a page until that page is saved.
 
 The editor API is a separate Worker configured in `auth-worker/wrangler.jsonc`. Before deploying it, an administrator must:
 
@@ -91,6 +93,6 @@ npm run auth:dev
 npm run dev
 ```
 
-Open `/feldblyum/admin/` for the lab editor or `/editor-admin/` for administration. Local sign-in requires a local D1 database and test email binding; the production email and GitHub App credentials must not be copied into local files.
+Open `/feldblyum/admin/` for the lab editor or `/editor-admin/` for administration. If the Astro dev server does not resolve the directory URL, use `/feldblyum/admin/index.html`. Local sign-in requires a local D1 database and test email binding; the production email and GitHub App credentials must not be copied into local files.
 
 Live at https://ualbanychem.org

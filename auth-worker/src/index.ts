@@ -1,5 +1,17 @@
-import { loadLabContent, parseFaculty, serializeFaculty, type FacultyRecord } from './content';
-import { getInstallationToken, readRepositoryFile, writeRepositoryFile } from './github';
+import {
+  ContentInputError,
+  loadLabContent,
+  parseFaculty,
+  prepareContentFile,
+  prepareUpload,
+  serializeFaculty,
+  type FacultyRecord,
+} from './content';
+import {
+  getInstallationToken,
+  readRepositoryFile,
+  writeRepositoryFile,
+} from './github';
 
 interface DatabaseRow {
   [key: string]: unknown;
@@ -554,6 +566,93 @@ const handleLabContent = async (request: Request, env: Env, slug: string) => {
   }
 };
 
+const handleSaveLabContent = async (
+  request: Request,
+  env: Env,
+  slug: string,
+  mode: 'create' | 'update',
+) => {
+  await requireLabEditor(request, env, slug);
+  const body = await readJson(request);
+  let file: ReturnType<typeof prepareContentFile>;
+  try {
+    file = prepareContentFile(slug, body.collection, body.id, body.data);
+  } catch (error) {
+    if (error instanceof ContentInputError) throw new ApiError(400, error.message);
+    throw error;
+  }
+  if (mode === 'create' && ['settings', 'pages'].includes(String(body.collection))) {
+    throw new ApiError(400, 'This content section cannot create new pages.');
+  }
+
+  const { token, faculty } = await getFaculty(env);
+  const lab = faculty.find((record) => record.slug === slug);
+  if (!lab || lab.type !== 'managed') {
+    throw new ApiError(404, 'This faculty member does not currently have a managed lab site.');
+  }
+  let commitUrl: string | undefined;
+  try {
+    commitUrl = await writeRepositoryFile(
+      env,
+      token,
+      file.path,
+      file.content,
+      file.message,
+      mode,
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown GitHub error';
+    if (message.includes('already exists') || message.includes('no longer exists')) {
+      throw new ApiError(409, 'This item changed while you were editing. Reload the page and try again.');
+    }
+    console.error('Lab content save failed:', message);
+    throw new ApiError(502, 'Your changes could not be saved. Please try again.');
+  }
+  return json(request, 200, {
+    ok: true,
+    path: file.path,
+    commitUrl,
+    message: 'Your change was saved and the website build has started.',
+  });
+};
+
+const handleUpload = async (request: Request, env: Env, slug: string) => {
+  await requireLabEditor(request, env, slug);
+  const body = await readJson(request);
+  let upload: ReturnType<typeof prepareUpload>;
+  try {
+    upload = prepareUpload(slug, body);
+  } catch (error) {
+    if (error instanceof ContentInputError) throw new ApiError(400, error.message);
+    throw error;
+  }
+
+  const { token, faculty } = await getFaculty(env);
+  const lab = faculty.find((record) => record.slug === slug);
+  if (!lab || lab.type !== 'managed') {
+    throw new ApiError(404, 'This faculty member does not currently have a managed lab site.');
+  }
+  try {
+    const commitUrl = await writeRepositoryFile(
+      env,
+      token,
+      upload.path,
+      upload.content,
+      `Upload image for ${slug} lab`,
+      'create',
+    );
+    return json(request, 200, {
+      ok: true,
+      path: upload.publicPath,
+      commitUrl,
+      message: 'Image uploaded. Save the page to use it on the website.',
+    });
+  } catch (error) {
+    console.error('Lab image upload failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The image could not be uploaded. Please try again.');
+  }
+};
+
 const route = async (request: Request, env: Env) => {
   const { pathname } = new URL(request.url);
   const method = request.method.toUpperCase();
@@ -597,6 +696,11 @@ const route = async (request: Request, env: Env) => {
   }
   const labMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
   if (method === 'GET' && labMatch) return handleLabContent(request, env, labMatch[1]);
+  if (['POST', 'PUT'].includes(method) && labMatch) {
+    return handleSaveLabContent(request, env, labMatch[1], method === 'POST' ? 'create' : 'update');
+  }
+  const uploadMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/uploads$/);
+  if (method === 'POST' && uploadMatch) return handleUpload(request, env, uploadMatch[1]);
   return json(request, 404, { error: 'This editor service page was not found.' });
 };
 

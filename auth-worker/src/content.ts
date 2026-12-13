@@ -142,3 +142,342 @@ export const stringifyMarkdown = (
   );
   return `---\n${stringify(frontmatter).trimEnd()}\n---\n${body.trimEnd()}\n`;
 };
+
+export class ContentInputError extends Error {}
+
+const pageIds = new Set(['home', 'join', 'contact', 'facilities', 'instrumentation', 'teaching']);
+const themes = new Set([
+  'feldblyum',
+  'mosaic',
+  'celestial',
+  'take2',
+  'wendlandt',
+  'wanglab',
+  'chakraborty',
+]);
+const navigationKeys = new Set([
+  'home',
+  'research',
+  'facilities',
+  'instrumentation',
+  'people',
+  'publications',
+  'teaching',
+  'news',
+  'join',
+  'contact',
+]);
+
+const fail = (message: string): never => {
+  throw new ContentInputError(message);
+};
+
+const text = (
+  value: unknown,
+  field: string,
+  options: { required?: boolean; maximum?: number } = {},
+) => {
+  if (typeof value !== 'string') {
+    if (!options.required && value === undefined) return undefined;
+    return fail(`${field} must be text.`);
+  }
+  const result = value.trim();
+  if (options.required && !result) return fail(`${field} is required.`);
+  if (result.length > (options.maximum || 20_000)) return fail(`${field} is too long.`);
+  return result;
+};
+
+const optionalStringFields = (
+  data: Record<string, unknown>,
+  fields: string[],
+  maximum = 500,
+) => Object.fromEntries(fields.flatMap((field) => {
+  const value = text(data[field], field, { maximum });
+  return value === undefined || value === '' ? [] : [[field, value]];
+}));
+
+const validateWebUrl = (value: unknown, field: string) => {
+  const address = text(value, field, { required: true, maximum: 2048 }) as string;
+  if (address.startsWith('/')) {
+    const path = address.split(/[?#]/, 1)[0];
+    if (address.startsWith('//') || address.includes('\\') || /%(?:2e|2f|5c)/i.test(address)
+      || path.split('/').some((segment) => segment === '.' || segment === '..')) {
+      return fail(`${field} must be a safe relative path or an http or https address.`);
+    }
+    return address;
+  }
+  try {
+    const url = new URL(address);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
+      throw new Error('Unsupported address');
+    }
+    return url.href;
+  } catch {
+    return fail(`${field} must be a relative path or an http or https address.`);
+  }
+};
+
+const validateImagePath = (slug: string, value: unknown, field: string) => {
+  const image = text(value, field, { maximum: 2048 });
+  if (image === undefined || image === '') return '';
+  if (image.startsWith(`/${slug}/uploads/`)) {
+    if (/%(?:2e|2f|5c)/i.test(image) || image.includes('\\')) {
+      return fail(`${field} must stay inside this lab's uploads folder.`);
+    }
+    try {
+      const url = new URL(image, 'https://ualbanychem.org');
+      if (url.pathname.startsWith(`/${slug}/uploads/`)) return image;
+    } catch {
+      return fail(`${field} must be a safe image path.`);
+    }
+    return fail(`${field} must stay inside this lab's uploads folder.`);
+  }
+  return validateWebUrl(image, field);
+};
+
+const record = (value: unknown, field: string) => {
+  if (!isRecord(value)) return fail(`${field} must be an object.`);
+  return value;
+};
+
+const validDate = (value: unknown) => {
+  const date = text(value, 'Date', { required: true, maximum: 10 }) as string;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)
+    || Number.isNaN(parsed.getTime())
+    || parsed.toISOString().slice(0, 10) !== date) {
+    return fail('Date must use the YYYY-MM-DD format.');
+  }
+  return date;
+};
+
+const numericOrder = (value: unknown) => {
+  if (value === undefined || value === '') return undefined;
+  const number = typeof value === 'number' ? value : Number(value);
+  if (!Number.isInteger(number) || Math.abs(number) > 1_000_000) {
+    return fail('Order must be a whole number.');
+  }
+  return number;
+};
+
+const validateSettings = (slug: string, value: unknown) => {
+  const data = record(value, 'Website settings');
+  const allowed = new Set([
+    'group_name',
+    'pi',
+    'tagline',
+    'primary_color',
+    'logo',
+    'theme',
+    'banner',
+    'hero_images',
+    'show_alumni',
+    'contact_email',
+    'address',
+    'links',
+    'navigation',
+  ]);
+  if (Object.keys(data).some((key) => !allowed.has(key))) {
+    return fail('Website settings include an unsupported field.');
+  }
+
+  const result: Record<string, unknown> = {
+    ...optionalStringFields(data, ['group_name', 'pi', 'tagline', 'address'], 5000),
+  };
+  if (data.theme !== undefined) {
+    if (typeof data.theme !== 'string' || !themes.has(data.theme)) return fail('Choose an approved website template.');
+    result.theme = data.theme;
+  }
+  if (data.primary_color !== undefined && data.primary_color !== '') {
+    if (typeof data.primary_color !== 'string' || !/^#[0-9a-f]{6}$/i.test(data.primary_color)) {
+      return fail('Primary color must be a six-digit hex color, such as #47156a.');
+    }
+    result.primary_color = data.primary_color.toLowerCase();
+  }
+  for (const field of ['logo', 'banner']) {
+    const image = validateImagePath(slug, data[field], field);
+    if (image) result[field] = image;
+  }
+  if (data.hero_images !== undefined) {
+    if (!Array.isArray(data.hero_images) || data.hero_images.length > 3) {
+      return fail('Add no more than three homepage photos.');
+    }
+    result.hero_images = data.hero_images
+      .map((item, index) => {
+        const entry = record(item, `Homepage photo ${index + 1}`);
+        const image = validateImagePath(slug, entry.image, `Homepage photo ${index + 1}`);
+        if (!image) return fail(`Homepage photo ${index + 1} needs an image.`);
+        return { image };
+      });
+  }
+  if (data.show_alumni !== undefined) {
+    if (typeof data.show_alumni !== 'boolean') return fail('Show Alumni must be on or off.');
+    result.show_alumni = data.show_alumni;
+  }
+  if (data.contact_email !== undefined && data.contact_email !== '') {
+    const email = text(data.contact_email, 'Contact email', { maximum: 254 }) as string;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Enter a valid contact email address.');
+    result.contact_email = email;
+  }
+  if (data.links !== undefined) {
+    if (!Array.isArray(data.links) || data.links.length > 20) return fail('Add no more than 20 website links.');
+    result.links = data.links.map((item, index) => {
+      const link = record(item, `Link ${index + 1}`);
+      return {
+        label: text(link.label, `Link ${index + 1} label`, { required: true, maximum: 100 }),
+        url: validateWebUrl(link.url, `Link ${index + 1} address`),
+      };
+    });
+  }
+  if (data.navigation !== undefined) {
+    const navigation = record(data.navigation, 'Navigation settings');
+    if (Object.keys(navigation).some((key) => !navigationKeys.has(key))) {
+      return fail('Navigation settings include an unsupported page.');
+    }
+    if (Object.values(navigation).some((visible) => typeof visible !== 'boolean')) {
+      return fail('Navigation options must be on or off.');
+    }
+    result.navigation = navigation;
+  }
+  return result;
+};
+
+const validatePage = (value: unknown) => {
+  const data = record(value, 'Page');
+  const title = text(data.title, 'Page title', { maximum: 200 });
+  const body = text(data.body, 'Page text', { maximum: 100_000 });
+  return { data: { ...(title ? { title } : {}) }, body: body || '' };
+};
+
+const validateEntry = (slug: string, collection: string, value: unknown) => {
+  const data = record(value, 'Content item');
+  const body = text(data.body, 'Description', { maximum: 100_000 }) || '';
+  const result: Record<string, unknown> = {};
+
+  if (collection === 'people') {
+    result.name = text(data.name, 'Name', { required: true, maximum: 200 });
+    Object.assign(result, optionalStringFields(data, ['role', 'email'], 500));
+    if (result.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(result.email))) {
+      return fail('Enter a valid email address.');
+    }
+    const photo = validateImagePath(slug, data.photo, 'Photo');
+    if (photo) result.photo = photo;
+    const order = numericOrder(data.order);
+    if (order !== undefined) result.order = order;
+    if (data.alumni !== undefined) {
+      if (typeof data.alumni !== 'boolean') return fail('Alumni must be on or off.');
+      result.alumni = data.alumni;
+    }
+  } else if (collection === 'research') {
+    result.title = text(data.title, 'Research topic title', { required: true, maximum: 200 });
+    const image = validateImagePath(slug, data.image, 'Image');
+    if (image) result.image = image;
+    const order = numericOrder(data.order);
+    if (order !== undefined) result.order = order;
+  } else if (collection === 'publications') {
+    result.authors = text(data.authors, 'Authors', { required: true, maximum: 2000 });
+    result.title = text(data.title, 'Publication title', { required: true, maximum: 1000 });
+    Object.assign(result, optionalStringFields(data, ['journal', 'volume', 'pages', 'doi'], 1000));
+    const year = typeof data.year === 'number' ? data.year : Number(data.year);
+    if (!Number.isInteger(year) || year < 1800 || year > 2200) return fail('Enter a valid publication year.');
+    result.year = year;
+  } else if (collection === 'news') {
+    result.title = text(data.title, 'News title', { required: true, maximum: 300 });
+    result.date = validDate(data.date);
+    const image = validateImagePath(slug, data.image, 'Image');
+    if (image) result.image = image;
+  } else {
+    return fail('Choose a supported content section.');
+  }
+
+  return { data: result, body };
+};
+
+export const prepareContentFile = (
+  labSlug: string,
+  collection: unknown,
+  idValue: unknown,
+  value: unknown,
+) => {
+  if (!isValidSlug(labSlug)) return fail('Choose a valid lab.');
+  if (typeof collection !== 'string') return fail('Choose a supported content section.');
+
+  if (collection === 'settings') {
+    const settings = validateSettings(labSlug, value);
+    return {
+      path: `src/content/labs/${labSlug}/settings.yaml`,
+      content: `${stringify(settings).trimEnd()}\n`,
+      message: `Update ${labSlug} website settings`,
+    };
+  }
+
+  const id = typeof idValue === 'string' ? idValue : '';
+  if (collection === 'pages') {
+    if (!pageIds.has(id)) return fail('Choose an existing lab page.');
+    const page = validatePage(value);
+    return {
+      path: `src/content/labs/${labSlug}/pages/${id}.md`,
+      content: stringifyMarkdown(page.data, page.body),
+      message: `Update ${labSlug} ${id} page`,
+    };
+  }
+
+  if (!['people', 'research', 'publications', 'news'].includes(collection)) {
+    return fail('Choose a supported content section.');
+  }
+  if (!isValidSlug(id)) return fail('Use a short, lowercase name with hyphens only.');
+  const entry = validateEntry(labSlug, collection, value);
+  return {
+    path: `src/content/labs/${labSlug}/${collection}/${id}.md`,
+    content: stringifyMarkdown(entry.data, entry.body),
+    message: `Update ${labSlug} ${collection} item`,
+  };
+};
+
+export const prepareUpload = (labSlug: string, value: unknown) => {
+  if (!isValidSlug(labSlug)) return fail('Choose a valid lab.');
+  const data = record(value, 'Image upload');
+  const fileName = text(data.name, 'Image file name', { required: true, maximum: 200 }) as string;
+  const contentType = text(data.contentType, 'Image type', { required: true, maximum: 100 }) as string;
+  const base64 = text(data.base64, 'Image content', { required: true, maximum: 8_000_000 }) as string;
+  const allowedTypes: Record<string, string> = {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'image/gif': '.gif',
+  };
+  const extension = allowedTypes[contentType];
+  if (!extension) return fail('Upload a JPG, PNG, WebP, or GIF image.');
+  if (!/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9]+)?$/.test(fileName)) {
+    return fail('The image file name contains unsupported characters.');
+  }
+  if (!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 !== 0) {
+    return fail('The image upload could not be read.');
+  }
+  const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+  if (!bytes.length || bytes.length > 5 * 1024 * 1024) return fail('Images must be smaller than 5 MB.');
+  const startsWith = (...signature: number[]) =>
+    signature.every((byte, index) => bytes[index] === byte);
+  const ascii = (start: number, end: number) =>
+    String.fromCharCode(...bytes.subarray(start, end));
+  const validSignature = contentType === 'image/jpeg'
+    ? startsWith(0xff, 0xd8, 0xff)
+    : contentType === 'image/png'
+      ? startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)
+      : contentType === 'image/gif'
+        ? ['GIF87a', 'GIF89a'].includes(ascii(0, 6))
+        : startsWith(0x52, 0x49, 0x46, 0x46) && ascii(8, 12) === 'WEBP';
+  if (!validSignature) return fail('The image data does not match its file type.');
+  const suppliedExtension = fileName.includes('.') ? fileName.slice(fileName.lastIndexOf('.')).toLowerCase() : '';
+  if (suppliedExtension && suppliedExtension !== extension
+    && !(contentType === 'image/jpeg' && suppliedExtension === '.jpeg')) {
+    return fail('The image file extension does not match its format.');
+  }
+  const baseName = fileName.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'image';
+  const uniqueName = `${crypto.randomUUID().slice(0, 8)}-${baseName}${extension}`;
+  return {
+    path: `public/${labSlug}/uploads/${uniqueName}`,
+    content: bytes,
+    publicPath: `/${labSlug}/uploads/${uniqueName}`,
+  };
+};

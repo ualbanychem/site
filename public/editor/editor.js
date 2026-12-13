@@ -3,7 +3,7 @@
     ? 'http://localhost:8787'
     : 'https://auth.ualbanychem.org';
   const isAdminPage = document.body.dataset.editorAdmin === 'true';
-  const slugMatch = location.pathname.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)\/admin\/?$/);
+  const slugMatch = location.pathname.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)\/admin(?:\/index\.html)?\/?$/);
   const labSlug = slugMatch?.[1] || '';
   const app = document.querySelector('#editor-app');
 
@@ -151,32 +151,481 @@
     }
 
     const result = await request(`/api/labs/${encodeURIComponent(labSlug)}`);
-    const content = result.content;
+    let content = result.content;
     const siteName = content.settings.group_name || content.faculty.name;
     renderHeader(`${siteName} editor`, `Signed in as ${session.user.email}`, `/${labSlug}/`);
     const workspace = app.querySelector('#editor-workspace');
-    const counts = [
-      ['People', content.people.length],
-      ['Research topics', content.research.length],
-      ['Publications', content.publications.length],
-      ['News posts', content.news.length],
-      ['Uploaded images', content.uploads.length],
-    ];
-    workspace.innerHTML = `
-      <section class="editor-card">
-        <h2>Welcome to your lab website</h2>
-        <p>This secure editor is connected to <strong>${escapeHtml(siteName)}</strong>. Your account can edit only labs assigned by an administrator.</p>
-        <p class="status-line">Your account is ready. The guided page and content editing tools are the next implementation step.</p>
-        <div class="button-row">
-          <a href="/${escapeHtml(labSlug)}/" target="_blank" rel="noopener noreferrer">Open the current website</a>
+    const sectionNames = {
+      settings: 'Website',
+      pages: 'Pages',
+      people: 'People',
+      research: 'Research',
+      publications: 'Publications',
+      news: 'News',
+    };
+    const entrySections = ['people', 'research', 'publications', 'news'];
+    const field = (name, label, value = '', type = 'text', advanced = false) => `
+      <label class="${advanced ? 'advanced-field' : ''}"${advanced && !advancedMode ? ' hidden' : ''}>${escapeHtml(label)}
+        <input name="${escapeHtml(name)}" type="${type}" value="${escapeHtml(value)}">
+      </label>`;
+    const imageField = (name, label, value = '', advanced = false) => `
+      <label class="image-field ${advanced ? 'advanced-field' : ''}"${advanced && !advancedMode ? ' hidden' : ''}>${escapeHtml(label)}
+        <input name="${escapeHtml(name)}" type="text" value="${escapeHtml(value)}" placeholder="/${escapeHtml(labSlug)}/uploads/image.jpg">
+        <span class="image-help">Paste an image address or choose an image file to upload.</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload-for="${escapeHtml(name)}">
+      </label>`;
+    let section = 'settings';
+    let selectedPage = content.pages.find((page) => page.id === 'home')?.id || content.pages[0]?.id || '';
+    let selectedEntry = {};
+    let advancedMode = false;
+    let statusText = '';
+    let statusIsError = false;
+
+    const refresh = async () => {
+      const current = await request(`/api/labs/${encodeURIComponent(labSlug)}`);
+      content = current.content;
+    };
+
+    const publish = async (method, collection, id, data) => {
+      if (!confirm('Save and publish this change? It will be committed to the website and the live site will rebuild.')) return;
+      statusText = 'Saving your change…';
+      statusIsError = false;
+      renderStatus();
+      const activeForm = workspace.querySelector('#settings-form, #page-form, #entry-form');
+      const submitButton = activeForm?.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      let saved;
+      try {
+        saved = await request(`/api/labs/${encodeURIComponent(labSlug)}/content`, {
+          method,
+          body: JSON.stringify({ collection, id, data }),
+        });
+      } catch (error) {
+        statusText = error.message;
+        statusIsError = true;
+        renderStatus();
+        if (submitButton) submitButton.disabled = false;
+        return;
+      }
+      if (method === 'POST') selectedEntry = { id };
+      statusText = saved.message;
+      try {
+        await refresh();
+        statusIsError = false;
+      } catch {
+        statusText = 'Your change was saved, but the editor could not reload the latest content. Refresh this page to see it.';
+        statusIsError = true;
+      }
+      renderSection();
+    };
+
+    const uploadImages = (form) => {
+      form.querySelectorAll('input[type="file"][data-upload-for]').forEach((input) => {
+        if (input.dataset.uploadBound === 'true') return;
+        input.dataset.uploadBound = 'true';
+        input.addEventListener('change', async () => {
+          const file = input.files[0];
+          if (!file) return;
+          if (file.size > 5 * 1024 * 1024) {
+            statusText = 'Images must be smaller than 5 MB.';
+            statusIsError = true;
+            renderStatus();
+            input.value = '';
+            return;
+          }
+          if (!confirm(`Upload “${file.name}” now? The image will be added to your website files. Save the page afterward to show it on the site.`)) {
+            input.value = '';
+            return;
+          }
+          const button = form.querySelector('button[type="submit"]');
+          button.disabled = true;
+          try {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            let binary = '';
+            for (let index = 0; index < bytes.length; index += 0x8000) {
+              binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+            }
+            const result = await request(`/api/labs/${encodeURIComponent(labSlug)}/uploads`, {
+              method: 'POST',
+              body: JSON.stringify({
+                name: file.name,
+                contentType: file.type,
+                base64: btoa(binary),
+              }),
+            });
+            form.elements.namedItem(input.dataset.uploadFor).value = result.path;
+            statusText = result.message;
+            statusIsError = false;
+            renderStatus();
+          } catch (error) {
+            statusText = error.message;
+            statusIsError = true;
+            renderStatus();
+          } finally {
+            button.disabled = false;
+            input.value = '';
+          }
+        });
+      });
+    };
+
+    const renderStatus = () => {
+      const status = workspace.querySelector('#editor-status');
+      if (!status) return;
+      status.textContent = statusText;
+      status.className = `status-line${statusIsError ? ' error' : ''}`;
+      status.hidden = !statusText;
+    };
+
+    const markdownEditor = (name, value, label = 'Text', advanced = false) => `
+      <div class="markdown-field${advanced ? ' advanced-field' : ''}"${advanced && !advancedMode ? ' hidden' : ''}>
+        <label for="${escapeHtml(name)}">${escapeHtml(label)}</label>
+        <div class="format-tools" aria-label="Text formatting">
+          <button type="button" class="secondary format-button" data-before="**" data-after="**" aria-label="Bold">Bold</button>
+          <button type="button" class="secondary format-button" data-before="*" data-after="*" aria-label="Italic">Italic</button>
+          <button type="button" class="secondary format-button" data-before="## " data-after="" aria-label="Heading">Heading</button>
+          <button type="button" class="secondary format-button" data-before="[" data-after="](https://)" aria-label="Link">Link</button>
         </div>
-      </section>
-      <section class="editor-card">
-        <h2>Website overview</h2>
-        <p><strong>Template:</strong> ${escapeHtml(content.settings.theme || 'Default')}</p>
-        <p><strong>Pages:</strong> ${content.pages.length}</p>
-        <ul>${counts.map(([label, count]) => `<li>${escapeHtml(label)}: ${Number(count)}</li>`).join('')}</ul>
-      </section>`;
+        <textarea id="${escapeHtml(name)}" name="${escapeHtml(name)}" rows="12" spellcheck="true">${escapeHtml(value)}</textarea>
+        <small class="muted">Type normally; use the buttons for common formatting. Changes publish when you save.</small>
+        <small class="advanced-hint"${advancedMode ? '' : ' hidden'}>Advanced: this field is Markdown source. Headings use #, lists use - item, and links use [text](URL).</small>
+      </div>`;
+
+    const renderSettings = () => {
+      const settings = content.settings;
+      const heroImages = Array.isArray(settings.hero_images) ? settings.hero_images : [];
+      const navKeys = ['home', 'research', 'facilities', 'instrumentation', 'people', 'publications', 'teaching', 'news', 'join', 'contact'];
+      const links = Array.isArray(settings.links)
+        ? settings.links.map((link) => `${link.label} | ${link.url}`).join('\n')
+        : '';
+      return `
+        <section class="editor-card">
+          <h2>Website appearance and contact details</h2>
+          <p class="muted">Start with the main details. You can see the live site in another tab and publish each section when it is ready.</p>
+          <form id="settings-form" class="form-grid">
+            ${field('group_name', 'Lab or group name', settings.group_name || '')}
+            ${field('pi', 'Principal investigator', settings.pi || '')}
+            ${field('tagline', 'Short description', settings.tagline || '')}
+            <label>Website template
+              <select name="theme">
+                ${[
+                  ['feldblyum', 'Feldblyum Lab'],
+                  ['mosaic', 'Photo Mosaic'],
+                  ['celestial', 'Celestial'],
+                  ['take2', 'Take 2'],
+                  ['wendlandt', 'Workflow'],
+                  ['wanglab', 'Scenic'],
+                  ['chakraborty', 'UAlbany Zen'],
+                ].map(([value, label]) => `<option value="${value}"${settings.theme === value ? ' selected' : ''}>${label}</option>`).join('')}
+              </select>
+            </label>
+            ${field('contact_email', 'Contact email', settings.contact_email || '', 'email')}
+            <label>Postal address
+              <textarea name="address" rows="4">${escapeHtml(settings.address || '')}</textarea>
+            </label>
+            ${imageField('logo', 'Logo', settings.logo || '')}
+            ${imageField('banner', 'Homepage banner', settings.banner || '')}
+            <fieldset class="image-list">
+              <legend>Homepage research photos (up to 3)</legend>
+              <div id="hero-image-fields">
+                ${heroImages.map((item, index) => imageField(`hero_image_${index}`, `Photo ${index + 1}`, item.image || '')).join('')}
+              </div>
+              <button type="button" id="add-hero-image" class="secondary">Add a homepage photo</button>
+            </fieldset>
+            <label class="check-row">
+              <input name="show_alumni" type="checkbox"${settings.show_alumni !== false ? ' checked' : ''}>
+              <span>Show an alumni section on the People page</span>
+            </label>
+            <label class="advanced-field"${advancedMode ? '' : ' hidden'}>Primary accent color
+              <input name="primary_color" type="color" value="${escapeHtml(settings.primary_color || '#47156a')}">
+            </label>
+            <label class="advanced-field"${advancedMode ? '' : ' hidden'}>Additional links (one per line: label | URL)
+              <textarea name="links" rows="4" placeholder="University at Albany | https://www.albany.edu/">${escapeHtml(links)}</textarea>
+            </label>
+            <fieldset class="advanced-field navigation-fields"${advancedMode ? '' : ' hidden'}>
+              <legend>Show these links in the lab navigation</legend>
+              <div class="check-grid">
+                ${navKeys.map((key) => `
+                  <label class="check-row">
+                    <input type="checkbox" name="nav_${key}"${settings.navigation?.[key] !== false ? ' checked' : ''}>
+                    <span>${key.charAt(0).toUpperCase()}${key.slice(1)}</span>
+                  </label>`).join('')}
+              </div>
+              <p class="muted">Hiding a navigation link does not remove the page.</p>
+            </fieldset>
+            <button type="submit">Save and publish website settings</button>
+          </form>
+        </section>`;
+    };
+
+    const renderPages = () => {
+      const page = content.pages.find((item) => item.id === selectedPage) || content.pages[0];
+      if (!page) return '<section class="editor-card"><h2>Pages</h2><p>This lab does not have any page files yet.</p></section>';
+      const pageLabels = {
+        home: 'Home',
+        join: 'Join the lab',
+        contact: 'Contact',
+        facilities: 'Facilities',
+        instrumentation: 'Instrumentation',
+        teaching: 'Teaching',
+      };
+      return `
+        <section class="editor-card">
+          <h2>Edit a page</h2>
+          <label>Choose a page
+            <select id="page-picker">${content.pages.map((item) => `<option value="${escapeHtml(item.id)}"${item.id === selectedPage ? ' selected' : ''}>${escapeHtml(pageLabels[item.id] || item.id)}</option>`).join('')}</select>
+          </label>
+          <form id="page-form" class="form-stack">
+            ${field('title', 'Page heading', page.title || '')}
+            ${markdownEditor('body', page.body || '', 'Page text')}
+            <button type="submit">Save and publish this page</button>
+          </form>
+        </section>`;
+    };
+
+    const collectionFields = {
+      people: [
+        ['name', 'Name', 'text', false],
+        ['role', 'Role or position', 'text', false],
+        ['email', 'Email', 'email', false],
+        ['photo', 'Photo', 'image', false],
+        ['order', 'Display order (optional)', 'number', true],
+        ['alumni', 'Alumni', 'checkbox', true],
+        ['body', 'Biography', 'markdown', false],
+      ],
+      research: [
+        ['title', 'Topic title', 'text', false],
+        ['image', 'Photo', 'image', false],
+        ['order', 'Display order (optional)', 'number', true],
+        ['body', 'Description', 'markdown', false],
+      ],
+      publications: [
+        ['authors', 'Authors', 'text', false],
+        ['title', 'Publication title', 'text', false],
+        ['journal', 'Journal', 'text', false],
+        ['year', 'Year', 'number', false],
+        ['volume', 'Volume', 'text', true],
+        ['pages', 'Pages', 'text', true],
+        ['doi', 'DOI', 'text', true],
+        ['body', 'Additional details (optional)', 'markdown', true],
+      ],
+      news: [
+        ['title', 'News title', 'text', false],
+        ['date', 'Date', 'date', false],
+        ['image', 'Photo (optional)', 'image', false],
+        ['body', 'News text', 'markdown', false],
+      ],
+    };
+    const summaries = {
+      people: (item) => item.name,
+      research: (item) => item.title,
+      publications: (item) => item.title,
+      news: (item) => item.title,
+    };
+    const renderCollection = () => {
+      const records = content[section] || [];
+      const existing = records.find((item) => item.id === selectedEntry.id);
+      const item = existing || selectedEntry.data || {};
+      const collectionTitle = sectionNames[section];
+      const formFields = collectionFields[section].map(([name, label, type, advanced]) => {
+        const hidden = advanced && !advancedMode ? ' hidden' : '';
+        const rawValue = item[name] ?? '';
+        const value = type === 'date' ? String(rawValue).slice(0, 10) : rawValue;
+        if (type === 'markdown') return markdownEditor(name, value, label, advanced);
+        if (type === 'image') return imageField(name, label, value, advanced);
+        if (type === 'checkbox') {
+          return `<label class="check-row advanced-field"${hidden}><input name="${name}" type="checkbox"${value ? ' checked' : ''}><span>${escapeHtml(label)}</span></label>`;
+        }
+        return field(name, label, value, type, advanced);
+      }).join('');
+      const options = records.map((entry) => `
+        <option value="${escapeHtml(entry.id)}"${entry.id === selectedEntry.id ? ' selected' : ''}>
+          ${escapeHtml(summaries[section](entry) || entry.id)}
+        </option>`).join('');
+      return `
+        <section class="editor-card">
+          <h2>${escapeHtml(collectionTitle)}</h2>
+          <div class="collection-controls">
+            <label>Choose an item
+              <select id="entry-picker">${options || '<option value="">No items yet</option>'}</select>
+            </label>
+            <button type="button" id="new-entry" class="secondary">Add ${section === 'people' ? 'a person' : section === 'news' ? 'a news post' : section === 'research' ? 'a research topic' : 'a publication'}</button>
+          </div>
+          <form id="entry-form" class="form-grid">
+            ${formFields}
+            <button type="submit">${existing ? 'Save and publish changes' : 'Publish this item'}</button>
+          </form>
+        </section>`;
+    };
+
+    const renderSection = () => {
+      workspace.innerHTML = `
+        <div class="editor-topline">
+          <p class="status-line${statusIsError ? ' error' : ''}" id="editor-status" role="status" aria-live="polite"${statusText ? '' : ' hidden'}>${escapeHtml(statusText)}</p>
+          <label class="advanced-toggle check-row">
+            <input id="advanced-mode" type="checkbox"${advancedMode ? ' checked' : ''}>
+            <span>Advanced settings <small class="muted">Show extra controls</small></span>
+          </label>
+        </div>
+        <div class="editor-layout">
+          <nav class="editor-sections" aria-label="Website editing sections">
+            ${Object.entries(sectionNames).map(([key, label]) => `
+              <button type="button" data-section="${key}" class="${section === key ? 'selected' : 'secondary'}">
+                ${escapeHtml(label)}${entrySections.includes(key) ? `<span>${content[key].length}</span>` : ''}
+              </button>`).join('')}
+          </nav>
+          <div class="editor-section" id="editor-section">
+            ${section === 'settings' ? renderSettings()
+              : section === 'pages' ? renderPages()
+                : renderCollection()}
+          </div>
+        </div>`;
+
+      workspace.querySelector('#advanced-mode').addEventListener('change', (event) => {
+        advancedMode = event.target.checked;
+        renderSection();
+      });
+      workspace.querySelectorAll('[data-section]').forEach((button) => {
+        button.addEventListener('click', () => {
+          section = button.dataset.section;
+          selectedEntry = {};
+          if (entrySections.includes(section)) {
+            selectedEntry.id = content[section][0]?.id || '';
+          }
+          statusText = '';
+          renderSection();
+        });
+      });
+      workspace.querySelectorAll('.format-button').forEach((button) => {
+        button.addEventListener('click', () => {
+          const textarea = button.closest('.markdown-field').querySelector('textarea');
+          const before = button.dataset.before;
+          const after = button.dataset.after;
+          const start = textarea.selectionStart;
+          const end = textarea.selectionEnd;
+          const selected = textarea.value.slice(start, end) || 'text';
+          textarea.setRangeText(`${before}${selected}${after}`, start, end, 'select');
+          textarea.focus();
+        });
+      });
+
+      const settingsForm = workspace.querySelector('#settings-form');
+      if (settingsForm) {
+        uploadImages(settingsForm);
+        const addImageButton = settingsForm.querySelector('#add-hero-image');
+        addImageButton.addEventListener('click', () => {
+          const container = settingsForm.querySelector('#hero-image-fields');
+          const count = container.querySelectorAll('.image-field').length;
+          if (count >= 3) {
+            statusText = 'You can add up to three homepage photos.';
+            statusIsError = true;
+            renderStatus();
+            return;
+          }
+          container.insertAdjacentHTML('beforeend', imageField(`hero_image_${count}`, `Photo ${count + 1}`));
+          uploadImages(settingsForm);
+        });
+        settingsForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const data = new FormData(settingsForm);
+          const next = {
+            ...content.settings,
+            group_name: data.get('group_name'),
+            pi: data.get('pi'),
+            tagline: data.get('tagline'),
+            theme: data.get('theme'),
+            contact_email: data.get('contact_email'),
+            address: data.get('address'),
+            logo: data.get('logo'),
+            banner: data.get('banner'),
+            hero_images: Array.from(settingsForm.querySelectorAll('input[name^="hero_image_"]'))
+              .map((input) => input.value.trim())
+              .filter(Boolean)
+              .map((image) => ({ image })),
+            show_alumni: data.has('show_alumni'),
+          };
+          if (advancedMode) {
+            next.primary_color = data.get('primary_color');
+            next.links = String(data.get('links') || '')
+              .split('\n')
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((line) => {
+                const separator = line.indexOf('|');
+                return separator < 0
+                  ? { label: line, url: '' }
+                  : { label: line.slice(0, separator).trim(), url: line.slice(separator + 1).trim() };
+              });
+            next.navigation = Object.fromEntries(
+              ['home', 'research', 'facilities', 'instrumentation', 'people', 'publications', 'teaching', 'news', 'join', 'contact']
+                .map((key) => [key, data.has(`nav_${key}`)]),
+            );
+          }
+          await publish('PUT', 'settings', 'settings', next);
+        });
+      }
+
+      const pagePicker = workspace.querySelector('#page-picker');
+      if (pagePicker) {
+        pagePicker.addEventListener('change', () => {
+          selectedPage = pagePicker.value;
+          statusText = '';
+          renderSection();
+        });
+        const pageForm = workspace.querySelector('#page-form');
+        pageForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const data = new FormData(pageForm);
+          await publish('PUT', 'pages', selectedPage, {
+            title: data.get('title'),
+            body: data.get('body'),
+          });
+        });
+      }
+
+      if (entrySections.includes(section)) {
+        const picker = workspace.querySelector('#entry-picker');
+        if (picker) {
+          picker.addEventListener('change', () => {
+            selectedEntry = { id: picker.value };
+            statusText = '';
+            renderSection();
+          });
+        }
+        workspace.querySelector('#new-entry').addEventListener('click', () => {
+          selectedEntry = { id: '', data: {} };
+          statusText = '';
+          renderSection();
+        });
+        const entryForm = workspace.querySelector('#entry-form');
+        entryForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const formData = new FormData(entryForm);
+          const data = {};
+          collectionFields[section].forEach(([name, , type]) => {
+            if (type === 'checkbox') data[name] = formData.has(name);
+            else if (type === 'number' && formData.get(name) !== '') data[name] = Number(formData.get(name));
+            else if (formData.has(name)) data[name] = formData.get(name);
+          });
+          const heading = data.name || data.title;
+          const id = selectedEntry.id || String(heading || '').toLowerCase()
+            .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          if (!id) {
+            statusText = 'Add a title or name before publishing.';
+            statusIsError = true;
+            renderStatus();
+            return;
+          }
+          await publish(selectedEntry.id ? 'PUT' : 'POST', section, id, data);
+        });
+        uploadImages(entryForm);
+      }
+      renderStatus();
+    };
+
+    workspace.innerHTML = '';
+    renderSection();
   };
 
   const renderAdmin = async (session, statusMessage = '') => {
