@@ -13,8 +13,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "ualbanychem-editor-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "ualbanychem-editor-auth-us",
+      "database_id": "662fca24-84fb-48bd-9aa3-3a2f5d995c66",
       "migrations_dir": "migrations"
     }
   ],

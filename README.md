@@ -74,7 +74,7 @@ The lab editor is designed for novice users: it opens on basic website settings,
 
 The editor API is a separate Worker configured in `auth-worker/wrangler.jsonc`. Before deploying it, an administrator must:
 
-1. Create a Cloudflare D1 database named `ualbanychem-editor-auth`, update the `database_id` in `auth-worker/wrangler.jsonc`, then apply `auth-worker/migrations/0001_init.sql`.
+1. Create a Cloudflare D1 database named `ualbanychem-editor-auth-us` with the **US jurisdiction** selected, then set its ID in `auth-worker/wrangler.jsonc` and apply `auth-worker/migrations/0001_init.sql`. The original empty APAC database is not used.
 2. Onboard a sender domain in Cloudflare Email Service. Cloudflare’s current Email Sending feature is Beta; sending to arbitrary faculty inboxes requires the Workers Paid plan. Review any proposed DNS records before accepting them.
 3. Create and install a GitHub App on `ualbanychem/site` with repository Contents read/write permission. Faculty do not use this app or need GitHub accounts.
 4. Add the GitHub App ID, installation ID, private key, `OTP_PEPPER`, and the first administrator’s email using `wrangler secret put` for the auth Worker. Never put these values in this public repository.
