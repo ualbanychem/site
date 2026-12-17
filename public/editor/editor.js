@@ -123,7 +123,7 @@
     });
   };
 
-  const renderHeader = (title, subtitle, link = '/') => {
+  const renderHeader = (title, subtitle, link = '/', canSignOut = () => true, onSignOut = () => {}) => {
     app.innerHTML = `
       <header class="editor-header">
         <div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></div>
@@ -134,8 +134,10 @@
       </header>
       <main class="editor-main" id="editor-workspace"></main>`;
     app.querySelector('#sign-out').addEventListener('click', async () => {
+      if (!canSignOut()) return;
       try {
         await request('/api/auth/logout', { method: 'POST' });
+        onSignOut();
         renderSignIn();
       } catch (error) {
         const workspace = app.querySelector('#editor-workspace');
@@ -153,8 +155,6 @@
     const result = await request(`/api/labs/${encodeURIComponent(labSlug)}`);
     let content = result.content;
     const siteName = content.settings.group_name || content.faculty.name;
-    renderHeader(`${siteName} editor`, `Signed in as ${session.user.email}`, `/${labSlug}/`);
-    const workspace = app.querySelector('#editor-workspace');
     const sectionNames = {
       settings: 'Website',
       pages: 'Pages',
@@ -178,8 +178,24 @@
     let selectedPage = content.pages.find((page) => page.id === 'home')?.id || content.pages[0]?.id || '';
     let selectedEntry = {};
     let advancedMode = false;
+    let advancedSettingsOpened = false;
+    let dirty = false;
     let statusText = '';
     let statusIsError = false;
+    const discardChanges = () => !dirty
+      || confirm('You have unsaved changes. Discard them and continue?');
+    const warnBeforeLeaving = (event) => {
+      if (dirty) event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    renderHeader(
+      `${siteName} editor`,
+      `Signed in as ${session.user.email}`,
+      `/${labSlug}/`,
+      discardChanges,
+      () => window.removeEventListener('beforeunload', warnBeforeLeaving),
+    );
+    const workspace = app.querySelector('#editor-workspace');
 
     const refresh = async () => {
       const current = await request(`/api/labs/${encodeURIComponent(labSlug)}`);
@@ -196,7 +212,7 @@
       if (submitButton) submitButton.disabled = true;
       let saved;
       try {
-        saved = await request(`/api/labs/${encodeURIComponent(labSlug)}/content`, {
+        saved = await request(`/api/labs/${encodeURIComponent(labSlug)}`, {
           method,
           body: JSON.stringify({ collection, id, data }),
         });
@@ -254,6 +270,7 @@
               }),
             });
             form.elements.namedItem(input.dataset.uploadFor).value = result.path;
+            dirty = true;
             statusText = result.message;
             statusIsError = false;
             renderStatus();
@@ -447,7 +464,7 @@
           <h2>${escapeHtml(collectionTitle)}</h2>
           <div class="collection-controls">
             <label>Choose an item
-              <select id="entry-picker">${options || '<option value="">No items yet</option>'}</select>
+              <select id="entry-picker">${!selectedEntry.id ? '<option value="" selected>New item</option>' : ''}${options || '<option value="">No items yet</option>'}</select>
             </label>
             <button type="button" id="new-entry" class="secondary">Add ${section === 'people' ? 'a person' : section === 'news' ? 'a news post' : section === 'research' ? 'a research topic' : 'a publication'}</button>
           </div>
@@ -459,6 +476,8 @@
     };
 
     const renderSection = () => {
+      dirty = false;
+      advancedSettingsOpened = advancedMode;
       workspace.innerHTML = `
         <div class="editor-topline">
           <p class="status-line${statusIsError ? ' error' : ''}" id="editor-status" role="status" aria-live="polite"${statusText ? '' : ' hidden'}>${escapeHtml(statusText)}</p>
@@ -483,10 +502,14 @@
 
       workspace.querySelector('#advanced-mode').addEventListener('change', (event) => {
         advancedMode = event.target.checked;
-        renderSection();
+        if (advancedMode) advancedSettingsOpened = true;
+        workspace.querySelectorAll('.advanced-field, .advanced-hint').forEach((element) => {
+          element.hidden = !advancedMode;
+        });
       });
       workspace.querySelectorAll('[data-section]').forEach((button) => {
         button.addEventListener('click', () => {
+          if (button.dataset.section === section || !discardChanges()) return;
           section = button.dataset.section;
           selectedEntry = {};
           if (entrySections.includes(section)) {
@@ -505,9 +528,18 @@
           const end = textarea.selectionEnd;
           const selected = textarea.value.slice(start, end) || 'text';
           textarea.setRangeText(`${before}${selected}${after}`, start, end, 'select');
+          textarea.dispatchEvent(new Event('input', { bubbles: true }));
           textarea.focus();
         });
       });
+
+      const activeForm = workspace.querySelector('#settings-form, #page-form, #entry-form');
+      if (activeForm) {
+        activeForm.addEventListener('input', () => { dirty = true; });
+        activeForm.addEventListener('change', (event) => {
+          if (event.target.type !== 'file') dirty = true;
+        });
+      }
 
       const settingsForm = workspace.querySelector('#settings-form');
       if (settingsForm) {
@@ -544,7 +576,7 @@
               .map((image) => ({ image })),
             show_alumni: data.has('show_alumni'),
           };
-          if (advancedMode) {
+          if (advancedMode || advancedSettingsOpened) {
             next.primary_color = data.get('primary_color');
             next.links = String(data.get('links') || '')
               .split('\n')
@@ -568,6 +600,10 @@
       const pagePicker = workspace.querySelector('#page-picker');
       if (pagePicker) {
         pagePicker.addEventListener('change', () => {
+          if (!discardChanges()) {
+            pagePicker.value = selectedPage;
+            return;
+          }
           selectedPage = pagePicker.value;
           statusText = '';
           renderSection();
@@ -587,12 +623,17 @@
         const picker = workspace.querySelector('#entry-picker');
         if (picker) {
           picker.addEventListener('change', () => {
+            if (!discardChanges()) {
+              picker.value = selectedEntry.id || '';
+              return;
+            }
             selectedEntry = { id: picker.value };
             statusText = '';
             renderSection();
           });
         }
         workspace.querySelector('#new-entry').addEventListener('click', () => {
+          if (!discardChanges()) return;
           selectedEntry = { id: '', data: {} };
           statusText = '';
           renderSection();

@@ -16,6 +16,7 @@ npm run auth:deploy
 
 `npm run preview` builds the site and starts Wrangler locally. `npm run deploy` builds and deploys the static `dist/` directory; it does not run automatically for ordinary local work.
 `npm run auth:dev` starts the editor authentication API locally. The auth Worker cannot send sign-in email or access the production GitHub App until its Cloudflare bindings and secrets are configured.
+Run `node --test auth-worker/test/content-routes.test.mjs` to check the editor save route and lab authorization without production credentials.
 
 ## Folder map
 
@@ -70,7 +71,7 @@ Administrators can update redirect destinations at `/editor-admin/`. Saving a re
 
 Faculty sign in with a one-time email code. Administrators add editor email addresses and assign one or more faculty slugs at `/editor-admin/`. Editors do not need GitHub accounts. A GitHub App is used only by the server to save authorized content changes to this repository.
 
-The lab editor is designed for novice users: it opens on basic website settings, with separate sections for pages, people, research, publications, and news. Advanced settings reveal the accent color, additional links, navigation visibility, sorting order, and other less common controls. Editors can upload JPG, PNG, WebP, or GIF images up to 5 MB. Saving content commits it directly to the repository and starts the normal website build; editors are asked to confirm before each save. Image uploads are committed immediately, so the editor explains that the image is not shown on a page until that page is saved.
+The lab editor is designed for novice users: it opens on basic website settings, with separate sections for pages, people, research, publications, and news. Advanced settings reveal the accent color, additional links, navigation visibility, sorting order, and other less common controls. Switching the Advanced toggle preserves unsaved edits; the editor warns before discarding them when navigating or signing out. Editors can upload JPG, PNG, WebP, or GIF images up to 5 MB. Saving content commits it directly to the repository and starts the normal website build; editors are asked to confirm before each save. Image uploads are committed immediately, so the editor explains that the image is not shown on a page until that page is saved.
 
 The editor API is a separate Worker configured in `auth-worker/wrangler.jsonc`. Before deploying it, an administrator must:
 

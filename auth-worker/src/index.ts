@@ -65,11 +65,14 @@ interface SessionRow extends UserRow {
 }
 
 class ApiError extends Error {
+  readonly status: number;
+
   constructor(
-    readonly status: number,
+    status: number,
     message: string,
   ) {
     super(message);
+    this.status = status;
   }
 }
 
@@ -612,7 +615,7 @@ const handleSaveLabContent = async (
     ok: true,
     path: file.path,
     commitUrl,
-    message: 'Your change was saved and the website build has started.',
+    message: 'Your change was saved. The website will update after a successful build and deployment.',
   });
 };
 
