@@ -448,7 +448,7 @@ export const prepareUpload = (labSlug: string, value: unknown) => {
   };
   const extension = allowedTypes[contentType];
   if (!extension) return fail('Upload a JPG, PNG, WebP, or GIF image.');
-  if (!/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9]+)?$/.test(fileName)) {
+  if (/[\\/\x00-\x1f\x7f]/.test(fileName)) {
     return fail('The image file name contains unsupported characters.');
   }
   if (!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 !== 0) {

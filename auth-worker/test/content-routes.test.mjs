@@ -14,6 +14,7 @@ registerHooks({
 });
 
 const { default: worker } = await import('../src/index.ts');
+const { prepareUpload } = await import('../src/content.ts');
 const keyPair = await crypto.subtle.generateKey(
   { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
   true,
@@ -54,6 +55,19 @@ const request = (method, body) => new Request('https://auth.example.test/api/lab
     'Content-Type': 'application/json',
   },
   body: JSON.stringify(body),
+});
+
+test('image uploads normalize common filenames without allowing paths or mismatched types', () => {
+  const image = {
+    name: 'Lab photo (1).png',
+    contentType: 'image/png',
+    base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0uUAAAAASUVORK5CYII=',
+  };
+  const upload = prepareUpload('test-lab', image);
+  assert.match(upload.publicPath, /^\/test-lab\/uploads\/[0-9a-f]{8}-lab-photo-1\.png$/);
+  assert.throws(() => prepareUpload('test-lab', { ...image, name: '../photo.png' }), /unsupported characters/);
+  assert.throws(() => prepareUpload('test-lab', { ...image, name: 'folder\\photo.png' }), /unsupported characters/);
+  assert.throws(() => prepareUpload('test-lab', { ...image, name: 'Lab photo.jpg' }), /does not match/);
 });
 
 test('editor and Worker use the same lab content endpoint', async () => {
