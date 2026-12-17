@@ -1,17 +1,17 @@
 group_name: Jeremy Feldblyum Lab
 pi: Jeremy Feldblyum
-tagline: Placeholder lab description
+tagline: "Test: Placeholder lab description"
+address: |-
+  University at Albany
+  Department of Chemistry
+  Albany, NY
+theme: feldblyum
 primary_color: "#47156a"
 logo: /feldblyum/uploads/ualbany-minerva-left.jpg
-theme: feldblyum
 banner: /feldblyum/uploads/banner-placeholder.jpg
 hero_images: []
 show_alumni: true
 contact_email: placeholder@example.com
-address: |
-  University at Albany
-  Department of Chemistry
-  Albany, NY
 links:
   - label: University at Albany
     url: https://www.albany.edu/
