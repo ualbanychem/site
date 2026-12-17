@@ -12,6 +12,7 @@ import {
   readRepositoryFile,
   writeRepositoryFile,
 } from './github';
+import { OnboardingError, switchToManagedSite } from './onboarding';
 
 interface DatabaseRow {
   [key: string]: unknown;
@@ -450,8 +451,8 @@ const handleSetEditor = async (request: Request, env: Env) => {
       throw new ApiError(400, 'Choose a valid faculty member.');
     }
     const { faculty } = await getFaculty(env);
-    if (!faculty.some((record) => record.slug === labSlug)) {
-      throw new ApiError(404, 'That faculty entry was not found.');
+    if (!faculty.some((record) => record.slug === labSlug && record.type === 'managed')) {
+      throw new ApiError(400, 'Choose a faculty member with a managed lab site.');
     }
   }
 
@@ -551,6 +552,21 @@ const handleSetRedirect = async (request: Request, env: Env) => {
     throw new ApiError(502, 'The redirect could not be saved. Please try again or contact the site administrator.');
   }
   return json(request, 200, { ok: true, commitUrl, redirectStatus: 302 });
+};
+
+const handleSwitchToManaged = async (request: Request, env: Env) => {
+  await requireAdmin(request, env);
+  const body = await readJson(request);
+  const slug = typeof body.slug === 'string' ? body.slug : '';
+  try {
+    const token = await getInstallationToken(env);
+    const commitUrl = await switchToManagedSite(env, token, slug);
+    return json(request, 200, { ok: true, commitUrl });
+  } catch (error) {
+    if (error instanceof OnboardingError) throw new ApiError(409, error.message);
+    console.error('Managed lab setup failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The managed site could not be confirmed. Refresh the page before trying again.');
+  }
 };
 
 const handleLabContent = async (request: Request, env: Env, slug: string) => {
@@ -696,6 +712,9 @@ const route = async (request: Request, env: Env) => {
   }
   if (method === 'POST' && pathname === '/api/admin/redirect') {
     return handleSetRedirect(request, env);
+  }
+  if (method === 'POST' && pathname === '/api/admin/managed-site') {
+    return handleSwitchToManaged(request, env);
   }
   const labMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
   if (method === 'GET' && labMatch) return handleLabContent(request, env, labMatch[1]);

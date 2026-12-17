@@ -674,7 +674,8 @@
     renderHeader('Website administration', `Signed in as ${session.user.email}`);
     const workspace = app.querySelector('#editor-workspace');
     const options = overview.faculty
-      .map((person) => `<option value="${escapeHtml(person.slug)}">${escapeHtml(person.name)} — ${escapeHtml(person.type)}</option>`)
+      .filter((person) => person.type === 'managed')
+      .map((person) => `<option value="${escapeHtml(person.slug)}">${escapeHtml(person.name)}</option>`)
       .join('');
     workspace.innerHTML = `
       <div class="editor-grid">
@@ -720,6 +721,7 @@
                   <input name="url" type="url" required value="${escapeHtml(person.url || '')}" aria-label="Redirect destination for ${escapeHtml(person.name)}">
                 </label>
                 <button type="submit">Save redirect</button>
+                <button type="button" class="secondary switch-managed" data-slug="${escapeHtml(person.slug)}" data-name="${escapeHtml(person.name)}">Switch to managed site</button>
               </form>`).join('') || '<p class="muted">There are no redirect entries yet.</p>'}
           </div>
         </section>
@@ -799,6 +801,28 @@
         } catch (error) {
           setMessage(app.querySelector('#admin-message'), error.message, true);
           button.disabled = false;
+        }
+      });
+    });
+
+    workspace.querySelectorAll('.switch-managed').forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (!confirm(`Create a managed website for ${button.dataset.name}? The external redirect will stop when the website rebuilds. You can add editors afterward.`)) return;
+        button.disabled = true;
+        try {
+          await request('/api/admin/managed-site', {
+            method: 'POST',
+            body: JSON.stringify({ slug: button.dataset.slug }),
+          });
+        } catch (error) {
+          setMessage(app.querySelector('#admin-message'), error.message, true);
+          button.disabled = false;
+          return;
+        }
+        try {
+          await renderAdmin(session, 'Managed site created. The redirect will stop after the website rebuilds; you can now add editors.');
+        } catch {
+          alert('Managed site created, but the page could not refresh. Reload it to add editors.');
         }
       });
     });

@@ -1,7 +1,8 @@
 import { registerHooks } from 'node:module';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { parse } from 'yaml';
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -112,6 +113,122 @@ test('editor and Worker use the same lab content endpoint', async () => {
     }), makeEnvironment(true));
     assert.equal(invalid.status, 400);
     assert.equal(writes.length, 2);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('only an administrator can atomically convert an existing redirect to a managed lab', async () => {
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Example Person\n  slug: example-person\n  area: Chemistry\n  type: redirect\n  url: https://example.test/\n  custom: retained\n'],
+  ]);
+  const collect = async (relative) => {
+    const directory = new URL(`../../${relative}/`, import.meta.url);
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const path = `${relative}/${entry.name}`;
+      if (entry.isDirectory()) await collect(path);
+      else files.set(path, await readFile(new URL(`../../${path}`, import.meta.url), 'utf8'));
+    }
+  };
+  await collect('src/content/labs/_template');
+  await collect('public/_template');
+  const sourceTree = [...files.keys()].map((path) => ({ path, type: 'blob', mode: '100644', sha: `blob-${path}` }));
+  const adminEnvironment = makeEnvironment(true);
+  adminEnvironment.DB.prepare = () => ({
+    bind() { return this; },
+    async first() { return { id: 'admin', email: 'admin@example.test', role: 'admin', active: 1 }; },
+  });
+  const makeRequest = () => new Request('https://auth.example.test/api/admin/managed-site', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://ualbanychem.org',
+      Cookie: 'ualbanychem_editor_session=test-session',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ slug: 'example-person' }),
+  });
+  let occupied = false;
+  let branchChanged = false;
+  const writes = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    const address = new URL(String(url));
+    const method = options.method || 'GET';
+    if (address.pathname.endsWith('/access_tokens')) return Response.json({ token: 'test-token' });
+    if (address.pathname.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: 'head' } });
+    if (address.pathname.endsWith('/git/commits/head')) return Response.json({ tree: { sha: 'base-tree' } });
+    if (address.pathname.endsWith('/git/trees/base-tree')) {
+      return Response.json({
+        tree: occupied ? [...sourceTree, { path: 'public/example-person/existing.txt', type: 'blob' }] : sourceTree,
+        truncated: false,
+      });
+    }
+    if (address.pathname.includes('/contents/')) {
+      const path = decodeURIComponent(address.pathname.split('/contents/')[1]);
+      assert.ok(['head', 'main'].includes(address.searchParams.get('ref')));
+      assert.ok(files.has(path), `Unexpected file ${path}`);
+      return Response.json({ content: Buffer.from(files.get(path)).toString('base64') });
+    }
+    if (method === 'POST' && address.pathname.endsWith('/git/trees')) {
+      writes.push({ kind: 'tree', body: JSON.parse(options.body) });
+      return Response.json({ sha: 'new-tree' });
+    }
+    if (method === 'POST' && address.pathname.endsWith('/git/commits')) {
+      writes.push({ kind: 'commit', body: JSON.parse(options.body) });
+      return Response.json({ sha: 'new-commit', html_url: 'https://example.test/commit' });
+    }
+    if (method === 'PATCH' && address.pathname.endsWith('/git/refs/heads/main')) {
+      writes.push({ kind: 'ref', body: JSON.parse(options.body) });
+      if (branchChanged) return Response.json({ message: 'Update is not a fast forward' }, { status: 409 });
+      return Response.json({ object: { sha: 'new-commit' } });
+    }
+    throw new Error(`Unexpected GitHub request: ${method} ${address}`);
+  };
+  try {
+    const denied = await worker.fetch(makeRequest(), makeEnvironment(true));
+    assert.equal(denied.status, 403);
+    assert.equal(writes.length, 0);
+
+    const invalidAssignment = await worker.fetch(new Request('https://auth.example.test/api/admin/editors', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://ualbanychem.org',
+        Cookie: 'ualbanychem_editor_session=test-session',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email: 'editor@example.test', role: 'editor', labSlug: 'example-person' }),
+    }), adminEnvironment);
+    assert.equal(invalidAssignment.status, 400);
+    assert.equal(writes.length, 0);
+
+    occupied = true;
+    const conflict = await worker.fetch(makeRequest(), adminEnvironment);
+    assert.equal(conflict.status, 409);
+    assert.equal(writes.length, 0);
+    occupied = false;
+
+    const response = await worker.fetch(makeRequest(), adminEnvironment);
+    assert.equal(response.status, 200);
+    assert.deepEqual(writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+    const tree = writes[0].body;
+    assert.equal(tree.base_tree, 'base-tree');
+    const content = Object.fromEntries(tree.tree.map((entry) => [entry.path, entry.content]));
+    const faculty = parse(content['src/data/faculty.yaml']);
+    assert.equal(faculty[0].type, 'managed');
+    assert.equal(faculty[0].url, undefined);
+    assert.equal(faculty[0].custom, 'retained');
+    const settings = parse(content['src/content/labs/example-person/settings.yaml']);
+    assert.equal(settings.pi, 'Example Person');
+    assert.equal(settings.group_name, 'Example Person Lab');
+    assert.match(settings.banner, /^\/example-person\/uploads\//);
+    assert.ok(content['public/example-person/admin/index.html']);
+    assert.ok(content['src/content/labs/example-person/pages/home.md']);
+    assert.deepEqual(writes[1].body.parents, ['head']);
+    assert.deepEqual(writes[2].body, { sha: 'new-commit', force: false });
+
+    branchChanged = true;
+    const changed = await worker.fetch(makeRequest(), adminEnvironment);
+    assert.equal(changed.status, 502);
   } finally {
     globalThis.fetch = realFetch;
   }

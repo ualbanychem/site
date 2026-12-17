@@ -66,6 +66,7 @@ Add an entry to `src/data/faculty.yaml` and provide `url`:
 Use `type: independent` for a faculty member with an independent profile that is not a managed lab. `type: redirect` entries send `/<slug>/` to the external URL using a temporary HTTP 302 redirect. The redirect list is generated into `dist/_redirects` on every site build. `type: independent` entries remain direct external links on the department landing page.
 
 Administrators can update redirect destinations at `/editor-admin/`. Saving a redirect changes `src/data/faculty.yaml` through the authenticated editor service; the public redirect updates after the normal site build and deployment.
+Administrators can also switch a redirect entry to a managed site from that page. After confirmation, the starter files and faculty entry are committed together; the redirect stops when the site rebuilds. Assign editors after creating the managed site. The switch is rejected if the lab already has files, to avoid overwriting them.
 
 ## Editor access and deployment setup
 

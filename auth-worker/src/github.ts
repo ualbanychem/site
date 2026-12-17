@@ -166,11 +166,12 @@ export const readRepositoryFile = async (
   env: GitHubEnvironment,
   token: string,
   filePath: string,
+  ref = env.GITHUB_BRANCH,
 ) => {
   const result = await githubRequest<GitHubFile>(
     env,
     token,
-    `${repositoryPath(env, filePath)}?ref=${encodeURIComponent(env.GITHUB_BRANCH)}`,
+    `${repositoryPath(env, filePath)}?ref=${encodeURIComponent(ref)}`,
   );
   if (!result.content) throw new Error(`GitHub did not return file content for ${filePath}.`);
   return new TextDecoder().decode(decodeBase64(result.content));
