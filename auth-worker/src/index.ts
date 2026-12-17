@@ -12,7 +12,7 @@ import {
   readRepositoryFile,
   writeRepositoryFile,
 } from './github';
-import { OnboardingError, switchToManagedSite } from './onboarding';
+import { addFacultySite, OnboardingError, switchToManagedSite } from './onboarding';
 
 interface DatabaseRow {
   [key: string]: unknown;
@@ -554,6 +554,34 @@ const handleSetRedirect = async (request: Request, env: Env) => {
   return json(request, 200, { ok: true, commitUrl, redirectStatus: 302 });
 };
 
+const handleAddFaculty = async (request: Request, env: Env) => {
+  await requireAdmin(request, env);
+  const body = await readJson(request);
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
+  const area = typeof body.area === 'string' ? body.area.trim() : '';
+  const type = body.type === 'managed' || body.type === 'redirect' ? body.type : null;
+  if (!name || name.length > 200 || /[\x00-\x1f\x7f]/.test(name)
+    || area.length > 200 || /[\x00-\x1f\x7f]/.test(area)
+    || slug.length > 80 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !type) {
+    throw new ApiError(400, 'Enter a name, a valid website address, and a site type.');
+  }
+  const url = type === 'redirect' ? validRedirectUrl(body.url) : null;
+  if (type === 'redirect' && !url) {
+    throw new ApiError(400, 'Enter a valid external http or https address.');
+  }
+  const person: FacultyRecord = { name, slug, type, ...(area ? { area } : {}), ...(url ? { url } : {}) };
+  try {
+    const token = await getInstallationToken(env);
+    const commitUrl = await addFacultySite(env, token, person);
+    return json(request, 200, { ok: true, commitUrl });
+  } catch (error) {
+    if (error instanceof OnboardingError) throw new ApiError(409, error.message);
+    console.error('Faculty site creation failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The faculty site could not be confirmed. Refresh the page before trying again.');
+  }
+};
+
 const handleSwitchToManaged = async (request: Request, env: Env) => {
   await requireAdmin(request, env);
   const body = await readJson(request);
@@ -712,6 +740,9 @@ const route = async (request: Request, env: Env) => {
   }
   if (method === 'POST' && pathname === '/api/admin/redirect') {
     return handleSetRedirect(request, env);
+  }
+  if (method === 'POST' && pathname === '/api/admin/faculty') {
+    return handleAddFaculty(request, env);
   }
   if (method === 'POST' && pathname === '/api/admin/managed-site') {
     return handleSwitchToManaged(request, env);

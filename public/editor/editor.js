@@ -680,6 +680,34 @@
     workspace.innerHTML = `
       <div class="editor-grid">
         <section class="editor-card">
+          <h2>Add a faculty website</h2>
+          <p class="muted">Create a starter lab site or link to an existing external website. The website updates after the next build.</p>
+          <form id="faculty-form" class="form-stack">
+            <label>Faculty name
+              <input name="name" type="text" required maxlength="200">
+            </label>
+            <label>Research area (optional)
+              <input name="area" type="text" maxlength="200">
+            </label>
+            <label>Short website address
+              <input name="slug" type="text" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*">
+              <small class="muted">Use lowercase letters, numbers, or hyphens. This follows ualbanychem.org/.</small>
+            </label>
+            <label>Website type
+              <select name="type" required>
+                <option value="">Choose a website type</option>
+                <option value="managed">New managed lab website</option>
+                <option value="redirect">Redirect to an external website</option>
+              </select>
+            </label>
+            <label id="faculty-external" hidden>External website address
+              <input name="url" type="url" maxlength="2048" placeholder="https://example.edu/" disabled>
+            </label>
+            <button type="submit">Add faculty website</button>
+          </form>
+          <p id="faculty-message" class="message" role="status" aria-live="polite"></p>
+        </section>
+        <section class="editor-card">
           <h2>Add or update an editor</h2>
           <p class="muted">Editors sign in with a one-time code sent to their email. Assignments are managed here; faculty do not need GitHub accounts.</p>
           <form id="editor-form" class="form-stack">
@@ -726,6 +754,52 @@
           </div>
         </section>
       </div>`;
+
+    const facultyForm = workspace.querySelector('#faculty-form');
+    const facultyName = facultyForm.querySelector('input[name="name"]');
+    const facultySlug = facultyForm.querySelector('input[name="slug"]');
+    const facultyType = facultyForm.querySelector('select[name="type"]');
+    const externalInput = facultyForm.querySelector('input[name="url"]');
+    let slugEdited = false;
+    facultySlug.addEventListener('input', () => { slugEdited = true; });
+    facultyName.addEventListener('input', () => {
+      if (slugEdited) return;
+      const surname = facultyName.value.trim().split(/\s+/).pop() || '';
+      facultySlug.value = surname.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80).replace(/-+$/g, '');
+    });
+    facultyType.addEventListener('change', () => {
+      const redirect = facultyType.value === 'redirect';
+      workspace.querySelector('#faculty-external').hidden = !redirect;
+      externalInput.required = redirect;
+      externalInput.disabled = !redirect;
+    });
+    facultyForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(facultyForm);
+      const name = String(data.get('name')).trim();
+      const slug = String(data.get('slug')).trim();
+      const type = String(data.get('type'));
+      const description = type === 'redirect' ? 'redirect to the external website' : 'publish a managed starter website';
+      if (!confirm(`Add ${name} at ualbanychem.org/${slug}/ and ${description}? The website will rebuild.`)) return;
+      const button = facultyForm.querySelector('button[type="submit"]');
+      button.disabled = true;
+      try {
+        await request('/api/admin/faculty', {
+          method: 'POST',
+          body: JSON.stringify({ name, slug, type, area: data.get('area'), url: data.get('url') }),
+        });
+      } catch (error) {
+        setMessage(workspace.querySelector('#faculty-message'), error.message, true);
+        button.disabled = false;
+        return;
+      }
+      try {
+        await renderAdmin(session, 'Faculty website added. It will appear after the website rebuilds.');
+      } catch {
+        alert('Faculty website added, but the page could not refresh. Reload it to see the new entry.');
+      }
+    });
 
     const editorForm = workspace.querySelector('#editor-form');
     const roleSelect = editorForm.querySelector('select[name="role"]');

@@ -132,7 +132,7 @@ test('editor and Worker use the same lab content endpoint', async () => {
   }
 });
 
-test('only an administrator can atomically convert an existing redirect to a managed lab', async () => {
+test('only an administrator can create or convert faculty sites, with conflict protection', async () => {
   const files = new Map([
     ['src/data/faculty.yaml', '- name: Example Person\n  slug: example-person\n  area: Chemistry\n  type: redirect\n  url: https://example.test/\n  custom: retained\n'],
   ]);
@@ -146,7 +146,10 @@ test('only an administrator can atomically convert an existing redirect to a man
   };
   await collect('src/content/labs/_template');
   await collect('public/_template');
-  const sourceTree = [...files.keys()].map((path) => ({ path, type: 'blob', mode: '100644', sha: `blob-${path}` }));
+  const sourceTree = [
+    ...[...files.keys()].map((path) => ({ path, type: 'blob', mode: '100644', sha: `blob-${path}` })),
+    { path: 'public/editor/editor.js', type: 'blob', mode: '100644', sha: 'existing-editor' },
+  ];
   const adminEnvironment = makeEnvironment(true);
   adminEnvironment.DB.prepare = () => ({
     bind() { return this; },
@@ -160,6 +163,15 @@ test('only an administrator can atomically convert an existing redirect to a man
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ slug: 'example-person' }),
+  });
+  const addRequest = (data) => new Request('https://auth.example.test/api/admin/faculty', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://ualbanychem.org',
+      Cookie: 'ualbanychem_editor_session=test-session',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
   });
   let occupied = false;
   let branchChanged = false;
@@ -243,6 +255,36 @@ test('only an administrator can atomically convert an existing redirect to a man
     branchChanged = true;
     const changed = await worker.fetch(makeRequest(), adminEnvironment);
     assert.equal(changed.status, 502);
+
+    branchChanged = false;
+    writes.length = 0;
+    const newPerson = { name: 'New Person', slug: 'new-person', type: 'redirect', url: 'https://example.test/profile' };
+    const addDenied = await worker.fetch(addRequest(newPerson), makeEnvironment(true));
+    assert.equal(addDenied.status, 403);
+    const invalidUrl = await worker.fetch(addRequest({ ...newPerson, url: 'https://ualbanychem.org/' }), adminEnvironment);
+    assert.equal(invalidUrl.status, 400);
+    const duplicate = await worker.fetch(addRequest({ ...newPerson, slug: 'example-person' }), adminEnvironment);
+    assert.equal(duplicate.status, 409);
+    const reserved = await worker.fetch(addRequest({ ...newPerson, slug: 'editor' }), adminEnvironment);
+    assert.equal(reserved.status, 409);
+    assert.equal(writes.length, 0);
+
+    const addedRedirect = await worker.fetch(addRequest(newPerson), adminEnvironment);
+    assert.equal(addedRedirect.status, 200);
+    assert.deepEqual(writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+    assert.equal(writes[0].body.tree.length, 1);
+    const redirectFaculty = parse(writes[0].body.tree[0].content);
+    assert.deepEqual(redirectFaculty[1], newPerson);
+
+    writes.length = 0;
+    const addedManaged = await worker.fetch(addRequest({ name: 'New Person', slug: 'new-person', type: 'managed' }), adminEnvironment);
+    assert.equal(addedManaged.status, 200);
+    const managedTree = writes[0].body.tree;
+    assert.ok(managedTree.some(({ path }) => path === 'src/content/labs/new-person/settings.yaml'));
+    assert.ok(managedTree.some(({ path }) => path === 'public/new-person/admin/index.html'));
+    const managedFaculty = parse(managedTree.find(({ path }) => path === 'src/data/faculty.yaml').content);
+    assert.equal(managedFaculty[1].type, 'managed');
+    assert.equal(managedFaculty[1].name, 'New Person');
   } finally {
     globalThis.fetch = realFetch;
   }

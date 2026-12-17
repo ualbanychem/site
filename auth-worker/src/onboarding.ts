@@ -1,5 +1,5 @@
 import { parse, stringify } from 'yaml';
-import { isValidSlug, parseFaculty } from './content';
+import { isValidSlug, parseFaculty, type FacultyRecord } from './content';
 import { githubRequest, readRepositoryFile } from './github';
 
 interface GitHubEnvironment {
@@ -20,7 +20,12 @@ interface TreeEntry {
 
 export class OnboardingError extends Error {}
 
-export const switchToManagedSite = async (env: GitHubEnvironment, token: string, slug: string) => {
+type FacultyAction =
+  | { kind: 'switch'; slug: string }
+  | { kind: 'add'; person: FacultyRecord };
+
+const updateFaculty = async (env: GitHubEnvironment, token: string, action: FacultyAction) => {
+  const slug = action.kind === 'switch' ? action.slug : action.person.slug;
   if (!isValidSlug(slug)) throw new OnboardingError('Choose a valid faculty member.');
 
   const repo = `/repos/${encodeURIComponent(env.GITHUB_OWNER)}/${encodeURIComponent(env.GITHUB_REPO)}`;
@@ -36,25 +41,37 @@ export const switchToManagedSite = async (env: GitHubEnvironment, token: string,
   }
 
   const faculty = parseFaculty(await readRepositoryFile(env, token, 'src/data/faculty.yaml', head));
-  const person = faculty.find((entry) => entry.slug === slug);
-  if (!person || person.type !== 'redirect') {
-    throw new OnboardingError('This faculty member no longer has a redirect. Refresh the page and try again.');
+  const existing = faculty.find((entry) => entry.slug === slug);
+  let person: FacultyRecord;
+  if (action.kind === 'switch') {
+    if (!existing || existing.type !== 'redirect') {
+      throw new OnboardingError('This faculty member no longer has a redirect. Refresh the page and try again.');
+    }
+    const { url, ...rest } = existing;
+    person = { ...rest, type: 'managed' };
+  } else {
+    if (existing) throw new OnboardingError('That website address is already in use. Choose another.');
+    person = action.person;
   }
 
   const contentPrefix = 'src/content/labs/_template/';
   const publicPrefix = 'public/_template/';
   const targetContent = `src/content/labs/${slug}/`;
   const targetPublic = `public/${slug}/`;
-  if (tree.tree.some(({ path }) => path.startsWith(targetContent) || path.startsWith(targetPublic))) {
-    throw new OnboardingError('Files already exist for this lab. Contact the site administrator before switching.');
+  if (slug === 'cdn-cgi' || tree.tree.some(({ path }) =>
+    path.startsWith(targetContent) || path === `public/${slug}` || path.startsWith(targetPublic)
+    || path === `src/pages/${slug}` || path.startsWith(`src/pages/${slug}/`)
+    || path.startsWith(`src/pages/${slug}.`),
+  )) {
+    throw new OnboardingError('That website address is already in use. Contact the site administrator.');
   }
 
-  const templates = tree.tree.filter((entry) =>
+  const templates = person.type === 'managed' ? tree.tree.filter((entry) =>
     entry.type === 'blob' && (entry.path.startsWith(contentPrefix) || entry.path.startsWith(publicPrefix)),
-  );
-  if (!templates.some(({ path }) => path === `${contentPrefix}settings.yaml`)
+  ) : [];
+  if (person.type === 'managed' && (!templates.some(({ path }) => path === `${contentPrefix}settings.yaml`)
     || !templates.some(({ path }) => path === `${contentPrefix}pages/home.md`)
-    || !templates.some(({ path }) => path === `${publicPrefix}admin/index.html`)) {
+    || !templates.some(({ path }) => path === `${publicPrefix}admin/index.html`))) {
     throw new Error('The managed lab template is incomplete.');
   }
 
@@ -74,11 +91,9 @@ export const switchToManagedSite = async (env: GitHubEnvironment, token: string,
     }
     return { path: destination, mode: entry.mode, type: 'blob', content };
   }));
-  const updatedFaculty = faculty.map((entry) => {
-    if (entry.slug !== slug) return entry;
-    const { url, ...rest } = entry;
-    return { ...rest, type: 'managed' };
-  });
+  const updatedFaculty = action.kind === 'switch'
+    ? faculty.map((entry) => entry.slug === slug ? person : entry)
+    : [...faculty, person];
   entries.push({
     path: 'src/data/faculty.yaml',
     mode: '100644',
@@ -92,7 +107,7 @@ export const switchToManagedSite = async (env: GitHubEnvironment, token: string,
   const newCommit = await githubRequest<{ sha: string; html_url?: string }>(env, token, `${repo}/git/commits`, {
     method: 'POST',
     body: JSON.stringify({
-      message: `Switch ${slug} to a managed lab site`,
+      message: action.kind === 'switch' ? `Switch ${slug} to a managed lab site` : `Add ${slug} faculty site`,
       tree: newTree.sha,
       parents: [head],
     }),
@@ -103,3 +118,9 @@ export const switchToManagedSite = async (env: GitHubEnvironment, token: string,
   });
   return newCommit.html_url;
 };
+
+export const switchToManagedSite = (env: GitHubEnvironment, token: string, slug: string) =>
+  updateFaculty(env, token, { kind: 'switch', slug });
+
+export const addFacultySite = (env: GitHubEnvironment, token: string, person: FacultyRecord) =>
+  updateFaculty(env, token, { kind: 'add', person });

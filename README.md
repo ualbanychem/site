@@ -36,6 +36,10 @@ Run `node --test auth-worker/test/content-routes.test.mjs` to check the editor s
 
 ## Add a managed lab
 
+Administrators can add a new managed lab in `/editor-admin/` using **Add a faculty website**, then assign editors after the new site is created. The new starter site becomes public after the site rebuilds.
+
+Alternatively, to add one manually:
+
 1. Copy `src/content/labs/_template/` to `src/content/labs/<slug>/`.
 2. Copy `public/_template/` to `public/<slug>/`.
 3. Replace every `_template` value in the copied files and folders with the new lab slug.
@@ -52,6 +56,8 @@ Run `node --test auth-worker/test/content-routes.test.mjs` to check the editor s
 The lab routes are generated automatically when `src/content/labs/<slug>/settings.yaml` exists.
 
 ## Add a redirect or independent faculty member
+
+Administrators can add a redirect using **Add a faculty website** in `/editor-admin/`. Independent faculty entries currently require the manual procedure below.
 
 Add an entry to `src/data/faculty.yaml` and provide `url`:
 
