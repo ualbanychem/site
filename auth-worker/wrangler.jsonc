@@ -6,7 +6,7 @@
   "workers_dev": false,
   "routes": [
     {
-      "pattern": "auth.ualbanychem.org",
+      "pattern": "editor-api.ualbanychem.org",
       "custom_domain": true
     }
   ],

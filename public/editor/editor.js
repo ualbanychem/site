@@ -1,7 +1,7 @@
 (() => {
   const apiOrigin = ['localhost', '127.0.0.1'].includes(location.hostname)
     ? 'http://localhost:8787'
-    : 'https://auth.ualbanychem.org';
+    : 'https://editor-api.ualbanychem.org';
   const isAdminPage = document.body.dataset.editorAdmin === 'true';
   const slugMatch = location.pathname.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)\/admin(?:\/index\.html)?\/?$/);
   const labSlug = slugMatch?.[1] || '';
