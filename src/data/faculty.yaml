@@ -5,7 +5,8 @@
 - name: EXAMPLE Redirect Faculty
   slug: example-external
   area: EXAMPLE external faculty profile
-  type: managed
+  type: redirect
+  url: https://example.edu/faculty/example/
 - name: EXAMPLE Independent Faculty
   slug: example-independent
   area: EXAMPLE independent faculty profile
