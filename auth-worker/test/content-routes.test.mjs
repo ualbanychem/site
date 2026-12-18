@@ -1,5 +1,7 @@
 import { registerHooks } from 'node:module';
 import { readFile, readdir } from 'node:fs/promises';
+import { createHmac } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parse } from 'yaml';
@@ -55,6 +57,67 @@ const request = (method, body) => new Request('https://auth.example.test/api/lab
     'Content-Type': 'application/json',
   },
   body: JSON.stringify(body),
+});
+
+test('sign-in sessions honor the remembered option and expire', async (t) => {
+  const migration = await readFile(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
+  for (const [label, remember, lifetime, maxAge] of [
+    ['remembered', true, 30 * 24 * 60 * 60, true],
+    ['ordinary', false, 12 * 60 * 60, false],
+    ['non-boolean remember value', 'true', 12 * 60 * 60, false],
+  ]) {
+    await t.test(label, async () => {
+      const db = new DatabaseSync(':memory:');
+      try {
+        db.exec(migration);
+        const now = Math.floor(Date.now() / 1000);
+        const code = '123456';
+        const pepper = 'test-only-pepper';
+        const codeHash = createHmac('sha256', pepper).update(`admin:${code}`).digest('hex');
+        db.prepare('INSERT INTO users VALUES (?, ?, ?, ?, ?)').run('admin', 'admin@example.test', 'admin', 1, now);
+        db.prepare('INSERT INTO email_codes VALUES (?, ?, ?, ?, ?, ?, ?)').run(
+          'challenge', 'admin', codeHash, now + 600, 0, null, now,
+        );
+        const env = {
+          OTP_PEPPER: pepper,
+          DB: {
+            prepare(query) {
+              const statement = db.prepare(query);
+              let values = [];
+              return {
+                bind(...args) { values = args; return this; },
+                async first() { return statement.get(...values) ?? null; },
+                async all() { return { results: statement.all(...values) }; },
+                async run() { return { meta: { changes: statement.run(...values).changes } }; },
+              };
+            },
+          },
+        };
+        const headers = { Origin: 'https://ualbanychem.org', 'Content-Type': 'application/json' };
+        const verify = await worker.fetch(new Request('https://auth.example.test/api/auth/verify-code', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ email: 'admin@example.test', code, remember }),
+        }), env);
+        assert.equal(verify.status, 200);
+        const cookie = verify.headers.get('Set-Cookie');
+        assert.match(cookie, /;\s*HttpOnly;\s*Secure;\s*SameSite=Strict/);
+        if (maxAge) assert.match(cookie, /;\s*Max-Age=2592000(?:;|$)/);
+        else assert.doesNotMatch(cookie, /;\s*Max-Age=/);
+        const session = db.prepare('SELECT expires_at, created_at FROM sessions').get();
+        assert.equal(session.expires_at - session.created_at, lifetime);
+
+        const sessionRequest = () => new Request('https://auth.example.test/api/session', {
+          headers: { Origin: headers.Origin, Cookie: cookie.split(';')[0] },
+        });
+        assert.equal((await worker.fetch(sessionRequest(), env)).status, 200);
+        db.prepare('UPDATE sessions SET expires_at = ?').run(now - 1);
+        assert.equal((await worker.fetch(sessionRequest(), env)).status, 401);
+      } finally {
+        db.close();
+      }
+    });
+  }
 });
 
 test('image uploads normalize common filenames without allowing paths or mismatched types', () => {
