@@ -16,7 +16,7 @@ registerHooks({
 });
 
 const { default: worker } = await import('../src/index.ts');
-const { prepareUpload } = await import('../src/content.ts');
+const { prepareContentFile, prepareUpload } = await import('../src/content.ts');
 const keyPair = await crypto.subtle.generateKey(
   { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
   true,
@@ -58,6 +58,100 @@ const request = (method, body) => new Request('https://auth.example.test/api/lab
   },
   body: JSON.stringify(body),
 });
+
+const labRequest = (path, method, body) => new Request(`https://auth.example.test${path}`, {
+  method,
+  headers: {
+    Origin: 'https://ualbanychem.org',
+    Cookie: 'ualbanychem_editor_session=test-session',
+    'Content-Type': 'application/json',
+  },
+  ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+});
+
+const parseFrontmatter = (source) => {
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  assert.ok(match, 'Expected valid Markdown front matter');
+  return parse(match[1]);
+};
+
+const mockGitHubForFiles = (files, { branchChanged = false, truncated = false, blobFailure = null } = {}) => {
+  const tree = [...files.entries()].map(([path, value], index) => ({
+    path,
+    type: 'blob',
+    mode: '100644',
+    sha: `blob-${index}`,
+    size: Buffer.byteLength(value),
+  }));
+  const contents = new Map(tree.map((entry, index) => [entry.sha, [...files.values()][index]]));
+  const writes = [];
+  const batches = [];
+  const fetch = async (url, options = {}) => {
+    const address = new URL(String(url));
+    const method = options.method || 'GET';
+    if (address.pathname.endsWith('/access_tokens')) return Response.json({ token: 'test-token' });
+    if (address.pathname.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: 'head' } });
+    if (address.pathname.endsWith('/git/commits/head')) return Response.json({ tree: { sha: 'tree-head' } });
+    if (address.pathname.endsWith('/git/trees/tree-head')) {
+      return Response.json({ tree, truncated });
+    }
+    if (address.pathname === '/graphql' && method === 'POST') {
+      assert.equal(new Headers(options.headers).get('Authorization'), 'Bearer test-token');
+      const { query, variables } = JSON.parse(options.body);
+      assert.equal(variables.owner, 'example');
+      assert.equal(variables.name, 'example');
+      const aliases = [...query.matchAll(/blob(\d+): object\(expression: \$sha\1\)/g)];
+      assert.ok(aliases.length > 0 && aliases.length <= 20);
+      batches.push(aliases.length);
+      if (blobFailure === 'graphql-error') return Response.json({ errors: [{ message: 'scan error' }] });
+      const repository = {};
+      for (const [, index] of aliases) {
+        const sha = variables[`sha${index}`];
+        assert.ok(contents.has(sha));
+        const content = Buffer.from(contents.get(sha));
+        repository[`blob${index}`] = {
+          oid: sha,
+          byteSize: content.length,
+          isBinary: false,
+          isTruncated: blobFailure === 'truncated',
+          text: blobFailure === 'unreadable' ? null : content.toString('utf8'),
+        };
+      }
+      return Response.json({ data: { repository } });
+    }
+    if (address.pathname.includes('/contents/')) {
+      const path = decodeURIComponent(address.pathname.split('/contents/')[1]);
+      if (!files.has(path)) return Response.json({ message: 'Not Found' }, { status: 404 });
+      return Response.json({ content: Buffer.from(files.get(path)).toString('base64') });
+    }
+    if (address.pathname.includes('/git/blobs/')) {
+      const sha = address.pathname.split('/').pop();
+      if (!contents.has(sha)) return Response.json({ message: 'Not Found' }, { status: 404 });
+      return Response.json({
+        encoding: 'base64',
+        content: Buffer.from(contents.get(sha)).toString('base64'),
+      });
+    }
+    if (method === 'POST' && address.pathname.endsWith('/git/trees')) {
+      const body = JSON.parse(options.body);
+      writes.push({ kind: 'tree', body });
+      return Response.json({ sha: 'new-tree' });
+    }
+    if (method === 'POST' && address.pathname.endsWith('/git/commits')) {
+      const body = JSON.parse(options.body);
+      writes.push({ kind: 'commit', body });
+      return Response.json({ sha: 'new-commit', html_url: 'https://example.test/commit' });
+    }
+    if (method === 'PATCH' && address.pathname.endsWith('/git/refs/heads/main')) {
+      const body = JSON.parse(options.body);
+      writes.push({ kind: 'ref', body });
+      if (branchChanged) return Response.json({ message: 'Update is not a fast forward' }, { status: 422 });
+      return Response.json({ object: { sha: 'new-commit' } });
+    }
+    throw new Error(`Unexpected GitHub request: ${method} ${address}`);
+  };
+  return { fetch, writes, batches };
+};
 
 test('sign-in sessions honor the remembered option and expire', async (t) => {
   const migration = await readFile(new URL('../migrations/0001_init.sql', import.meta.url), 'utf8');
@@ -131,6 +225,284 @@ test('image uploads normalize common filenames without allowing paths or mismatc
   assert.throws(() => prepareUpload('test-lab', { ...image, name: '../photo.png' }), /unsupported characters/);
   assert.throws(() => prepareUpload('test-lab', { ...image, name: 'folder\\photo.png' }), /unsupported characters/);
   assert.throws(() => prepareUpload('test-lab', { ...image, name: 'Lab photo.jpg' }), /does not match/);
+});
+
+test('settings page names and removed people metadata are bounded and preserved', () => {
+  const settings = prepareContentFile('test-lab', 'settings', undefined, {
+    navigation: { facilities: false, research: true },
+    page_names: { home: 'Welcome', teaching: 'Courses' },
+  });
+  const parsedSettings = parse(Buffer.from(settings.content).toString('utf8'));
+  assert.deepEqual(parsedSettings.navigation, { facilities: false, research: true });
+  assert.deepEqual(parsedSettings.page_names, { home: 'Welcome', teaching: 'Courses' });
+  assert.throws(() => prepareContentFile('test-lab', 'settings', undefined, {
+    page_names: { facilities: 'Facilities' },
+  }), /unsupported page/);
+  assert.throws(() => prepareContentFile('test-lab', 'settings', undefined, {
+    page_names: { home: 'x'.repeat(201) },
+  }), /too long/);
+  const longName = prepareContentFile('test-lab', 'settings', undefined, {
+    page_names: { home: 'x'.repeat(200) },
+  });
+  assert.equal(parse(longName.content).page_names.home.length, 200);
+  const person = prepareContentFile('test-lab', 'people', 'former-member', {
+    name: 'Former Member',
+    alumni: true,
+    removed: true,
+    order: 4,
+  });
+  assert.match(person.content, /alumni: true/);
+  assert.match(person.content, /removed: true/);
+  assert.match(person.content, /order: 4/);
+  assert.throws(() => prepareContentFile('test-lab', 'people', 'former-member', {
+    name: 'Former Member',
+    removed: 'yes',
+  }), /Removed must be on or off/);
+});
+
+test('member ordering is authorized, validates the exact current set, and commits atomically', async () => {
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+    ['src/content/labs/test-lab/people/alice.md', '---\nname: Alice\norder: 10\n---\nAlice bio\n'],
+    ['src/content/labs/test-lab/people/bob.md', '---\nname: Bob\nalumni: false\n---\nBob bio\n'],
+    ['src/content/labs/test-lab/people/retired.md', '---\nname: Retired\nalumni: true\norder: 7\n---\nRetired bio\n'],
+    ['src/content/labs/test-lab/people/removed.md', '---\nname: Removed\nremoved: true\norder: 8\n---\nRemoved bio\n'],
+  ]);
+  const mock = mockGitHubForFiles(files);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = mock.fetch;
+  try {
+    const path = '/api/labs/test-lab/people/order';
+    const denied = await worker.fetch(labRequest(path, 'PUT', { ids: ['bob', 'alice'] }), makeEnvironment(false));
+    assert.equal(denied.status, 403);
+    assert.equal(mock.writes.length, 0);
+
+    const incomplete = await worker.fetch(labRequest(path, 'PUT', { ids: ['alice'] }), makeEnvironment(true));
+    assert.equal(incomplete.status, 400);
+    const duplicate = await worker.fetch(labRequest(path, 'PUT', { ids: ['alice', 'alice'] }), makeEnvironment(true));
+    assert.equal(duplicate.status, 400);
+    const invalidId = await worker.fetch(labRequest(path, 'PUT', { ids: ['alice', '../bob'] }), makeEnvironment(true));
+    assert.equal(invalidId.status, 400);
+    assert.equal(mock.writes.length, 0);
+
+    const response = await worker.fetch(labRequest(path, 'PUT', { ids: ['bob', 'alice'] }), makeEnvironment(true));
+    assert.equal(response.status, 200);
+    assert.deepEqual(mock.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+    const updates = mock.writes[0].body.tree;
+    assert.deepEqual(updates.map(({ path: filePath }) => filePath), [
+      'src/content/labs/test-lab/people/bob.md',
+      'src/content/labs/test-lab/people/alice.md',
+    ]);
+    assert.equal(parseFrontmatter(updates[0].content).order, 0);
+    assert.equal(parseFrontmatter(updates[1].content).order, 1);
+    assert.deepEqual(mock.writes[1].body.parents, ['head']);
+    assert.deepEqual(mock.writes[2].body, { sha: 'new-commit', force: false });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('person deletion keeps shared photos and removes exclusive own-lab photos in one commit', async () => {
+  const personPath = 'src/content/labs/test-lab/people/alice.md';
+  const imagePath = 'public/test-lab/uploads/portrait.png';
+  const baseFiles = () => new Map([
+    ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+    [personPath, '---\nname: Alice\nphoto: /test-lab/uploads/portrait.png\nalumni: true\norder: 9\n---\nAlice bio\n'],
+    [imagePath, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
+  ]);
+  const realFetch = globalThis.fetch;
+  try {
+    const sharedFiles = baseFiles();
+    sharedFiles.set(
+      'src/content/labs/other-lab/pages/home.md',
+      '---\ntitle: Lab\n---\nProgress: 100% complete. Shared image: %2Ftest-lab%2Fuploads%2Fportrait%2Epng\n',
+    );
+    const shared = mockGitHubForFiles(sharedFiles);
+    globalThis.fetch = shared.fetch;
+    const denied = await worker.fetch(
+      labRequest('/api/labs/test-lab/people/alice', 'DELETE'),
+      makeEnvironment(false),
+    );
+    assert.equal(denied.status, 403);
+    assert.equal(shared.writes.length, 0);
+    const sharedResponse = await worker.fetch(
+      labRequest('/api/labs/test-lab/people/alice', 'DELETE'),
+      makeEnvironment(true),
+    );
+    assert.equal(sharedResponse.status, 200);
+    assert.equal((await sharedResponse.json()).photoDeleted, false);
+    assert.deepEqual(shared.writes[0].body.tree, [
+      { path: personPath, mode: '100644', type: 'blob', sha: null },
+    ]);
+    assert.deepEqual(shared.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+
+    const exclusive = mockGitHubForFiles(baseFiles());
+    globalThis.fetch = exclusive.fetch;
+    const exclusiveResponse = await worker.fetch(
+      labRequest('/api/labs/test-lab/people/alice', 'DELETE'),
+      makeEnvironment(true),
+    );
+    assert.equal(exclusiveResponse.status, 200);
+    assert.equal((await exclusiveResponse.json()).photoDeleted, true);
+    assert.deepEqual(exclusive.writes[0].body.tree.map(({ path: filePath, sha }) => [filePath, sha]), [
+      [personPath, null],
+      [imagePath, null],
+    ]);
+    assert.deepEqual(exclusive.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+
+    const externalFiles = baseFiles();
+    externalFiles.set(
+      personPath,
+      '---\nname: Alice\nphoto: https://images.example.test/alice.png\n---\nAlice bio\n',
+    );
+    const external = mockGitHubForFiles(externalFiles);
+    globalThis.fetch = external.fetch;
+    const externalResponse = await worker.fetch(
+      labRequest('/api/labs/test-lab/people/alice', 'DELETE'),
+      makeEnvironment(true),
+    );
+    assert.equal(externalResponse.status, 200);
+    assert.equal((await externalResponse.json()).photoDeleted, false);
+    assert.deepEqual(external.writes[0].body.tree.map(({ path: filePath }) => filePath), [personPath]);
+
+    const truncated = mockGitHubForFiles(baseFiles(), { truncated: true });
+    globalThis.fetch = truncated.fetch;
+    const truncatedResponse = await worker.fetch(
+      labRequest('/api/labs/test-lab/people/alice', 'DELETE'),
+      makeEnvironment(true),
+    );
+    assert.equal(truncatedResponse.status, 502);
+    assert.equal(truncated.writes.length, 0);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('person deletion scans multiple GraphQL batches and preserves late references', async () => {
+  const personPath = 'src/content/labs/test-lab/people/alice.md';
+  const imagePath = 'public/test-lab/uploads/portrait.png';
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+    [personPath, '---\nname: Alice\nphoto: /test-lab/uploads/portrait.png\n---\n'],
+    [imagePath, Buffer.from([0x89, 0x50, 0x4e, 0x47])],
+  ]);
+  for (let index = 0; index < 105; index += 1) {
+    files.set(`docs/file-${index}.md`, 'Unrelated content');
+  }
+  const realFetch = globalThis.fetch;
+  try {
+    const exclusive = mockGitHubForFiles(files);
+    globalThis.fetch = exclusive.fetch;
+    const response = await worker.fetch(
+      labRequest('/api/labs/test-lab/people/alice', 'DELETE'),
+      makeEnvironment(true),
+    );
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).photoDeleted, true);
+    assert.equal(exclusive.batches.length, 12);
+    assert.deepEqual(exclusive.writes[0].body.tree.map(({ path }) => path), [personPath, imagePath]);
+    assert.deepEqual(exclusive.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+
+    files.set('docs/file-104.jpg', 'See portrait%2Epng');
+    const shared = mockGitHubForFiles(files);
+    globalThis.fetch = shared.fetch;
+    const sharedResponse = await worker.fetch(
+      labRequest('/api/labs/test-lab/people/alice', 'DELETE'),
+      makeEnvironment(true),
+    );
+    assert.equal(sharedResponse.status, 200);
+    assert.equal((await sharedResponse.json()).photoDeleted, false);
+    assert.equal(shared.batches.length, 12);
+    assert.deepEqual(shared.writes[0].body.tree.map(({ path }) => path), [personPath]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('person deletion preserves the photo when a full reference scan exceeds the subrequest budget', async () => {
+  const personPath = 'src/content/labs/test-lab/people/alice.md';
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+    [personPath, '---\nname: Alice\nphoto: /test-lab/uploads/portrait.png\n---\n'],
+    ['public/test-lab/uploads/portrait.png', Buffer.from([0x89, 0x50, 0x4e, 0x47])],
+  ]);
+  for (let index = 0; index < 600; index += 1) {
+    files.set(`docs/file-${index}.md`, index === 599 ? 'portrait.png' : 'Unrelated content');
+  }
+  const mock = mockGitHubForFiles(files);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = mock.fetch;
+  try {
+    const response = await worker.fetch(
+      labRequest('/api/labs/test-lab/people/alice', 'DELETE'),
+      makeEnvironment(true),
+    );
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.photoDeleted, false);
+    assert.match(result.photoPreservedReason, /too large to check all references safely/i);
+    assert.equal(mock.batches.length, 0);
+    assert.deepEqual(mock.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+    assert.deepEqual(mock.writes[0].body.tree, [
+      { path: personPath, mode: '100644', type: 'blob', sha: null },
+    ]);
+    assert.deepEqual(mock.writes[1].body.parents, ['head']);
+    assert.deepEqual(mock.writes[2].body, { sha: 'new-commit', force: false });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('person deletion preserves photos when GraphQL blobs are incomplete or unreadable', async (t) => {
+  for (const blobFailure of ['truncated', 'unreadable', 'graphql-error']) {
+    await t.test(blobFailure, async () => {
+      const personPath = 'src/content/labs/test-lab/people/alice.md';
+      const files = new Map([
+        ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+        [personPath, '---\nname: Alice\nphoto: /test-lab/uploads/portrait.png\n---\n'],
+        ['public/test-lab/uploads/portrait.png', Buffer.from([0x89, 0x50, 0x4e, 0x47])],
+      ]);
+      const mock = mockGitHubForFiles(files, { blobFailure });
+      const realFetch = globalThis.fetch;
+      globalThis.fetch = mock.fetch;
+      try {
+        const response = await worker.fetch(
+          labRequest('/api/labs/test-lab/people/alice', 'DELETE'),
+          makeEnvironment(true),
+        );
+        assert.equal(response.status, 200);
+        const result = await response.json();
+        assert.equal(result.photoDeleted, false);
+        assert.match(result.photoPreservedReason, /incomplete or unreadable/i);
+        assert.deepEqual(mock.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+        assert.deepEqual(mock.writes[0].body.tree.map(({ path }) => path), [personPath]);
+      } finally {
+        globalThis.fetch = realFetch;
+      }
+    });
+  }
+});
+
+test('member ordering reports a non-fast-forward conflict without forcing the branch', async () => {
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+    ['src/content/labs/test-lab/people/alice.md', '---\nname: Alice\n---\n'],
+  ]);
+  const mock = mockGitHubForFiles(files, { branchChanged: true });
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = mock.fetch;
+  try {
+    const response = await worker.fetch(
+      labRequest('/api/labs/test-lab/people/order', 'PUT', { ids: ['alice'] }),
+      makeEnvironment(true),
+    );
+    assert.equal(response.status, 409);
+    assert.match((await response.json()).error, /repository changed/i);
+    assert.deepEqual(mock.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+    assert.equal(mock.writes.at(-1).body.force, false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });
 
 test('editor and Worker use the same lab content endpoint', async () => {

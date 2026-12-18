@@ -1,10 +1,11 @@
 ---
 import LabLayout from '../../layouts/LabLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { isPageVisible, pageName } from '../../data/labPages';
 
 export async function getStaticPaths() {
   const entries = await getCollection('labSettings');
-  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+  return entries.filter((entry) => !entry.id.startsWith('_') && isPageVisible(entry.data, 'research')).map((entry) => ({
     params: { slug: entry.id.split('/')[0] },
     props: { settings: entry.data },
   }));
@@ -12,6 +13,7 @@ export async function getStaticPaths() {
 
 const { slug } = Astro.params;
 const { settings } = Astro.props;
+const title = pageName(settings, 'research', 'Research');
 const entries = (await getCollection('research'))
   .filter((entry) => entry.id.startsWith(`${slug}/research/`))
   .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
@@ -21,12 +23,12 @@ const renderedEntries = await Promise.all(entries.map(async (entry) => ({
 })));
 ---
 
-<LabLayout slug={slug} settings={settings} title={`Research | ${settings.group_name || `${slug} Lab`}`}>
+<LabLayout slug={slug} settings={settings} title={`${title} | ${settings.group_name || `${slug} Lab`}`}>
   {settings.theme === 'chakraborty' ? (
     <div class="chakraborty-research-page">
       <header class="chakraborty-page-intro">
         <p class="chakraborty-eyebrow">Research themes</p>
-        <h1>Research</h1>
+        <h1>{title}</h1>
         <p>{settings.tagline || 'We study how immune cells interpret signals, adapt to changing environments, and build lasting memory.'}</p>
       </header>
       {renderedEntries.length ? (
@@ -48,7 +50,7 @@ const renderedEntries = await Promise.all(entries.map(async (entry) => ({
     <div class="wanglab-research-page wanglab-live-research">
       <header class="wanglab-page-heading">
         <p class="wanglab-eyebrow">Research themes</p>
-        <h1>Research</h1>
+        <h1>{title}</h1>
         <p>{settings.tagline || 'We bring chemistry, measurement, and engineering together to understand how molecular messages move through living systems.'}</p>
       </header>
       <ol class="wanglab-process-flow" aria-label="Stages of a molecular message">
@@ -75,7 +77,7 @@ const renderedEntries = await Promise.all(entries.map(async (entry) => ({
     <div class="wendlandt-live-research">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">Research in the lab</p>
-        <h1>Research</h1>
+        <h1>{title}</h1>
       </header>
       {renderedEntries.length ? <div class="wendlandt-research-stories">{renderedEntries.map(({ entry, Content }, index) => (
         <article class:list={['wendlandt-research-story', `wendlandt-research-story-${index + 1}`]}>
@@ -92,7 +94,7 @@ const renderedEntries = await Promise.all(entries.map(async (entry) => ({
     </div>
   ) : (
     <>
-      <h1>Research</h1>
+      <h1>{title}</h1>
       {renderedEntries.length ? <div class="card-grid">{renderedEntries.map(({ entry, Content }) => (
         <article class="card research-card"><h2>{entry.data.title}</h2>{entry.data.image && <img src={entry.data.image} alt="" />}<div class="prose"><Content /></div></article>
       ))}</div> : <p class="empty-state">Nothing here yet.</p>}

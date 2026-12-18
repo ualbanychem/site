@@ -1,10 +1,11 @@
 ---
 import LabLayout from '../../layouts/LabLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { isPageVisible, pageName } from '../../data/labPages';
 
 export async function getStaticPaths() {
   const entries = await getCollection('labSettings');
-  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+  return entries.filter((entry) => !entry.id.startsWith('_') && isPageVisible(entry.data, 'people')).map((entry) => ({
     params: { slug: entry.id.split('/')[0] },
     props: { settings: entry.data },
   }));
@@ -12,9 +13,10 @@ export async function getStaticPaths() {
 
 const { slug } = Astro.params;
 const { settings } = Astro.props;
+const title = pageName(settings, 'people', 'People');
 const entries = (await getCollection('people'))
-  .filter((entry) => entry.id.startsWith(`${slug}/people/`))
-  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+  .filter((entry) => entry.id.startsWith(`${slug}/people/`) && !entry.data.removed)
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 const current = entries.filter((entry) => !entry.data.alumni);
 const alumni = entries.filter((entry) => entry.data.alumni);
 const renderedCurrent = await Promise.all(current.map(async (entry) => ({ entry, ...(await render(entry)) })));
@@ -22,50 +24,41 @@ const renderedAlumni = await Promise.all(alumni.map(async (entry) => ({ entry, .
 const principalInvestigator = renderedCurrent.find(({ entry }) =>
   settings.pi && entry.data.name.toLowerCase() === settings.pi.toLowerCase()
 ) ?? renderedCurrent.find(({ entry }) => entry.data.role?.toLowerCase().includes('principal investigator'));
-const groupMembers = principalInvestigator
-  ? renderedCurrent.filter(({ entry }) => entry.id !== principalInvestigator.entry.id)
-  : renderedCurrent;
-const PrincipalInvestigatorContent = principalInvestigator?.Content;
 const initialsFor = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 ---
 
-<LabLayout slug={slug} settings={settings} title={`People | ${settings.group_name || `${slug} Lab`}`}>
+<LabLayout slug={slug} settings={settings} title={`${title} | ${settings.group_name || `${slug} Lab`}`}>
   {settings.theme === 'chakraborty' ? (
     <header class="chakraborty-page-intro chakraborty-people-heading" id="members-current">
       <p class="chakraborty-eyebrow">The people behind the research</p>
-      <h1>Members</h1>
+      <h1>{pageName(settings, 'people', 'Members')}</h1>
       <p>Meet the current researchers and alumni who have contributed to our work.</p>
     </header>
   ) : settings.theme === 'wanglab' ? (
     <div class="wanglab-people-page">
-      {principalInvestigator ? (
-        <section class="wanglab-pi-profile" id="pi-profile">
-          <div class="wanglab-profile-portrait" role="img" aria-label={`Portrait placeholder for ${principalInvestigator.entry.data.name}`}>
-            {principalInvestigator.entry.data.photo
-              ? <img src={principalInvestigator.entry.data.photo} alt="" />
-              : <span>{initialsFor(principalInvestigator.entry.data.name)}</span>}
-          </div>
-          <div class="wanglab-profile-copy">
-            <p class="wanglab-eyebrow">Principal Investigator</p>
-            <h1>{principalInvestigator.entry.data.name}</h1>
-            {principalInvestigator.entry.data.role && <p class="wanglab-member-role">{principalInvestigator.entry.data.role}</p>}
-            {PrincipalInvestigatorContent && <div class="prose"><PrincipalInvestigatorContent /></div>}
-          </div>
-        </section>
-      ) : (
-        <header class="wanglab-page-heading" id="pi-profile">
-          <p class="wanglab-eyebrow">People</p>
-          <h1>{settings.pi || 'Meet the team'}</h1>
-          <p>Meet the researchers and collaborators who make this work possible.</p>
-        </header>
-      )}
+      <header class="wanglab-page-heading">
+        <p class="wanglab-eyebrow">People</p>
+        <h1>{title}</h1>
+      </header>
       <section class="wanglab-member-section" id="members-current" aria-labelledby="wanglab-members-title">
         <header class="wanglab-section-heading">
           <p class="wanglab-eyebrow">A community of researchers</p>
           <h2 id="wanglab-members-title">Lab Members</h2>
         </header>
-        {groupMembers.length ? groupMembers.map(({ entry, Content }) => (
+        {renderedCurrent.length ? renderedCurrent.map(({ entry, Content }) => entry.id === principalInvestigator?.entry.id ? (
+          <article class="wanglab-pi-profile" id="pi-profile">
+            <div class="wanglab-profile-portrait" role="img" aria-label={`Portrait of ${entry.data.name}`}>
+              {entry.data.photo ? <img src={entry.data.photo} alt="" /> : <span>{initialsFor(entry.data.name)}</span>}
+            </div>
+            <div class="wanglab-profile-copy">
+              <p class="wanglab-eyebrow">Principal Investigator</p>
+              <h2>{entry.data.name}</h2>
+              {entry.data.role && <p class="wanglab-member-role">{entry.data.role}</p>}
+              <div class="prose"><Content /></div>
+            </div>
+          </article>
+        ) : (
           <article class="wanglab-member-row">
             <div class="wanglab-member-portrait" role="img" aria-label={`Portrait placeholder for ${entry.data.name}`}>
               {entry.data.photo
@@ -91,21 +84,21 @@ const initialsFor = (name: string) =>
     </div>
   ) : settings.theme === 'take2' ? (
     <div class="take2-members-heading" id="members-current">
-      <h1>Current group</h1>
+      <h1>{pageName(settings, 'people', 'Current group')}</h1>
       {settings.show_alumni !== false && alumni.length > 0 && <a href="#members-alumni">Alumni <span aria-hidden="true">↓</span></a>}
     </div>
   ) : settings.theme === 'wendlandt' ? (
     <header class="wendlandt-page-intro" id="members-current">
       <p class="wendlandt-eyebrow">People</p>
-      <h1>Meet the team</h1>
+      <h1>{pageName(settings, 'people', 'Meet the team')}</h1>
     </header>
   ) : (
     <>
-      <h1>People</h1>
+      <h1>{title}</h1>
       <h2 class="section-title" id="members-current">Current members</h2>
     </>
   )}
-  {renderedCurrent.length ? <div class:list={['card-grid', 'person-grid', { 'take2-people-grid': settings.theme === 'take2', 'wendlandt-member-grid': settings.theme === 'wendlandt', 'chakraborty-member-grid': settings.theme === 'chakraborty' }]}>{renderedCurrent.map(({ entry, Content }) => (
+  {settings.theme !== 'wanglab' && <>{renderedCurrent.length ? <div class:list={['card-grid', 'person-grid', { 'take2-people-grid': settings.theme === 'take2', 'wendlandt-member-grid': settings.theme === 'wendlandt', 'chakraborty-member-grid': settings.theme === 'chakraborty' }]}>{renderedCurrent.map(({ entry, Content }) => (
     <article class:list={['card', 'person-card', { 'take2-person-card': settings.theme === 'take2', 'wendlandt-person-card': settings.theme === 'wendlandt', 'chakraborty-person-card': settings.theme === 'chakraborty' }]}>
       {settings.theme === 'chakraborty' ? (
         entry.data.photo
@@ -128,7 +121,7 @@ const initialsFor = (name: string) =>
       <div class="prose"><Content /></div>
     </article>
   ))}</div> : <p class="empty-state">Nothing here yet.</p>}
-  {settings.theme === 'wendlandt' && (
+  {settings.theme === 'wendlandt' && isPageVisible(settings, 'join') && (
     <section class="wendlandt-join-panel">
       <p class="wendlandt-eyebrow">Interested in joining?</p>
       <h2>You?</h2>
@@ -165,4 +158,5 @@ const initialsFor = (name: string) =>
       ))}</div> : <p class="empty-state">Nothing here yet.</p>}
     </>
   )}
+  </>}
 </LabLayout>

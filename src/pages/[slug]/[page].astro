@@ -1,14 +1,15 @@
 ---
 import LabLayout from '../../layouts/LabLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { isPageVisible, pageName } from '../../data/labPages';
 
 export async function getStaticPaths() {
-  const pageIds = ['facilities', 'instrumentation', 'teaching'] as const;
+  const pageIds = ['instrumentation', 'teaching'] as const;
   const entries = await getCollection('labSettings');
   return entries
     .filter((entry) => !entry.id.startsWith('_'))
     .flatMap((entry) =>
-      pageIds.map((page) => ({
+      pageIds.filter((page) => isPageVisible(entry.data, page)).map((page) => ({
         params: { slug: entry.id.split('/')[0], page },
         props: { settings: entry.data },
       }))
@@ -17,46 +18,29 @@ export async function getStaticPaths() {
 
 const { slug, page } = Astro.params;
 const { settings } = Astro.props;
-const title = page === 'facilities'
-  ? settings.theme === 'wanglab' ? 'Lab Gallery' : 'Facilities'
-  : page === 'teaching' ? 'Teaching' : 'Instrumentation';
 const entry = (await getCollection('labPages')).find(
   (item) => item.id === `${slug}/pages/${page}`
 );
 const rendered = entry ? await render(entry) : null;
 const Content = rendered?.Content;
+const pageId = page === 'teaching' ? 'teaching' : 'instrumentation';
+const title = pageName(settings, pageId, entry?.data.title || (pageId === 'teaching' ? 'Teaching' : 'Instrumentation'));
 ---
 
 <LabLayout slug={slug} settings={settings} title={`${title} | ${settings.group_name || `${slug} Lab`}`}>
-  {settings.theme === 'wanglab' && page === 'facilities' ? (
-    <div class="wanglab-gallery-page wanglab-live-gallery">
-      <header class="wanglab-page-heading">
-        <p class="wanglab-eyebrow">A closer look</p>
-        <h1>{entry?.data.title || title}</h1>
-      </header>
-      {Content ? <article class="prose wanglab-gallery-content"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
-    </div>
-  ) : settings.theme === 'chakraborty' && page === 'teaching' ? (
+  {settings.theme === 'chakraborty' && page === 'teaching' ? (
     <div class="chakraborty-teaching-page">
       <header class="chakraborty-page-intro">
         <p class="chakraborty-eyebrow">Courses & mentorship</p>
-        <h1>{entry?.data.title || title}</h1>
+        <h1>{title}</h1>
       </header>
       {Content ? <article class="prose chakraborty-teaching-content"><Content /></article> : <p class="empty-state">Teaching details can be added in the CMS.</p>}
-    </div>
-  ) : settings.theme === 'wendlandt' && page === 'facilities' ? (
-    <div class="wendlandt-space-page wendlandt-live-space">
-      <header class="wendlandt-page-intro">
-        <p class="wendlandt-eyebrow">Inside our laboratory</p>
-        <h1>{entry?.data.title || title}</h1>
-      </header>
-      {Content ? <article class="prose wendlandt-space-content"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
     </div>
   ) : settings.theme === 'wendlandt' && page === 'instrumentation' ? (
     <div class="wendlandt-instrumentation-page wendlandt-live-instrumentation">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">Tools for discovery</p>
-        <h1>{entry?.data.title || title}</h1>
+        <h1>{title}</h1>
         <p>Tools and methods that help us follow reactions from first screen to final structure.</p>
       </header>
       {Content ? <article class="prose wendlandt-instrumentation-content"><Content /></article> : <p class="empty-state">Instrumentation details can be added in the CMS.</p>}
@@ -65,14 +49,14 @@ const Content = rendered?.Content;
     <div class="wendlandt-teaching-page wendlandt-live-teaching">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">Learning by doing</p>
-        <h1>{entry?.data.title || title}</h1>
+        <h1>{title}</h1>
         <p>We value clear fundamentals, careful practice, and a community where questions are welcome.</p>
       </header>
       {Content ? <article class="prose wendlandt-teaching-content"><Content /></article> : <p class="empty-state">Teaching details can be added in the CMS.</p>}
     </div>
   ) : (
     <>
-      <h1>{entry?.data.title || title}</h1>
+      <h1>{title}</h1>
       {Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
     </>
   )}

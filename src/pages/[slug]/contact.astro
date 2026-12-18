@@ -1,10 +1,11 @@
 ---
 import LabLayout from '../../layouts/LabLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { isPageVisible, pageName } from '../../data/labPages';
 
 export async function getStaticPaths() {
   const entries = await getCollection('labSettings');
-  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+  return entries.filter((entry) => !entry.id.startsWith('_') && isPageVisible(entry.data, 'contact')).map((entry) => ({
     params: { slug: entry.id.split('/')[0] },
     props: { settings: entry.data },
   }));
@@ -17,14 +18,15 @@ const page = (await getCollection('labPages')).find((entry) =>
 );
 const rendered = page ? await render(page) : null;
 const Content = rendered?.Content;
+const title = pageName(settings, 'contact', page?.data.title || 'Contact');
 ---
 
-<LabLayout slug={slug} settings={settings} title={`Contact | ${settings.group_name || `${slug} Lab`}`}>
+<LabLayout slug={slug} settings={settings} title={`${title} | ${settings.group_name || `${slug} Lab`}`}>
   {settings.theme === 'wendlandt' ? (
     <div class="wendlandt-contact-page wendlandt-live-contact">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">Get in touch</p>
-        <h1>{page?.data.title || 'Contact'}</h1>
+        <h1>{title}</h1>
         <p>Questions about our work, a possible collaboration, or joining the group? We would be happy to hear from you.</p>
       </header>
       <div class="wendlandt-contact-grid">
@@ -52,7 +54,7 @@ const Content = rendered?.Content;
     </div>
   ) : (
     <>
-      <h1>{page?.data.title || 'Contact'}</h1>
+      <h1>{title}</h1>
       {settings.contact_email && <p>Email: <a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a></p>}
       {settings.address && <address>{settings.address}</address>}
       {settings.links?.length && <ul>{settings.links.map((link) => <li><a href={link.url}>{link.label}</a></li>)}</ul>}

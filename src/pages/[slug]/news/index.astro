@@ -1,10 +1,11 @@
 ---
 import LabLayout from '../../../layouts/LabLayout.astro';
 import { getCollection } from 'astro:content';
+import { isPageVisible, pageName } from '../../../data/labPages';
 
 export async function getStaticPaths() {
   const entries = await getCollection('labSettings');
-  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+  return entries.filter((entry) => !entry.id.startsWith('_') && isPageVisible(entry.data, 'news')).map((entry) => ({
     params: { slug: entry.id.split('/')[0] },
     props: { settings: entry.data },
   }));
@@ -12,17 +13,18 @@ export async function getStaticPaths() {
 
 const { slug } = Astro.params;
 const { settings } = Astro.props;
+const title = pageName(settings, 'news', 'News');
 const entries = (await getCollection('news'))
   .filter((entry) => entry.id.startsWith(`${slug}/news/`))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
-<LabLayout slug={slug} settings={settings} title={`News | ${settings.group_name || `${slug} Lab`}`}>
+<LabLayout slug={slug} settings={settings} title={`${title} | ${settings.group_name || `${slug} Lab`}`}>
   {settings.theme === 'wendlandt' ? (
     <div class="wendlandt-news-page">
       <header class="wendlandt-page-intro">
         <p class="wendlandt-eyebrow">From the group</p>
-        <h1>News</h1>
+        <h1>{title}</h1>
         <p>Updates from the lab: new ideas, shared milestones, and the people behind our chemistry.</p>
       </header>
       {entries.length ? (
@@ -46,7 +48,7 @@ const entries = (await getCollection('news'))
     </div>
   ) : (
     <>
-      <h1>News</h1>
+      <h1>{title}</h1>
       {entries.length ? <ul class="news-list">{entries.map((entry) => {
         const post = entry.id.split('/').at(-1);
         return <li>{entry.data.image && <img src={entry.data.image} alt="" />}<div><time datetime={entry.data.date.toISOString().slice(0, 10)}>{entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time><h2><a href={`/${slug}/news/${post}/`}>{entry.data.title}</a></h2></div></li>;

@@ -1,15 +1,22 @@
 import {
   ContentInputError,
   loadLabContent,
+  parseContentMarkdown,
   parseFaculty,
   prepareContentFile,
+  preparePeopleOrder,
   prepareUpload,
   serializeFaculty,
   type FacultyRecord,
 } from './content';
 import {
   getInstallationToken,
+  getRepositorySnapshot,
+  readRepositoryBlobs,
   readRepositoryFile,
+  commitRepositoryChanges,
+  BlobScanError,
+  RepositoryConflictError,
   writeRepositoryFile,
 } from './github';
 import { addFacultySite, OnboardingError, switchToManagedSite } from './onboarding';
@@ -700,6 +707,266 @@ const handleUpload = async (request: Request, env: Env, slug: string) => {
   }
 };
 
+const getManagedLabSnapshot = async (env: Env, slug: string, token: string) => {
+  const snapshot = await getRepositorySnapshot(env, token);
+  const faculty = parseFaculty(
+    await readRepositoryFile(env, token, 'src/data/faculty.yaml', snapshot.head),
+  );
+  if (!faculty.some((record) => record.slug === slug && record.type === 'managed')) {
+    throw new ApiError(404, 'This faculty member does not currently have a managed lab site.');
+  }
+  return snapshot;
+};
+
+const readPeopleAtHead = async (
+  env: Env,
+  token: string,
+  slug: string,
+  head: string,
+  paths: string[],
+) => {
+  const base = `src/content/labs/${slug}/people`;
+  const files = paths.filter((path) => {
+    const relative = path.slice(`${base}/`.length);
+    return path.startsWith(`${base}/`) && relative.endsWith('.md') && !relative.includes('/');
+  });
+  return Promise.all(files.map(async (path) => {
+    const id = path.slice(`${base}/`.length, -3);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+      throw new Error(`The people entry ${path} has an invalid ID.`);
+    }
+    const data = parseContentMarkdown(await readRepositoryFile(env, token, path, head));
+    if (typeof data.body !== 'string') throw new Error('A people entry has invalid text.');
+    return { id, data, body: data.body };
+  }));
+};
+
+const handlePeopleOrder = async (request: Request, env: Env, slug: string) => {
+  await requireLabEditor(request, env, slug);
+  const body = await readJson(request);
+  let token: string;
+  try {
+    token = await getInstallationToken(env);
+  } catch (error) {
+    console.error('Lab member order token request failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The member order could not be saved right now.');
+  }
+  let snapshot;
+  let files: ReturnType<typeof preparePeopleOrder>['files'];
+  try {
+    snapshot = await getManagedLabSnapshot(env, slug, token);
+    const paths = snapshot.tree.filter((entry) => entry.type === 'blob').map((entry) => entry.path);
+    const people = await readPeopleAtHead(env, token, slug, snapshot.head, paths);
+    ({ files } = preparePeopleOrder(slug, body.ids, people));
+  } catch (error) {
+    if (error instanceof ContentInputError) throw new ApiError(400, error.message);
+    if (error instanceof ApiError) throw error;
+    console.error('Lab member order could not be prepared:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The member order could not be saved right now.');
+  }
+  if (files.length === 0) return json(request, 200, { ok: true, commitUrl: null });
+  try {
+    const commitUrl = await commitRepositoryChanges(
+      env,
+      token,
+      snapshot,
+      files,
+      `Reorder ${slug} lab members`,
+    );
+    return json(request, 200, { ok: true, commitUrl });
+  } catch (error) {
+    if (error instanceof RepositoryConflictError) throw new ApiError(409, error.message);
+    console.error('Lab member order commit failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The member order could not be saved. Please reload and try again.');
+  }
+};
+
+// At most 30 GraphQL requests plus nine other GitHub requests leave free-plan headroom.
+const photoScanBatchSize = 20;
+const maxPhotoScanBatches = 30;
+const maxPhotoScanBatchBytes = 1024 * 1024;
+
+const decodeReferenceText = (source: string) => {
+  let text = source.replace(/\\\//g, '/')
+    .replace(/\\u([0-9a-f]{4})/gi, (_match, code: string) =>
+      String.fromCharCode(Number.parseInt(code, 16)))
+    .replace(/&#(?:x([0-9a-f]+)|([0-9]+));?/gi, (_match, hexValue: string, decimal: string) =>
+      String.fromCharCode(Number.parseInt(hexValue || decimal, hexValue ? 16 : 10)))
+    .replace(/&sol;/gi, '/');
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const decoded = text.replace(/(?:%[0-9a-f]{2})+/gi, (encoded) => {
+      try {
+        return decodeURIComponent(encoded);
+      } catch {
+        return encoded.replace(/%([0-9a-f]{2})/gi, (_match, byte: string) =>
+          String.fromCharCode(Number.parseInt(byte, 16)));
+      }
+    });
+    if (decoded === text) break;
+    text = decoded;
+  }
+  return text.toLowerCase();
+};
+
+const photoIsReferenced = async (
+  env: Env,
+  token: string,
+  snapshot: Awaited<ReturnType<typeof getRepositorySnapshot>>,
+  personPath: string,
+  slug: string,
+  photoPath: string,
+) => {
+  const basename = photoPath.slice(photoPath.lastIndexOf('/') + 1);
+  const candidates = [
+    basename,
+    `${slug}/uploads/${basename}`,
+    `/${slug}/uploads/${basename}`,
+    photoPath,
+  ].map((candidate) => decodeReferenceText(candidate));
+  const files = snapshot.tree.filter((entry) =>
+    entry.type === 'blob' && entry.path !== personPath && entry.path !== photoPath
+  );
+  const metadataBatchCount = Math.ceil(files.length / photoScanBatchSize);
+  if (metadataBatchCount * 2 > maxPhotoScanBatches) return 'over-budget' as const;
+  const textFiles: typeof files = [];
+  for (let offset = 0; offset < files.length; offset += photoScanBatchSize) {
+    const entries = files.slice(offset, offset + photoScanBatchSize);
+    let blobs: Awaited<ReturnType<typeof readRepositoryBlobs>>;
+    try {
+      blobs = await readRepositoryBlobs(env, token, entries, false);
+    } catch (error) {
+      if (error instanceof BlobScanError) return 'unreadable' as const;
+      throw error;
+    }
+    for (let index = 0; index < entries.length; index += 1) {
+      if (!blobs[index].isBinary) {
+        if (blobs[index].isTruncated) return 'unreadable' as const;
+        textFiles.push(entries[index]);
+      }
+    }
+  }
+  const batches: typeof textFiles[] = [];
+  let batch: typeof textFiles = [];
+  let batchBytes = 0;
+  for (const entry of textFiles) {
+    if (!Number.isSafeInteger(entry.size) || entry.size === undefined || entry.size < 0
+      || entry.size > maxPhotoScanBatchBytes) return 'over-budget' as const;
+    if (batch.length === photoScanBatchSize || batchBytes + entry.size > maxPhotoScanBatchBytes) {
+      batches.push(batch);
+      batch = [];
+      batchBytes = 0;
+    }
+    batch.push(entry);
+    batchBytes += entry.size;
+  }
+  if (batch.length) batches.push(batch);
+  if (metadataBatchCount + batches.length > maxPhotoScanBatches) return 'over-budget' as const;
+  let referenced = false;
+  for (const entries of batches) {
+    let blobs: Awaited<ReturnType<typeof readRepositoryBlobs>>;
+    try {
+      blobs = await readRepositoryBlobs(env, token, entries, true);
+    } catch (error) {
+      if (error instanceof BlobScanError) return 'unreadable' as const;
+      throw error;
+    }
+    for (const blob of blobs) {
+      const normalized = decodeReferenceText(blob.text!);
+      if (candidates.some((candidate) => normalized.includes(candidate))) referenced = true;
+    }
+  }
+  return referenced ? 'referenced' as const : 'unused' as const;
+};
+
+const getExclusiveOwnLabPhoto = async (
+  env: Env,
+  token: string,
+  snapshot: Awaited<ReturnType<typeof getRepositorySnapshot>>,
+  slug: string,
+  personPath: string,
+  photo: unknown,
+) => {
+  if (typeof photo !== 'string' || !photo.startsWith(`/${slug}/uploads/`)) return { path: null };
+  let decodedPath: string;
+  try {
+    decodedPath = decodeURIComponent(new URL(photo, 'https://ualbanychem.org').pathname);
+  } catch {
+    return { path: null };
+  }
+  const segments = decodedPath.split('/');
+  if (segments.length !== 4 || segments[0] !== '' || segments[1] !== slug
+    || segments[2] !== 'uploads' || !segments[3] || segments[3] === '.' || segments[3] === '..') {
+    return { path: null };
+  }
+  const path = `public/${slug}/uploads/${segments[3]}`;
+  if (!snapshot.tree.some((entry) => entry.type === 'blob' && entry.path === path)) return { path: null };
+  const scan = await photoIsReferenced(env, token, snapshot, personPath, slug, path);
+  if (scan === 'over-budget') {
+    return {
+      path: null,
+      preservedReason: 'The photo was kept because the repository is too large to check all references safely.',
+    };
+  }
+  if (scan === 'unreadable') {
+    return {
+      path: null,
+      preservedReason: 'The photo was kept because the repository reference scan was incomplete or unreadable.',
+    };
+  }
+  return { path: scan === 'unused' ? path : null };
+};
+
+const handleDeletePerson = async (request: Request, env: Env, slug: string, id: string) => {
+  await requireLabEditor(request, env, slug);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+    throw new ApiError(400, 'Choose a valid person.');
+  }
+  let token: string;
+  try {
+    token = await getInstallationToken(env);
+  } catch (error) {
+    console.error('Person deletion token request failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The person could not be removed right now.');
+  }
+  const personPath = `src/content/labs/${slug}/people/${id}.md`;
+  let snapshot: Awaited<ReturnType<typeof getRepositorySnapshot>>;
+  let photo: Awaited<ReturnType<typeof getExclusiveOwnLabPhoto>>;
+  try {
+    snapshot = await getManagedLabSnapshot(env, slug, token);
+    const paths = new Set(snapshot.tree.filter((entry) => entry.type === 'blob').map((entry) => entry.path));
+    if (!paths.has(personPath)) throw new ApiError(404, 'That person could not be found.');
+    const person = parseContentMarkdown(await readRepositoryFile(env, token, personPath, snapshot.head));
+    photo = await getExclusiveOwnLabPhoto(
+      env, token, snapshot, slug, personPath, person.photo,
+    );
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    console.error('Person deletion could not be prepared:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The person could not be removed safely. Please try again.');
+  }
+  const changes = [{ path: personPath, delete: true as const }];
+  if (photo.path) changes.push({ path: photo.path, delete: true as const });
+  try {
+    const commitUrl = await commitRepositoryChanges(
+      env,
+      token,
+      snapshot,
+      changes,
+      `Remove ${id} from ${slug} lab`,
+    );
+    return json(request, 200, {
+      ok: true,
+      commitUrl,
+      photoDeleted: !!photo.path,
+      ...(photo.preservedReason ? { photoPreservedReason: photo.preservedReason } : {}),
+    });
+  } catch (error) {
+    if (error instanceof RepositoryConflictError) throw new ApiError(409, error.message);
+    console.error('Person deletion commit failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The person could not be removed. Please reload and try again.');
+  }
+};
+
 const route = async (request: Request, env: Env) => {
   const { pathname } = new URL(request.url);
   const method = request.method.toUpperCase();
@@ -754,6 +1021,12 @@ const route = async (request: Request, env: Env) => {
   }
   const uploadMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/uploads$/);
   if (method === 'POST' && uploadMatch) return handleUpload(request, env, uploadMatch[1]);
+  const peopleOrderMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/people\/order$/);
+  if (method === 'PUT' && peopleOrderMatch) return handlePeopleOrder(request, env, peopleOrderMatch[1]);
+  const personMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/people\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
+  if (method === 'DELETE' && personMatch) {
+    return handleDeletePerson(request, env, personMatch[1], personMatch[2]);
+  }
   return json(request, 404, { error: 'This editor service page was not found.' });
 };
 

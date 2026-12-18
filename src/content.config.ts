@@ -78,6 +78,17 @@ const labSettings = defineCollection({
       join: z.boolean().optional(),
       contact: z.boolean().optional(),
     }).optional(),
+    page_names: z.object({
+      home: z.string().optional(),
+      research: z.string().optional(),
+      instrumentation: z.string().optional(),
+      people: z.string().optional(),
+      publications: z.string().optional(),
+      teaching: z.string().optional(),
+      news: z.string().optional(),
+      join: z.string().optional(),
+      contact: z.string().optional(),
+    }).optional(),
   }),
 });
 
@@ -105,6 +116,7 @@ const people = defineCollection({
     email: z.string().optional(),
     order: z.number().optional(),
     alumni: z.boolean().optional(),
+    removed: z.boolean().optional(),
   }),
 });
 

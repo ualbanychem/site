@@ -1,6 +1,7 @@
 ---
 import LabLayout from '../../../layouts/LabLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { isPageVisible } from '../../../data/labPages';
 
 export async function getStaticPaths() {
   const [settingsEntries, newsEntries] = await Promise.all([
@@ -8,7 +9,11 @@ export async function getStaticPaths() {
     getCollection('news'),
   ]);
   return newsEntries
-    .filter((entry) => !entry.id.startsWith('_'))
+    .filter((entry) => {
+      if (entry.id.startsWith('_')) return false;
+      const setting = settingsEntries.find((item) => item.id.startsWith(`${entry.id.split('/')[0]}/`));
+      return setting && isPageVisible(setting.data, 'news');
+    })
     .map((entry) => {
       const parts = entry.id.split('/');
       const slug = parts[0];

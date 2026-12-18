@@ -2,10 +2,11 @@
 import LabLayout from '../../layouts/LabLayout.astro';
 import WendlandtPublicationFilter from '../../components/WendlandtPublicationFilter.astro';
 import { getCollection } from 'astro:content';
+import { isPageVisible, pageName } from '../../data/labPages';
 
 export async function getStaticPaths() {
   const entries = await getCollection('labSettings');
-  return entries.filter((entry) => !entry.id.startsWith('_')).map((entry) => ({
+  return entries.filter((entry) => !entry.id.startsWith('_') && isPageVisible(entry.data, 'publications')).map((entry) => ({
     params: { slug: entry.id.split('/')[0] },
     props: { settings: entry.data },
   }));
@@ -13,19 +14,20 @@ export async function getStaticPaths() {
 
 const { slug } = Astro.params;
 const { settings } = Astro.props;
+const title = pageName(settings, 'publications', 'Publications');
 const entries = (await getCollection('publications'))
   .filter((entry) => entry.id.startsWith(`${slug}/publications/`))
   .sort((a, b) => b.data.year - a.data.year);
 const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) => b - a);
 ---
 
-<LabLayout slug={slug} settings={settings} title={`Publications | ${settings.group_name || `${slug} Lab`}`}>
+<LabLayout slug={slug} settings={settings} title={`${title} | ${settings.group_name || `${slug} Lab`}`}>
   <div class:list={['publications-page', { 'wendlandt-publications-page': settings.theme === 'wendlandt', 'wanglab-publications-page': settings.theme === 'wanglab' }]}>
   {settings.theme === 'chakraborty' ? (
     <div class="chakraborty-publication-archive">
       <header class="chakraborty-page-intro">
         <p class="chakraborty-eyebrow">Research output</p>
-        <h1>Publications</h1>
+        <h1>{title}</h1>
         <p>Browse selected work from the group, organized by year.</p>
       </header>
       {entries.length ? years.map((year) => (
@@ -66,7 +68,7 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
       <div class="wanglab-publication-main">
         <header class="wanglab-page-heading">
           <p class="wanglab-eyebrow">Research output</p>
-          <h1>Publications</h1>
+          <h1>{title}</h1>
           <p>Browse the group's publications by year.</p>
         </header>
         {entries.length ? years.map((year) => (
@@ -89,7 +91,7 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
     </>
   ) : (
   <>
-  <h1>Publications</h1>
+  <h1>{title}</h1>
   {settings.theme === 'wendlandt' && <WendlandtPublicationFilter />}
   {entries.length ? years.map((year) => (
     <section class:list={[{ 'wendlandt-publication-year': settings.theme === 'wendlandt' }]} aria-labelledby={`year-${year}`}>

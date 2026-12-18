@@ -163,6 +163,17 @@
       publications: 'Publications',
       news: 'News',
     };
+    const pageTypes = [
+      ['home', 'Home'],
+      ['research', 'Research'],
+      ['people', 'People'],
+      ['publications', 'Publications'],
+      ['instrumentation', 'Instrumentation'],
+      ['teaching', 'Teaching'],
+      ['join', 'Join'],
+      ['news', 'News'],
+      ['contact', 'Contact'],
+    ];
     const entrySections = ['people', 'research', 'publications', 'news'];
     const field = (name, label, value = '', type = 'text', advanced = false) => `
       <label class="${advanced ? 'advanced-field' : ''}"${advanced && !advancedMode ? ' hidden' : ''}>${escapeHtml(label)}
@@ -180,10 +191,14 @@
     let advancedMode = false;
     let advancedSettingsOpened = false;
     let dirty = false;
+    const dirtyForms = new Set();
     let statusText = '';
     let statusIsError = false;
     const discardChanges = () => !dirty
       || confirm('You have unsaved changes. Discard them and continue?');
+    const discardOtherFormChanges = (form) =>
+      ![...dirtyForms].some((item) => item !== form)
+      || confirm('Other sections on this tab have unsaved changes. Discard them and continue?');
     const warnBeforeLeaving = (event) => {
       if (dirty) event.preventDefault();
     };
@@ -202,14 +217,13 @@
       content = current.content;
     };
 
-    const publish = async (method, collection, id, data) => {
-      if (!confirm('Save and publish this change? It will be committed to the website and the live site will rebuild.')) return;
+    const publish = async (method, collection, id, data, confirmation = 'Save and publish this change? It will be committed to the website and the live site will rebuild.') => {
+      if (!confirm(confirmation)) return;
       statusText = 'Saving your change…';
       statusIsError = false;
       renderStatus();
-      const activeForm = workspace.querySelector('#settings-form, #page-form, #entry-form');
-      const submitButton = activeForm?.querySelector('button[type="submit"]');
-      if (submitButton) submitButton.disabled = true;
+      const submitButtons = workspace.querySelectorAll('form button[type="submit"]');
+      submitButtons.forEach((button) => { button.disabled = true; });
       let saved;
       try {
         saved = await request(`/api/labs/${encodeURIComponent(labSlug)}`, {
@@ -220,7 +234,7 @@
         statusText = error.message;
         statusIsError = true;
         renderStatus();
-        if (submitButton) submitButton.disabled = false;
+        submitButtons.forEach((button) => { button.disabled = false; });
         return;
       }
       if (method === 'POST') selectedEntry = { id };
@@ -271,6 +285,7 @@
             });
             form.elements.namedItem(input.dataset.uploadFor).value = result.path;
             dirty = true;
+            dirtyForms.add(form);
             statusText = result.message;
             statusIsError = false;
             renderStatus();
@@ -311,7 +326,6 @@
     const renderSettings = () => {
       const settings = content.settings;
       const heroImages = Array.isArray(settings.hero_images) ? settings.hero_images : [];
-      const navKeys = ['home', 'research', 'facilities', 'instrumentation', 'people', 'publications', 'teaching', 'news', 'join', 'contact'];
       const links = Array.isArray(settings.links)
         ? settings.links.map((link) => `${link.label} | ${link.url}`).join('\n')
         : '';
@@ -349,55 +363,54 @@
               </div>
               <button type="button" id="add-hero-image" class="secondary">Add a homepage photo</button>
             </fieldset>
-            <label class="check-row">
-              <input name="show_alumni" type="checkbox"${settings.show_alumni !== false ? ' checked' : ''}>
-              <span>Show an alumni section on the People page</span>
-            </label>
             <label class="advanced-field"${advancedMode ? '' : ' hidden'}>Primary accent color
               <input name="primary_color" type="color" value="${escapeHtml(settings.primary_color || '#47156a')}">
             </label>
             <label class="advanced-field"${advancedMode ? '' : ' hidden'}>Additional links (one per line: label | URL)
               <textarea name="links" rows="4" placeholder="University at Albany | https://www.albany.edu/">${escapeHtml(links)}</textarea>
             </label>
-            <fieldset class="advanced-field navigation-fields"${advancedMode ? '' : ' hidden'}>
-              <legend>Show these links in the lab navigation</legend>
-              <div class="check-grid">
-                ${navKeys.map((key) => `
-                  <label class="check-row">
-                    <input type="checkbox" name="nav_${key}"${settings.navigation?.[key] !== false ? ' checked' : ''}>
-                    <span>${key.charAt(0).toUpperCase()}${key.slice(1)}</span>
-                  </label>`).join('')}
-              </div>
-              <p class="muted">Hiding a navigation link does not remove the page.</p>
-            </fieldset>
             <button type="submit">Save and publish website settings</button>
           </form>
         </section>`;
     };
 
     const renderPages = () => {
-      const page = content.pages.find((item) => item.id === selectedPage) || content.pages[0];
-      if (!page) return '<section class="editor-card"><h2>Pages</h2><p>This lab does not have any page files yet.</p></section>';
-      const pageLabels = {
-        home: 'Home',
-        join: 'Join the lab',
-        contact: 'Contact',
-        facilities: 'Facilities',
-        instrumentation: 'Instrumentation',
-        teaching: 'Teaching',
-      };
+      const editablePages = content.pages.filter((item) => item.id !== 'facilities');
+      const page = editablePages.find((item) => item.id === selectedPage) || editablePages[0];
+      selectedPage = page?.id || '';
       return `
         <section class="editor-card">
-          <h2>Edit a page</h2>
+          <h2>Pages</h2>
+          <p class="muted">Choose the name shown on the website and whether each page is public. Hidden pages and their direct addresses become unavailable after the website rebuilds; their saved content remains in the editor.</p>
+          <form id="page-settings-form" class="form-stack">
+            <div class="page-table-wrap">
+              <table class="page-table">
+                <thead><tr><th scope="col">Page type</th><th scope="col">Displayed page name</th><th scope="col">Show page?</th></tr></thead>
+                <tbody>${pageTypes.map(([key, label]) => {
+                  const savedPage = editablePages.find((item) => item.id === key);
+                  const name = content.settings.page_names?.[key] || savedPage?.title || label;
+                  return `<tr>
+                    <th scope="row">${escapeHtml(label)}</th>
+                    <td><input name="name_${key}" aria-label="Displayed page name for ${escapeHtml(label)}" maxlength="200" required value="${escapeHtml(name)}"></td>
+                    <td><input type="checkbox" name="visible_${key}" aria-label="Show ${escapeHtml(label)} page"${content.settings.navigation?.[key] !== false ? ' checked' : ''}></td>
+                  </tr>`;
+                }).join('')}</tbody>
+              </table>
+            </div>
+            <p class="muted">Hiding Home makes the lab’s main address unavailable. Hidden content and images may still be public in the repository.</p>
+            <button type="submit">Save and publish page settings</button>
+          </form>
+        </section>
+        ${page ? `<section class="editor-card">
+          <h2>Edit page text</h2>
           <label>Choose a page
-            <select id="page-picker">${content.pages.map((item) => `<option value="${escapeHtml(item.id)}"${item.id === selectedPage ? ' selected' : ''}>${escapeHtml(pageLabels[item.id] || item.id)}</option>`).join('')}</select>
+            <select id="page-picker">${editablePages.map((item) => `<option value="${escapeHtml(item.id)}"${item.id === page.id ? ' selected' : ''}>${escapeHtml(pageTypes.find(([key]) => key === item.id)?.[1] || item.id)}</option>`).join('')}</select>
           </label>
           <form id="page-form" class="form-stack">
-            ${field('title', 'Page heading', page.title || '')}
             ${markdownEditor('body', page.body || '', 'Page text')}
             <button type="submit">Save and publish this page</button>
           </form>
-        </section>`;
+        </section>` : ''}`;
     };
 
     const collectionFields = {
@@ -406,8 +419,6 @@
         ['role', 'Role or position', 'text', false],
         ['email', 'Email', 'email', false],
         ['photo', 'Photo', 'image', false],
-        ['order', 'Display order (optional)', 'number', true],
-        ['alumni', 'Alumni', 'checkbox', true],
         ['body', 'Biography', 'markdown', false],
       ],
       research: [
@@ -439,6 +450,46 @@
       publications: (item) => item.title,
       news: (item) => item.title,
     };
+    const sortedPeople = () => [...content.people].sort((a, b) =>
+      (a.order ?? 999) - (b.order ?? 999) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const personIcon = (kind) => kind === 'alumni'
+      ? '<span aria-hidden="true" class="alumni-icon">A</span>'
+      : kind === 'delete'
+        ? '<span aria-hidden="true" class="delete-icon">×</span>'
+        : '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7"/></svg>';
+    const renderPeople = () => {
+      const people = sortedPeople();
+      const group = (title, items, kind) => `
+        <section class="people-group${kind === 'removed' ? ' advanced-field' : ''}"${kind === 'removed' && !advancedMode ? ' hidden' : ''}>
+          <h3>${title}</h3>
+          ${items.length ? `<ol class="people-list">${items.map((person, index) => `
+            <li class="people-row" data-person-id="${escapeHtml(person.id)}"${kind === 'current' ? ' draggable="true"' : ''}>
+              <button type="button" class="person-name secondary" data-person-action="edit" data-id="${escapeHtml(person.id)}">${escapeHtml(person.name || person.id)}</button>
+              <span class="person-actions">
+                ${kind === 'current' ? `
+                  <button type="button" class="icon-button secondary" data-person-action="up" data-id="${escapeHtml(person.id)}" aria-label="Move ${escapeHtml(person.name)} up" title="Move up"${index === 0 ? ' disabled' : ''}>↑</button>
+                  <button type="button" class="icon-button secondary" data-person-action="down" data-id="${escapeHtml(person.id)}" aria-label="Move ${escapeHtml(person.name)} down" title="Move down"${index === items.length - 1 ? ' disabled' : ''}>↓</button>
+                  <button type="button" class="icon-button secondary" data-person-action="alumni" data-id="${escapeHtml(person.id)}" aria-label="Move ${escapeHtml(person.name)} to alumni" title="Move to alumni">${personIcon('alumni')}</button>` : ''}
+                ${kind !== 'current' ? `<button type="button" class="secondary" data-person-action="current" data-id="${escapeHtml(person.id)}">Move to current</button>` : ''}
+                ${kind === 'removed' ? `<button type="button" class="secondary" data-person-action="alumni" data-id="${escapeHtml(person.id)}">Move to alumni</button>` : ''}
+                ${kind !== 'removed' ? `<button type="button" class="icon-button secondary" data-person-action="remove" data-id="${escapeHtml(person.id)}" aria-label="Remove ${escapeHtml(person.name)} from the page" title="Remove from page">${personIcon('remove')}</button>` : ''}
+                <button type="button" class="icon-button danger advanced-field" data-person-action="delete" data-id="${escapeHtml(person.id)}" aria-label="Permanently delete ${escapeHtml(person.name)}" title="Permanently delete"${advancedMode ? '' : ' hidden'}>${personIcon('delete')}</button>
+              </span>
+            </li>`).join('')}</ol>` : '<p class="muted">No people in this list.</p>'}
+        </section>`;
+      return `
+        <section class="editor-card">
+          <h2>People</h2>
+          <p class="muted">Drag current members to reorder them, or use the arrow buttons. Changes are published after confirmation.</p>
+          <form id="people-settings-form" class="form-stack">
+            <label class="check-row"><input name="show_alumni" type="checkbox"${content.settings.show_alumni !== false ? ' checked' : ''}><span>Show an alumni section on the People page</span></label>
+            <button type="submit">Save and publish alumni setting</button>
+          </form>
+          ${group('Current members', people.filter((person) => !person.removed && !person.alumni), 'current')}
+          ${group('Alumni', people.filter((person) => !person.removed && person.alumni), 'alumni')}
+          ${group('Removed people', people.filter((person) => person.removed), 'removed')}
+        </section>`;
+    };
     const renderCollection = () => {
       const records = content[section] || [];
       const existing = records.find((item) => item.id === selectedEntry.id);
@@ -456,12 +507,13 @@
         return field(name, label, value, type, advanced);
       }).join('');
       const options = records.map((entry) => `
-        <option value="${escapeHtml(entry.id)}"${entry.id === selectedEntry.id ? ' selected' : ''}>
+        <option value="${escapeHtml(entry.id)}"${entry.id === selectedEntry.id ? ' selected' : ''}${section === 'people' && entry.removed ? ` class="advanced-field"${advancedMode ? '' : ' hidden'}` : ''}>
           ${escapeHtml(summaries[section](entry) || entry.id)}
         </option>`).join('');
       return `
-        <section class="editor-card">
-          <h2>${escapeHtml(collectionTitle)}</h2>
+        ${section === 'people' ? renderPeople() : ''}
+        <section class="editor-card${section === 'people' && item.removed ? ' advanced-field' : ''}"${section === 'people' && item.removed && !advancedMode ? ' hidden' : ''}>
+          <h2>${section === 'people' ? 'Edit a person' : escapeHtml(collectionTitle)}</h2>
           <div class="collection-controls">
             <label>Choose an item
               <select id="entry-picker">${!selectedEntry.id ? '<option value="" selected>New item</option>' : ''}${options || '<option value="">No items yet</option>'}</select>
@@ -477,6 +529,7 @@
 
     const renderSection = () => {
       dirty = false;
+      dirtyForms.clear();
       advancedSettingsOpened = advancedMode;
       workspace.innerHTML = `
         <div class="editor-topline">
@@ -501,6 +554,17 @@
         </div>`;
 
       workspace.querySelector('#advanced-mode').addEventListener('change', (event) => {
+        if (!event.target.checked && section === 'people'
+          && content.people.some((person) => person.id === selectedEntry.id && person.removed)) {
+          if (!discardChanges()) {
+            event.target.checked = true;
+            return;
+          }
+          advancedMode = false;
+          selectedEntry.id = sortedPeople().find((person) => !person.removed && !person.alumni)?.id || '';
+          renderSection();
+          return;
+        }
         advancedMode = event.target.checked;
         if (advancedMode) advancedSettingsOpened = true;
         workspace.querySelectorAll('.advanced-field, .advanced-hint').forEach((element) => {
@@ -513,7 +577,9 @@
           section = button.dataset.section;
           selectedEntry = {};
           if (entrySections.includes(section)) {
-            selectedEntry.id = content[section][0]?.id || '';
+            selectedEntry.id = section === 'people'
+              ? sortedPeople().find((person) => !person.removed && !person.alumni)?.id || ''
+              : content[section][0]?.id || '';
           }
           statusText = '';
           renderSection();
@@ -533,13 +599,12 @@
         });
       });
 
-      const activeForm = workspace.querySelector('#settings-form, #page-form, #entry-form');
-      if (activeForm) {
-        activeForm.addEventListener('input', () => { dirty = true; });
-        activeForm.addEventListener('change', (event) => {
-          if (event.target.type !== 'file') dirty = true;
+      workspace.querySelectorAll('#settings-form, #page-settings-form, #people-settings-form, #page-form, #entry-form').forEach((form) => {
+        form.addEventListener('input', () => { dirty = true; dirtyForms.add(form); });
+        form.addEventListener('change', (event) => {
+          if (event.target.type !== 'file') { dirty = true; dirtyForms.add(form); }
         });
-      }
+      });
 
       const settingsForm = workspace.querySelector('#settings-form');
       if (settingsForm) {
@@ -559,6 +624,7 @@
         });
         settingsForm.addEventListener('submit', async (event) => {
           event.preventDefault();
+          if (!discardOtherFormChanges(settingsForm)) return;
           const data = new FormData(settingsForm);
           const next = {
             ...content.settings,
@@ -574,7 +640,6 @@
               .map((input) => input.value.trim())
               .filter(Boolean)
               .map((image) => ({ image })),
-            show_alumni: data.has('show_alumni'),
           };
           if (advancedMode || advancedSettingsOpened) {
             next.primary_color = data.get('primary_color');
@@ -588,12 +653,41 @@
                   ? { label: line, url: '' }
                   : { label: line.slice(0, separator).trim(), url: line.slice(separator + 1).trim() };
               });
-            next.navigation = Object.fromEntries(
-              ['home', 'research', 'facilities', 'instrumentation', 'people', 'publications', 'teaching', 'news', 'join', 'contact']
-                .map((key) => [key, data.has(`nav_${key}`)]),
-            );
           }
           await publish('PUT', 'settings', 'settings', next);
+        });
+      }
+
+      const pageSettingsForm = workspace.querySelector('#page-settings-form');
+      if (pageSettingsForm) {
+        pageSettingsForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (!discardOtherFormChanges(pageSettingsForm)) return;
+          const data = new FormData(pageSettingsForm);
+          const navigation = { ...content.settings.navigation };
+          const pageNames = { ...content.settings.page_names };
+          pageTypes.forEach(([key]) => {
+            navigation[key] = data.has(`visible_${key}`);
+            pageNames[key] = String(data.get(`name_${key}`) || '').trim();
+          });
+          await publish('PUT', 'settings', 'settings', {
+            ...content.settings,
+            navigation,
+            page_names: pageNames,
+          }, 'Save these page settings and rebuild the public website? Hidden pages and their direct addresses will no longer be available.');
+        });
+      }
+
+      const peopleSettingsForm = workspace.querySelector('#people-settings-form');
+      if (peopleSettingsForm) {
+        peopleSettingsForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (!discardOtherFormChanges(peopleSettingsForm)) return;
+          const data = new FormData(peopleSettingsForm);
+          await publish('PUT', 'settings', 'settings', {
+            ...content.settings,
+            show_alumni: data.has('show_alumni'),
+          });
         });
       }
 
@@ -611,9 +705,10 @@
         const pageForm = workspace.querySelector('#page-form');
         pageForm.addEventListener('submit', async (event) => {
           event.preventDefault();
+          if (!discardOtherFormChanges(pageForm)) return;
           const data = new FormData(pageForm);
           await publish('PUT', 'pages', selectedPage, {
-            title: data.get('title'),
+            title: content.pages.find((page) => page.id === selectedPage)?.title || '',
             body: data.get('body'),
           });
         });
@@ -641,11 +736,14 @@
         const entryForm = workspace.querySelector('#entry-form');
         entryForm.addEventListener('submit', async (event) => {
           event.preventDefault();
+          if (!discardOtherFormChanges(entryForm)) return;
           const formData = new FormData(entryForm);
-          const data = {};
+          const existing = (content[section] || []).find((item) => item.id === selectedEntry.id);
+          const data = { ...existing };
           collectionFields[section].forEach(([name, , type]) => {
             if (type === 'checkbox') data[name] = formData.has(name);
             else if (type === 'number' && formData.get(name) !== '') data[name] = Number(formData.get(name));
+            else if (type === 'number') delete data[name];
             else if (formData.has(name)) data[name] = formData.get(name);
           });
           const heading = data.name || data.title;
@@ -661,6 +759,104 @@
           await publish(selectedEntry.id ? 'PUT' : 'POST', section, id, data);
         });
         uploadImages(entryForm);
+      }
+
+      if (section === 'people') {
+        const changePeople = async (path, method, data, confirmation, onSuccess = () => {}) => {
+          if (!discardChanges() || !confirm(confirmation)) return;
+          statusText = 'Saving your change…';
+          statusIsError = false;
+          renderStatus();
+          const buttons = [...workspace.querySelectorAll('button')];
+          const previouslyDisabled = buttons.map((button) => button.disabled);
+          buttons.forEach((button) => { button.disabled = true; });
+          try {
+            const result = await request(`/api/labs/${encodeURIComponent(labSlug)}/people${path}`, {
+              method,
+              ...(data ? { body: JSON.stringify(data) } : {}),
+            });
+            onSuccess(result);
+            statusText = result.message || 'Your change was saved. The website will update after the rebuild.';
+            try {
+              await refresh();
+              statusIsError = false;
+            } catch {
+              statusText = 'Your change was saved, but the editor could not reload. Refresh this page to see it.';
+              statusIsError = true;
+            }
+            renderSection();
+          } catch (error) {
+            statusText = error.message;
+            statusIsError = true;
+            renderStatus();
+            buttons.forEach((button, index) => { button.disabled = previouslyDisabled[index]; });
+          }
+        };
+        const currentPeople = () => sortedPeople().filter((person) => !person.removed && !person.alumni);
+        const saveOrder = async (ids) => {
+          const currentIds = currentPeople().map((person) => person.id);
+          if (ids.join('\0') === currentIds.join('\0')) return;
+          await changePeople('/order', 'PUT', { ids }, 'Save this new order and rebuild the public website?');
+        };
+        workspace.querySelectorAll('[data-person-action]').forEach((button) => {
+          button.addEventListener('click', async () => {
+            const person = content.people.find((item) => item.id === button.dataset.id);
+            if (!person) return;
+            const action = button.dataset.personAction;
+            if (action === 'edit') {
+              if (!discardChanges()) return;
+              selectedEntry = { id: person.id };
+              statusText = '';
+              renderSection();
+            } else if (action === 'up' || action === 'down') {
+              const ids = currentPeople().map((item) => item.id);
+              const from = ids.indexOf(person.id);
+              const to = from + (action === 'up' ? -1 : 1);
+              if (from < 0 || to < 0 || to >= ids.length) return;
+              [ids[from], ids[to]] = [ids[to], ids[from]];
+              await saveOrder(ids);
+            } else if (action === 'delete') {
+              await changePeople(`/${encodeURIComponent(person.id)}`, 'DELETE', null,
+                `Permanently remove ${person.name} and their unshared uploaded photo from the website? This cannot be undone in the editor.`,
+                (result) => {
+                  if (selectedEntry.id === person.id) selectedEntry = {};
+                  if (person.photo && !result.photoDeleted) {
+                    result.message = 'The person was removed. Their photo was kept because it is shared or cannot be safely deleted.';
+                  }
+                });
+            } else {
+              if (!discardChanges()) return;
+              const next = {
+                ...person,
+                removed: action === 'remove',
+                alumni: action === 'alumni',
+              };
+              const actionText = action === 'remove' ? 'remove from the page' : action === 'alumni' ? 'move to alumni' : 'move to current members';
+              await publish('PUT', 'people', person.id, next,
+                `Confirm: ${actionText} ${person.name}? The public website will rebuild.`);
+            }
+          });
+        });
+        let draggedPerson = '';
+        workspace.querySelectorAll('.people-row[draggable="true"]').forEach((row) => {
+          row.addEventListener('dragstart', (event) => {
+            draggedPerson = row.dataset.personId;
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', draggedPerson);
+          });
+          row.addEventListener('dragover', (event) => { event.preventDefault(); });
+          row.addEventListener('drop', async (event) => {
+            event.preventDefault();
+            const ids = currentPeople().map((item) => item.id);
+            const from = ids.indexOf(draggedPerson);
+            const to = ids.indexOf(row.dataset.personId);
+            draggedPerson = '';
+            if (from < 0 || to < 0 || from === to) return;
+            ids.splice(to, 0, ids.splice(from, 1)[0]);
+            await saveOrder(ids);
+          });
+          row.addEventListener('dragend', () => { draggedPerson = ''; });
+        });
       }
       renderStatus();
     };

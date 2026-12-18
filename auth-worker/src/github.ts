@@ -14,6 +14,29 @@ interface GitHubFile {
 
 type WriteMode = 'create' | 'update' | 'upsert';
 
+export interface RepositoryTreeEntry {
+  path: string;
+  type: string;
+  mode: string;
+  sha: string;
+  size?: number;
+}
+
+export interface RepositorySnapshot {
+  head: string;
+  treeSha: string;
+  tree: RepositoryTreeEntry[];
+}
+
+export interface RepositoryChange {
+  path: string;
+  content?: string;
+  delete?: true;
+}
+
+export class RepositoryConflictError extends Error {}
+export class BlobScanError extends Error {}
+
 const encodeBase64Url = (value: string | Uint8Array) => {
   const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : value;
   let binary = '';
@@ -154,6 +177,138 @@ export const githubRequest = async <T>(
     throw new Error(`GitHub request failed (${response.status}): ${body.slice(0, 300)}`);
   }
   return response.json() as Promise<T>;
+};
+
+const repositoryApiPath = (env: GitHubEnvironment) =>
+  `/repos/${encodeURIComponent(env.GITHUB_OWNER)}/${encodeURIComponent(env.GITHUB_REPO)}`;
+
+export const getRepositorySnapshot = async (
+  env: GitHubEnvironment,
+  token: string,
+): Promise<RepositorySnapshot> => {
+  const repo = repositoryApiPath(env);
+  const branch = encodeURIComponent(env.GITHUB_BRANCH);
+  const ref = await githubRequest<{ object?: { sha?: string } }>(
+    env, token, `${repo}/git/ref/heads/${branch}`,
+  );
+  const head = ref.object?.sha;
+  if (!head) throw new Error('GitHub did not return the current branch head.');
+  const commit = await githubRequest<{ tree?: { sha?: string } }>(
+    env, token, `${repo}/git/commits/${encodeURIComponent(head)}`,
+  );
+  const treeSha = commit.tree?.sha;
+  if (!treeSha) throw new Error('GitHub did not return the current commit tree.');
+  const tree = await githubRequest<{ tree?: RepositoryTreeEntry[]; truncated?: boolean }>(
+    env, token, `${repo}/git/trees/${encodeURIComponent(treeSha)}?recursive=1`,
+  );
+  if (tree.truncated !== false || !Array.isArray(tree.tree)
+    || tree.tree.some((entry) => !entry || typeof entry.path !== 'string'
+      || typeof entry.type !== 'string' || typeof entry.sha !== 'string')) {
+    throw new Error('GitHub did not return the complete repository file list.');
+  }
+  return { head, treeSha, tree: tree.tree };
+};
+
+export const readRepositoryBlobs = async (
+  env: GitHubEnvironment,
+  token: string,
+  entries: RepositoryTreeEntry[],
+  includeText: boolean,
+) => {
+  const declarations = entries.map((_entry, index) => `$sha${index}: String!`).join(', ');
+  const selections = entries.map((_entry, index) =>
+    `blob${index}: object(expression: $sha${index}) { ... on Blob { oid byteSize isBinary isTruncated${includeText ? ' text' : ''} } }`,
+  ).join('\n');
+  const variables: Record<string, string> = { owner: env.GITHUB_OWNER, name: env.GITHUB_REPO };
+  entries.forEach((entry, index) => { variables[`sha${index}`] = entry.sha; });
+  let result: {
+    errors?: unknown;
+    data?: { repository?: Record<string, unknown> | null } | null;
+  };
+  try {
+    result = await githubRequest(env, token, '/graphql', {
+      method: 'POST',
+      body: JSON.stringify({
+        query: `query($owner: String!, $name: String!, ${declarations}) {
+          repository(owner: $owner, name: $name) { ${selections} }
+        }`,
+        variables,
+      }),
+    });
+  } catch {
+    throw new BlobScanError('GitHub could not complete the photo reference scan.');
+  }
+  if (!result || (result.errors !== undefined
+    && (!Array.isArray(result.errors) || result.errors.length > 0))
+    || !result.data?.repository) {
+    throw new BlobScanError('GitHub could not complete the photo reference scan.');
+  }
+  return entries.map((entry, index) => {
+    const value = result.data!.repository![`blob${index}`];
+    if (typeof value !== 'object' || value === null) {
+      throw new BlobScanError('A tracked file could not be read for the photo reference scan.');
+    }
+    const blob = value as Record<string, unknown>;
+    if (blob.oid !== entry.sha || typeof blob.isBinary !== 'boolean'
+      || typeof blob.byteSize !== 'number'
+      || !Number.isSafeInteger(blob.byteSize) || blob.byteSize < 0
+      || blob.byteSize !== entry.size || typeof blob.isTruncated !== 'boolean') {
+      throw new BlobScanError('A tracked file was unreadable or truncated during the photo reference scan.');
+    }
+    if (includeText && (blob.isBinary !== false || blob.isTruncated !== false
+      || typeof blob.text !== 'string'
+      || new TextEncoder().encode(blob.text).byteLength !== blob.byteSize)) {
+      throw new BlobScanError('A tracked file was unreadable or truncated during the photo reference scan.');
+    }
+    return { isBinary: blob.isBinary, isTruncated: blob.isTruncated, text: blob.text as string | undefined };
+  });
+};
+
+export const commitRepositoryChanges = async (
+  env: GitHubEnvironment,
+  token: string,
+  snapshot: RepositorySnapshot,
+  changes: RepositoryChange[],
+  message: string,
+) => {
+  if (changes.length === 0) throw new Error('There are no repository changes to commit.');
+  const repo = repositoryApiPath(env);
+  const branch = encodeURIComponent(env.GITHUB_BRANCH);
+  const tree = await githubRequest<{ sha?: string }>(env, token, `${repo}/git/trees`, {
+    method: 'POST',
+    body: JSON.stringify({
+      base_tree: snapshot.treeSha,
+      tree: changes.map((change) => change.delete
+        ? { path: change.path, mode: '100644', type: 'blob', sha: null }
+        : { path: change.path, mode: '100644', type: 'blob', content: change.content }),
+    }),
+  });
+  if (!tree.sha) throw new Error('GitHub did not return the updated tree.');
+  const commit = await githubRequest<{ sha?: string; html_url?: string }>(
+    env, token, `${repo}/git/commits`, {
+      method: 'POST',
+      body: JSON.stringify({
+        message,
+        tree: tree.sha,
+        parents: [snapshot.head],
+      }),
+    },
+  );
+  if (!commit.sha) throw new Error('GitHub did not return the new commit.');
+  try {
+    await githubRequest(env, token, `${repo}/git/refs/heads/${branch}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ sha: commit.sha, force: false }),
+    });
+  } catch (error) {
+    if (error instanceof Error
+      && (/GitHub request failed \((?:409|422)\)/.test(error.message)
+        || /fast.forward/i.test(error.message))) {
+      throw new RepositoryConflictError('The repository changed while saving. Reload and try again.');
+    }
+    throw error;
+  }
+  return commit.html_url;
 };
 
 const repositoryPath = (env: GitHubEnvironment, filePath: string) =>

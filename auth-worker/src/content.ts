@@ -59,13 +59,15 @@ export const serializeFaculty = (records: FacultyRecord[]) =>
     return lines.join('\n');
   }).join('\n')}\n`;
 
-const parseMarkdownFile = (source: string) => {
+const parseMarkdownFile = (source: string): Record<string, unknown> & { body: string } => {
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/);
   if (!match) throw new Error('A Markdown file is missing valid YAML front matter.');
   const metadata: unknown = parse(match[1]);
   if (!isRecord(metadata)) throw new Error('Markdown front matter must be a YAML object.');
   return { ...metadata, body: match[2].trimEnd() };
 };
+
+export const parseContentMarkdown = parseMarkdownFile;
 
 const requireString = (value: unknown, field: string) => {
   if (typeof value !== 'string') throw new Error(`Content field "${field}" must be text.`);
@@ -166,6 +168,17 @@ const navigationKeys = new Set([
   'news',
   'join',
   'contact',
+]);
+const pageNameKeys = new Set([
+  'home',
+  'research',
+  'people',
+  'publications',
+  'instrumentation',
+  'join',
+  'news',
+  'contact',
+  'teaching',
 ]);
 
 const fail = (message: string): never => {
@@ -276,6 +289,7 @@ const validateSettings = (slug: string, value: unknown) => {
     'address',
     'links',
     'navigation',
+    'page_names',
   ]);
   if (Object.keys(data).some((key) => !allowed.has(key))) {
     return fail('Website settings include an unsupported field.');
@@ -339,6 +353,16 @@ const validateSettings = (slug: string, value: unknown) => {
     }
     result.navigation = navigation;
   }
+  if (data.page_names !== undefined) {
+    const pageNames = record(data.page_names, 'Page names');
+    if (Object.keys(pageNames).some((key) => !pageNameKeys.has(key))) {
+      return fail('Page names include an unsupported page.');
+    }
+    result.page_names = Object.fromEntries(Object.entries(pageNames).map(([key, value]) => [
+      key,
+      text(value, `Page name for ${key}`, { required: true, maximum: 200 }),
+    ]));
+  }
   return result;
 };
 
@@ -367,6 +391,10 @@ const validateEntry = (slug: string, collection: string, value: unknown) => {
     if (data.alumni !== undefined) {
       if (typeof data.alumni !== 'boolean') return fail('Alumni must be on or off.');
       result.alumni = data.alumni;
+    }
+    if (data.removed !== undefined) {
+      if (typeof data.removed !== 'boolean') return fail('Removed must be on or off.');
+      result.removed = data.removed;
     }
   } else if (collection === 'research') {
     result.title = text(data.title, 'Research topic title', { required: true, maximum: 200 });
@@ -431,6 +459,37 @@ export const prepareContentFile = (
     path: `src/content/labs/${labSlug}/${collection}/${id}.md`,
     content: stringifyMarkdown(entry.data, entry.body),
     message: `Update ${labSlug} ${collection} item`,
+  };
+};
+
+export const preparePeopleOrder = (
+  labSlug: string,
+  idsValue: unknown,
+  people: Array<{ id: string; data: Record<string, unknown>; body: string }>,
+) => {
+  if (!isValidSlug(labSlug)) return fail('Choose a valid lab.');
+  if (!Array.isArray(idsValue) || idsValue.some((id) => typeof id !== 'string' || !isValidSlug(id))) {
+    return fail('Provide a list of valid person IDs.');
+  }
+  const currentPeople = people.filter((person) =>
+    person.data.alumni !== true && person.data.removed !== true
+  );
+  const currentIds = new Set(currentPeople.map(({ id }) => id));
+  if (new Set(idsValue).size !== idsValue.length
+    || idsValue.length !== currentIds.size
+    || idsValue.some((id) => !currentIds.has(id))) {
+    return fail('The order must include every current member exactly once.');
+  }
+  const byId = new Map(currentPeople.map((person) => [person.id, person]));
+  return {
+    files: idsValue.map((id, order) => {
+      const person = byId.get(id as string)!;
+      return {
+        path: `src/content/labs/${labSlug}/people/${person.id}.md`,
+        content: stringifyMarkdown({ ...person.data, order }, person.body),
+      };
+    }),
+    message: `Reorder ${labSlug} lab members`,
   };
 };
 
