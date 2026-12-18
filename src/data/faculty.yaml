@@ -12,6 +12,3 @@
   area: EXAMPLE independent faculty profile
   type: independent
   url: https://example.edu/research/example/
-- name: Example Managed
-  slug: example-managed
-  type: managed
