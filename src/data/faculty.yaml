@@ -10,3 +10,7 @@
   type: redirect
   area: Materials Chemistry, Inorganic Chemistry, Chemical Metallurgy
   url: https://yeunglab.com/
+- name: Alan Chen
+  slug: chen
+  type: managed
+  area: Physics-Based Computational Biochemistry, RNA, and Computational Materials
