@@ -100,6 +100,7 @@ const labPages = defineCollection({
   }),
   schema: z.object({
     title: z.string().optional(),
+    show_text: z.boolean().optional(),
   }),
 });
 

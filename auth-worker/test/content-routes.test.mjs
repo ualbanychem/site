@@ -567,6 +567,46 @@ test('editor and Worker use the same lab content endpoint', async () => {
   }
 });
 
+test('saving a page creates missing page text and updates existing text', async () => {
+  const realFetch = globalThis.fetch;
+  const writes = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const address = String(url);
+    if (address.endsWith('/access_tokens')) return Response.json({ token: 'test-token' });
+    if (address.includes('/contents/src/data/faculty.yaml')) {
+      return Response.json({ content: btoa('- name: Test Lab\n  slug: test-lab\n  type: managed\n') });
+    }
+    if (address.includes('/contents/src/content/labs/test-lab/pages/')) {
+      if (options.method === 'PUT') {
+        writes.push(JSON.parse(options.body));
+        return Response.json({ commit: { html_url: 'https://example.test/commit' } });
+      }
+      if (address.includes('/home.md')) return Response.json({ sha: 'existing-sha' });
+      return new Response(null, { status: 404 });
+    }
+    throw new Error(`Unexpected GitHub request: ${address}`);
+  };
+  try {
+    const save = (id, allowed = true) => worker.fetch(request('PUT', {
+      collection: 'pages',
+      id,
+      data: { title: id, body: 'Example page text' },
+    }), makeEnvironment(allowed));
+    assert.equal((await save('instrumentation')).status, 200);
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].sha, undefined);
+    assert.match(Buffer.from(writes[0].content, 'base64').toString('utf8'), /Example page text/);
+    assert.equal((await save('home')).status, 200);
+    assert.equal(writes[1].sha, 'existing-sha');
+    assert.equal(parseFrontmatter(Buffer.from(writes[1].content, 'base64').toString('utf8')).show_text, true);
+    assert.equal((await save('contact', false)).status, 403);
+    assert.equal((await save('unsupported')).status, 400);
+    assert.equal(writes.length, 2);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test('only an administrator can create or convert faculty sites, with conflict protection', async () => {
   const files = new Map([
     ['src/data/faculty.yaml', '- name: Example Person\n  slug: example-person\n  area: Chemistry\n  type: redirect\n  url: https://example.test/\n  custom: retained\n'],

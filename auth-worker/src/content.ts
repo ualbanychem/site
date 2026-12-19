@@ -445,7 +445,7 @@ export const prepareContentFile = (
     const page = validatePage(value);
     return {
       path: `src/content/labs/${labSlug}/pages/${id}.md`,
-      content: stringifyMarkdown(page.data, page.body),
+      content: stringifyMarkdown({ ...page.data, ...(id === 'home' ? { show_text: true } : {}) }, page.body),
       message: `Update ${labSlug} ${id} page`,
     };
   }

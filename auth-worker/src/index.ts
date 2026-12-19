@@ -652,7 +652,7 @@ const handleSaveLabContent = async (
       file.path,
       file.content,
       file.message,
-      mode,
+      body.collection === 'pages' ? 'upsert' : mode,
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown GitHub error';

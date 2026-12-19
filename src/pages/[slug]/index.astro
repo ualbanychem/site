@@ -76,6 +76,7 @@ const ResearchLink = isPageVisible(settings, 'research') ? 'a' : 'div';
           </div>
         )
       ) : Content ? <article class="prose"><Content /></article> : <p class="empty-state">Nothing here yet.</p>}
+      {theme === 'feldblyum' && page?.data.show_text && Content && <article class="prose"><Content /></article>}
     </>
   )}
 </LabLayout>

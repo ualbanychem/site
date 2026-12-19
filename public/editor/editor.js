@@ -155,14 +155,6 @@
     const result = await request(`/api/labs/${encodeURIComponent(labSlug)}`);
     let content = result.content;
     const siteName = content.settings.group_name || content.faculty.name;
-    const sectionNames = {
-      settings: 'Website',
-      pages: 'Pages',
-      people: 'People',
-      research: 'Research',
-      publications: 'Publications',
-      news: 'News',
-    };
     const pageTypes = [
       ['home', 'Home'],
       ['research', 'Research'],
@@ -175,6 +167,10 @@
       ['contact', 'Contact'],
     ];
     const entrySections = ['people', 'research', 'publications', 'news'];
+    const pageName = (key, fallback) =>
+      content.settings.page_names?.[key]
+      || content.pages.find((page) => page.id === key)?.title
+      || fallback;
     const field = (name, label, value = '', type = 'text', advanced = false) => `
       <label class="${advanced ? 'advanced-field' : ''}"${advanced && !advancedMode ? ' hidden' : ''}>${escapeHtml(label)}
         <input name="${escapeHtml(name)}" type="${type}" value="${escapeHtml(value)}">
@@ -186,7 +182,6 @@
         <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload-for="${escapeHtml(name)}">
       </label>`;
     let section = 'settings';
-    let selectedPage = content.pages.find((page) => page.id === 'home')?.id || content.pages[0]?.id || '';
     let selectedEntry = {};
     let advancedMode = false;
     let advancedSettingsOpened = false;
@@ -375,9 +370,6 @@
     };
 
     const renderPages = () => {
-      const editablePages = content.pages.filter((item) => item.id !== 'facilities');
-      const page = editablePages.find((item) => item.id === selectedPage) || editablePages[0];
-      selectedPage = page?.id || '';
       return `
         <section class="editor-card">
           <h2>Pages</h2>
@@ -387,8 +379,7 @@
               <table class="page-table">
                 <thead><tr><th scope="col">Page type</th><th scope="col">Displayed page name</th><th scope="col">Show page?</th></tr></thead>
                 <tbody>${pageTypes.map(([key, label]) => {
-                  const savedPage = editablePages.find((item) => item.id === key);
-                  const name = content.settings.page_names?.[key] || savedPage?.title || label;
+                  const name = pageName(key, label);
                   return `<tr>
                     <th scope="row">${escapeHtml(label)}</th>
                     <td><input name="name_${key}" aria-label="Displayed page name for ${escapeHtml(label)}" maxlength="200" required value="${escapeHtml(name)}"></td>
@@ -397,20 +388,23 @@
                 }).join('')}</tbody>
               </table>
             </div>
-            <p class="muted">Hiding Home makes the lab’s main address unavailable. Hidden content and images may still be public in the repository.</p>
+            <p class="muted">Hidden pages do not appear in the editor tabs. Save these settings to update the public website. Hiding Home makes the lab’s main address unavailable. Hidden content and images may still be public in the repository.</p>
             <button type="submit">Save and publish page settings</button>
           </form>
-        </section>
-        ${page ? `<section class="editor-card">
-          <h2>Edit page text</h2>
-          <label>Choose a page
-            <select id="page-picker">${editablePages.map((item) => `<option value="${escapeHtml(item.id)}"${item.id === page.id ? ' selected' : ''}>${escapeHtml(pageTypes.find(([key]) => key === item.id)?.[1] || item.id)}</option>`).join('')}</select>
-          </label>
+        </section>`;
+    };
+
+    const renderPage = () => {
+      const page = content.pages.find((item) => item.id === section);
+      const label = pageTypes.find(([key]) => key === section)[1];
+      return `<section class="editor-card">
+          <h2>${escapeHtml(pageName(section, label))}</h2>
+          ${section === 'home' && (content.settings.theme || 'feldblyum') === 'feldblyum' && !page?.show_text ? '<p class="muted">This text will appear on your home page after you save it.</p>' : ''}
           <form id="page-form" class="form-stack">
-            ${markdownEditor('body', page.body || '', 'Page text')}
+            ${markdownEditor('body', page?.body || '', 'Page text')}
             <button type="submit">Save and publish this page</button>
           </form>
-        </section>` : ''}`;
+        </section>`;
     };
 
     const collectionFields = {
@@ -494,7 +488,7 @@
       const records = content[section] || [];
       const existing = records.find((item) => item.id === selectedEntry.id);
       const item = existing || selectedEntry.data || {};
-      const collectionTitle = sectionNames[section];
+      const collectionTitle = pageTypes.find(([key]) => key === section)[1];
       const formFields = collectionFields[section].map(([name, label, type, advanced]) => {
         const hidden = advanced && !advancedMode ? ' hidden' : '';
         const rawValue = item[name] ?? '';
@@ -541,15 +535,15 @@
         </div>
         <div class="editor-layout">
           <nav class="editor-sections" aria-label="Website editing sections">
-            ${Object.entries(sectionNames).map(([key, label]) => `
-              <button type="button" data-section="${key}" class="${section === key ? 'selected' : 'secondary'}">
-                ${escapeHtml(label)}${entrySections.includes(key) ? `<span>${content[key].length}</span>` : ''}
+            ${[['settings', 'Website'], ['pages', 'Pages'], ...pageTypes].map(([key, label]) => `
+              <button type="button" data-section="${key}" class="${section === key ? 'selected' : 'secondary'}"${content.settings.navigation?.[key] === false ? ' hidden' : ''}>
+                ${escapeHtml(key === 'settings' || key === 'pages' ? label : pageName(key, label))}${entrySections.includes(key) ? `<span>${content[key].length}</span>` : ''}
               </button>`).join('')}
           </nav>
           <div class="editor-section" id="editor-section">
             ${section === 'settings' ? renderSettings()
               : section === 'pages' ? renderPages()
-                : renderCollection()}
+                : entrySections.includes(section) ? renderCollection() : renderPage()}
           </div>
         </div>`;
 
@@ -660,6 +654,11 @@
 
       const pageSettingsForm = workspace.querySelector('#page-settings-form');
       if (pageSettingsForm) {
+        pageTypes.forEach(([key]) => {
+          pageSettingsForm.elements.namedItem(`visible_${key}`).addEventListener('change', (event) => {
+            workspace.querySelector(`[data-section="${key}"]`).hidden = !event.target.checked;
+          });
+        });
         pageSettingsForm.addEventListener('submit', async (event) => {
           event.preventDefault();
           if (!discardOtherFormChanges(pageSettingsForm)) return;
@@ -691,24 +690,14 @@
         });
       }
 
-      const pagePicker = workspace.querySelector('#page-picker');
-      if (pagePicker) {
-        pagePicker.addEventListener('change', () => {
-          if (!discardChanges()) {
-            pagePicker.value = selectedPage;
-            return;
-          }
-          selectedPage = pagePicker.value;
-          statusText = '';
-          renderSection();
-        });
-        const pageForm = workspace.querySelector('#page-form');
+      const pageForm = workspace.querySelector('#page-form');
+      if (pageForm) {
         pageForm.addEventListener('submit', async (event) => {
           event.preventDefault();
           if (!discardOtherFormChanges(pageForm)) return;
           const data = new FormData(pageForm);
-          await publish('PUT', 'pages', selectedPage, {
-            title: content.pages.find((page) => page.id === selectedPage)?.title || '',
+          await publish('PUT', 'pages', section, {
+            title: content.pages.find((page) => page.id === section)?.title || '',
             body: data.get('body'),
           });
         });
