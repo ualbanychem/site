@@ -15,3 +15,8 @@
 - name: Sandbox
   slug: sandbox
   type: managed
+- name: Michael Yeung
+  slug: yeung
+  type: redirect
+  area: Materials Chemistry, Inorganic Chemistry, Chemical Metallurgy
+  url: https://yeunglab.com/
