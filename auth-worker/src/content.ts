@@ -147,6 +147,7 @@ export const stringifyMarkdown = (
 
 export class ContentInputError extends Error {}
 
+const peopleSectionIds = new Set(['professor', 'postdoctoral', 'phd', 'ms', 'graduate', 'bs', 'technician']);
 const pageIds = new Set(['home', 'join', 'contact', 'facilities', 'instrumentation', 'teaching']);
 const themes = new Set([
   'feldblyum',
@@ -283,8 +284,10 @@ const validateSettings = (slug: string, value: unknown) => {
     'logo',
     'theme',
     'banner',
+    'show_home_banner',
     'hero_images',
     'show_alumni',
+    'people_sections',
     'contact_email',
     'address',
     'links',
@@ -327,6 +330,47 @@ const validateSettings = (slug: string, value: unknown) => {
   if (data.show_alumni !== undefined) {
     if (typeof data.show_alumni !== 'boolean') return fail('Show Alumni must be on or off.');
     result.show_alumni = data.show_alumni;
+  }
+  if (data.show_home_banner !== undefined) {
+    if (typeof data.show_home_banner !== 'boolean') return fail('Show homepage banner must be on or off.');
+    result.show_home_banner = data.show_home_banner;
+  }
+  if (data.people_sections !== undefined) {
+    const sections = record(data.people_sections, 'People sections');
+    if (Object.keys(sections).some((key) => !['enabled', 'groups'].includes(key))) {
+      return fail('People sections include an unsupported field.');
+    }
+    const validated: Record<string, unknown> = {};
+    if (sections.enabled !== undefined) {
+      if (typeof sections.enabled !== 'boolean') return fail('People sections must be on or off.');
+      validated.enabled = sections.enabled;
+    }
+    if (sections.groups !== undefined) {
+      if (!Array.isArray(sections.groups) || sections.groups.length > peopleSectionIds.size) {
+        return fail('People sections must be a list of supported groups.');
+      }
+      const seen = new Set<string>();
+      validated.groups = sections.groups.map((item, index) => {
+        const group = record(item, `People section ${index + 1}`);
+        if (Object.keys(group).some((key) => !['id', 'name', 'visible'].includes(key))) {
+          return fail('People section includes an unsupported field.');
+        }
+        if (typeof group.id !== 'string' || !peopleSectionIds.has(group.id) || seen.has(group.id)) {
+          return fail('People section IDs must be supported and unique.');
+        }
+        seen.add(group.id);
+        const result: Record<string, unknown> = { id: group.id };
+        if (group.name !== undefined) {
+          result.name = text(group.name, 'People section name', { required: true, maximum: 200 });
+        }
+        if (group.visible !== undefined) {
+          if (typeof group.visible !== 'boolean') return fail('People section visibility must be on or off.');
+          result.visible = group.visible;
+        }
+        return result;
+      });
+    }
+    result.people_sections = validated;
   }
   if (data.contact_email !== undefined && data.contact_email !== '') {
     const email = text(data.contact_email, 'Contact email', { maximum: 254 }) as string;
@@ -395,6 +439,12 @@ const validateEntry = (slug: string, collection: string, value: unknown) => {
     if (data.removed !== undefined) {
       if (typeof data.removed !== 'boolean') return fail('Removed must be on or off.');
       result.removed = data.removed;
+    }
+    if (data.section !== undefined) {
+      if (typeof data.section !== 'string' || (data.section !== '' && !peopleSectionIds.has(data.section))) {
+        return fail('Choose a supported people section.');
+      }
+      if (data.section) result.section = data.section;
     }
   } else if (collection === 'research') {
     result.title = text(data.title, 'Research topic title', { required: true, maximum: 200 });

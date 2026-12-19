@@ -203,6 +203,7 @@ label { display: grid; gap: 0.35rem; font-weight: 650; }
 .page-table td:last-child input { width: 1.3rem; min-height: 1.3rem; accent-color: #47156a; }
 .people-group { margin-top: 1.5rem; }
 .people-group h3 { margin-bottom: 0.5rem; }
+.save-order { margin-top: 0.75rem; }
 .people-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .people-row {
   display: flex;

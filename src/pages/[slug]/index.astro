@@ -31,7 +31,7 @@ const ResearchLink = isPageVisible(settings, 'research') ? 'a' : 'div';
   slug={slug}
   settings={settings}
   title={`${settings.group_name || `${slug} Lab`} | University at Albany`}
-  banner={theme === 'feldblyum' || theme === 'wendlandt' || theme === 'wanglab' || theme === 'chakraborty' ? undefined : settings.banner}
+  banner={theme === 'wanglab' || theme === 'chakraborty' || ((theme === 'feldblyum' || theme === 'wendlandt') && !settings.show_home_banner) ? undefined : settings.banner}
 >
   {homeHeading && <h1 class="page-title">{homeHeading}</h1>}
   {theme === 'chakraborty' ? (

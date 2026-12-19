@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { labThemeIds } from './data/labThemes';
+import { peopleSectionIds } from './data/peopleSections';
 
 const generatedId = ({ entry }: { entry: string }) =>
   entry.replace(/\.(md|yaml)$/, '');
@@ -60,6 +61,18 @@ const labSettings = defineCollection({
       image: z.string(),
     })).max(3).optional(),
     show_alumni: z.boolean().optional(),
+    show_home_banner: z.boolean().optional(),
+    people_sections: z.object({
+      enabled: z.boolean().optional(),
+      groups: z.array(z.object({
+        id: z.enum(peopleSectionIds),
+        name: z.string().trim().min(1).max(200).optional(),
+        visible: z.boolean().optional(),
+      }).strict()).max(peopleSectionIds.length).refine(
+        (groups) => new Set(groups.map((group) => group.id)).size === groups.length,
+        'People section IDs must be unique.',
+      ).optional(),
+    }).strict().optional(),
     contact_email: z.string().optional(),
     address: z.string().optional(),
     links: z.array(z.object({
@@ -118,6 +131,7 @@ const people = defineCollection({
     order: z.number().optional(),
     alumni: z.boolean().optional(),
     removed: z.boolean().optional(),
+    section: z.union([z.enum(peopleSectionIds), z.literal('')]).optional(),
   }),
 });
 

@@ -17,6 +17,7 @@ registerHooks({
 
 const { default: worker } = await import('../src/index.ts');
 const { prepareContentFile, prepareUpload } = await import('../src/content.ts');
+const { groupCurrentPeople } = await import('../../src/data/peopleSections.ts');
 const keyPair = await crypto.subtle.generateKey(
   { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
   true,
@@ -231,10 +232,15 @@ test('settings page names and removed people metadata are bounded and preserved'
   const settings = prepareContentFile('test-lab', 'settings', undefined, {
     navigation: { facilities: false, research: true },
     page_names: { home: 'Welcome', teaching: 'Courses' },
+    show_home_banner: true,
   });
   const parsedSettings = parse(Buffer.from(settings.content).toString('utf8'));
   assert.deepEqual(parsedSettings.navigation, { facilities: false, research: true });
   assert.deepEqual(parsedSettings.page_names, { home: 'Welcome', teaching: 'Courses' });
+  assert.equal(parsedSettings.show_home_banner, true);
+  assert.throws(() => prepareContentFile('test-lab', 'settings', undefined, {
+    show_home_banner: 'yes',
+  }), /Show homepage banner must be on or off/);
   assert.throws(() => prepareContentFile('test-lab', 'settings', undefined, {
     page_names: { facilities: 'Facilities' },
   }), /unsupported page/);
@@ -260,10 +266,75 @@ test('settings page names and removed people metadata are bounded and preserved'
   }), /Removed must be on or off/);
 });
 
+test('people sections and assignments validate and round-trip through content serialization', () => {
+  const sections = {
+    enabled: true,
+    groups: [{ id: 'phd', name: 'Doctoral researchers', visible: false }, { id: 'professor' }],
+  };
+  const settings = prepareContentFile('test-lab', 'settings', undefined, { people_sections: sections });
+  assert.deepEqual(parse(settings.content).people_sections, sections);
+  const person = prepareContentFile('test-lab', 'people', 'alice', {
+    name: 'Alice', section: 'phd', order: 2, alumni: false, removed: false, body: 'Biography',
+  });
+  assert.deepEqual(parseFrontmatter(person.content), {
+    name: 'Alice', order: 2, alumni: false, removed: false, section: 'phd',
+  });
+  assert.match(person.content, /Biography/);
+  for (const section of ['', undefined]) {
+    const blank = prepareContentFile('test-lab', 'people', 'alice', { name: 'Alice', section });
+    assert.equal(parseFrontmatter(blank.content).section, undefined);
+  }
+  for (const section of ['invalid', null, 2]) {
+    assert.throws(() => prepareContentFile('test-lab', 'people', 'alice', { name: 'Alice', section }));
+  }
+  for (const people_sections of [
+    null, { enabled: 'true' }, { groups: {} }, { extra: true },
+    { groups: [{ id: 'invalid' }] }, { groups: [{ id: 'phd' }, { id: 'phd' }] },
+    { groups: [{ id: 'phd', name: '' }] }, { groups: [{ id: 'phd', name: 'x'.repeat(201) }] },
+    { groups: [{ id: 'phd', visible: 'false' }] }, { groups: [{ id: 'phd', extra: true }] },
+  ]) {
+    assert.throws(() => prepareContentFile('test-lab', 'settings', undefined, { people_sections }));
+  }
+});
+
+test('current people group in configured order without losing or duplicating anyone', () => {
+  const member = (name, section) => ({ entry: { data: { name, section } } });
+  const people = [
+    member('First PhD', 'phd'), member('No section'), member('Professor', 'professor'),
+    member('Hidden', 'ms'), member('Second PhD', 'phd'), member('Default group', 'bs'),
+  ];
+  assert.deepEqual(groupCurrentPeople(people), [{ name: null, people }]);
+  assert.deepEqual(groupCurrentPeople(people, { enabled: false }), [{ name: null, people }]);
+  const groups = groupCurrentPeople(people, {
+    enabled: true,
+    groups: [
+      { id: 'phd', name: 'Doctoral researchers' }, { id: 'ms', visible: false },
+      { id: 'professor' },
+    ],
+  });
+  assert.deepEqual(groups.map(({ name, people: members }) => [
+    name, members.map(({ entry }) => entry.data.name),
+  ]), [
+    ['Doctoral researchers', ['First PhD', 'Second PhD']],
+    ['The Professor', ['Professor']],
+    ['B.S. Students', ['Default group']],
+    ['Other members', ['No section', 'Hidden']],
+  ]);
+  assert.equal(groups.flatMap(({ people: members }) => members).length, people.length);
+  assert.deepEqual(groupCurrentPeople([], { enabled: true }), []);
+  const defaults = ['professor', 'postdoctoral', 'phd', 'ms', 'graduate', 'bs', 'technician']
+    .map((section) => member(section, section));
+  assert.deepEqual(groupCurrentPeople(defaults, { enabled: true }).map(({ name }) => name), [
+    'The Professor', 'Postdoctoral Scholars', 'Ph.D. Students', 'M.S. Students',
+    'Graduate Students', 'B.S. Students', 'Technician',
+  ]);
+  assert.equal(groupCurrentPeople([member('Unassigned', '')], { enabled: true })[0].name, 'Other members');
+});
+
 test('member ordering is authorized, validates the exact current set, and commits atomically', async () => {
   const files = new Map([
     ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
-    ['src/content/labs/test-lab/people/alice.md', '---\nname: Alice\norder: 10\n---\nAlice bio\n'],
+    ['src/content/labs/test-lab/people/alice.md', '---\nname: Alice\nsection: phd\norder: 10\n---\nAlice bio\n'],
     ['src/content/labs/test-lab/people/bob.md', '---\nname: Bob\nalumni: false\n---\nBob bio\n'],
     ['src/content/labs/test-lab/people/retired.md', '---\nname: Retired\nalumni: true\norder: 7\n---\nRetired bio\n'],
     ['src/content/labs/test-lab/people/removed.md', '---\nname: Removed\nremoved: true\norder: 8\n---\nRemoved bio\n'],
@@ -295,6 +366,7 @@ test('member ordering is authorized, validates the exact current set, and commit
     ]);
     assert.equal(parseFrontmatter(updates[0].content).order, 0);
     assert.equal(parseFrontmatter(updates[1].content).order, 1);
+    assert.equal(parseFrontmatter(updates[1].content).section, 'phd');
     assert.deepEqual(mock.writes[1].body.parents, ['head']);
     assert.deepEqual(mock.writes[2].body, { sha: 'new-commit', force: false });
   } finally {

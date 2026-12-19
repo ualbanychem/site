@@ -2,6 +2,7 @@
 import LabLayout from '../../layouts/LabLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { isPageVisible, pageName } from '../../data/labPages';
+import { groupCurrentPeople } from '../../data/peopleSections';
 
 export async function getStaticPaths() {
   const entries = await getCollection('labSettings');
@@ -21,6 +22,7 @@ const current = entries.filter((entry) => !entry.data.alumni);
 const alumni = entries.filter((entry) => entry.data.alumni);
 const renderedCurrent = await Promise.all(current.map(async (entry) => ({ entry, ...(await render(entry)) })));
 const renderedAlumni = await Promise.all(alumni.map(async (entry) => ({ entry, ...(await render(entry)) })));
+const currentGroups = groupCurrentPeople(renderedCurrent, settings.people_sections);
 const principalInvestigator = renderedCurrent.find(({ entry }) =>
   settings.pi && entry.data.name.toLowerCase() === settings.pi.toLowerCase()
 ) ?? renderedCurrent.find(({ entry }) => entry.data.role?.toLowerCase().includes('principal investigator'));
@@ -46,7 +48,9 @@ const initialsFor = (name: string) =>
           <p class="wanglab-eyebrow">A community of researchers</p>
           <h2 id="wanglab-members-title">Lab Members</h2>
         </header>
-        {renderedCurrent.length ? renderedCurrent.map(({ entry, Content }) => entry.id === principalInvestigator?.entry.id ? (
+        {renderedCurrent.length ? currentGroups.map((group) => <>
+          {group.name && <h2 class="section-title">{group.name}</h2>}
+          {group.people.map(({ entry, Content }) => entry.id === principalInvestigator?.entry.id ? (
           <article class="wanglab-pi-profile" id="pi-profile">
             <div class="wanglab-profile-portrait" role="img" aria-label={`Portrait of ${entry.data.name}`}>
               {entry.data.photo ? <img src={entry.data.photo} alt="" /> : <span>{initialsFor(entry.data.name)}</span>}
@@ -72,7 +76,8 @@ const initialsFor = (name: string) =>
               <div class="prose"><Content /></div>
             </div>
           </article>
-        )) : <p class="empty-state">Nothing here yet.</p>}
+          ))}
+        </>) : <p class="empty-state">Nothing here yet.</p>}
       </section>
       {settings.show_alumni !== false && (
         <section class="wanglab-alumni-section" id="members-alumni">
@@ -98,7 +103,9 @@ const initialsFor = (name: string) =>
       <h2 class="section-title" id="members-current">Current members</h2>
     </>
   )}
-  {settings.theme !== 'wanglab' && <>{renderedCurrent.length ? <div class:list={['card-grid', 'person-grid', { 'take2-people-grid': settings.theme === 'take2', 'wendlandt-member-grid': settings.theme === 'wendlandt', 'chakraborty-member-grid': settings.theme === 'chakraborty' }]}>{renderedCurrent.map(({ entry, Content }) => (
+  {settings.theme !== 'wanglab' && <>{renderedCurrent.length ? currentGroups.map((group) => <>
+  {group.name && <h2 class="section-title">{group.name}</h2>}
+  <div class:list={['card-grid', 'person-grid', { 'take2-people-grid': settings.theme === 'take2', 'wendlandt-member-grid': settings.theme === 'wendlandt', 'chakraborty-member-grid': settings.theme === 'chakraborty' }]}>{group.people.map(({ entry, Content }) => (
     <article class:list={['card', 'person-card', { 'take2-person-card': settings.theme === 'take2', 'wendlandt-person-card': settings.theme === 'wendlandt', 'chakraborty-person-card': settings.theme === 'chakraborty' }]}>
       {settings.theme === 'chakraborty' ? (
         entry.data.photo
@@ -120,7 +127,7 @@ const initialsFor = (name: string) =>
       {entry.data.email && <p><a href={`mailto:${entry.data.email}`}>{entry.data.email}</a></p>}
       <div class="prose"><Content /></div>
     </article>
-  ))}</div> : <p class="empty-state">Nothing here yet.</p>}
+  ))}</div></>) : <p class="empty-state">Nothing here yet.</p>}
   {settings.theme === 'wendlandt' && isPageVisible(settings, 'join') && (
     <section class="wendlandt-join-panel">
       <p class="wendlandt-eyebrow">Interested in joining?</p>
