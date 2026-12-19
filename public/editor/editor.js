@@ -210,13 +210,14 @@
     let statusText = '';
     let statusIsError = false;
     let orcidPreview = null;
+    let orcidImporting = false;
     const discardChanges = () => !dirty
       || confirm('You have unsaved changes. Discard them and continue?');
     const discardOtherFormChanges = (form) =>
       ![...dirtyForms].some((item) => item !== form)
       || confirm('Other sections on this tab have unsaved changes. Discard them and continue?');
     const warnBeforeLeaving = (event) => {
-      if (dirty) event.preventDefault();
+      if (dirty || orcidImporting) event.preventDefault();
     };
     window.addEventListener('beforeunload', warnBeforeLeaving);
     renderHeader(
@@ -571,7 +572,7 @@
           <button type="button" id="new-entry" class="secondary">Add a publication</button>
           <details class="orcid-import"${orcidPreview ? ' open' : ''}>
             <summary>Import from ORCID</summary>
-            <p class="muted">Find public works, choose the ones to add, and confirm before publishing. You can import up to 15 at a time. Existing publications are skipped.</p>
+            <p class="muted">Find public works, choose the ones to add, and confirm before publishing. Existing publications are skipped.</p>
             <form id="orcid-search" class="form-stack">
               <label>ORCID iD or profile address
                 <input name="orcid" type="text" placeholder="0000-0002-1825-0097" value="${escapeHtml(orcidPreview?.orcid || '')}" required>
@@ -950,7 +951,7 @@
           results.innerHTML = orcidPreview.works.length ? `
             <form id="orcid-import-form" class="form-stack">
               <p>Choose publications to import. Author and citation details are retrieved when you import; review them afterward.</p>
-              <button type="button" id="orcid-select" class="secondary">Select first 15 available</button>
+              <button type="button" id="orcid-select" class="secondary">Select all available</button>
               <div class="orcid-results-list">${orcidPreview.works.map((work) => {
                 const title = normalizedTitle(work.title);
                 const duplicate = (work.doi && byDoi.has(normalizedDoi(work.doi)))
@@ -993,50 +994,79 @@
         });
         results.addEventListener('click', (event) => {
           if (event.target.id !== 'orcid-select') return;
-          results.querySelectorAll('input[name="work"]:not(:disabled)').forEach((input, index) => {
-            input.checked = index < 15;
+          results.querySelectorAll('input[name="work"]:not(:disabled)').forEach((input) => {
+            input.checked = true;
           });
         });
         results.addEventListener('submit', async (event) => {
           if (event.target.id !== 'orcid-import-form') return;
           event.preventDefault();
           const ids = new FormData(event.target).getAll('work');
-          if (!ids.length || ids.length > 15) {
-            statusText = 'Choose between 1 and 15 publications to import.';
+          if (!ids.length) {
+            statusText = 'Choose at least one publication to import.';
             statusIsError = true;
             renderStatus();
             return;
           }
-          if (!discardChanges() || !confirm(`Import ${ids.length} selected publication${ids.length === 1 ? '' : 's'}? Existing entries will be skipped and the public website will rebuild.`)) return;
-          statusText = 'Importing publications…';
+          const warning = ids.length > 15 ? ' This may take a long time. Keep this page open until the import finishes.' : '';
+          if (!discardChanges() || !confirm(`Import ${ids.length} selected publication${ids.length === 1 ? '' : 's'}? Existing entries will be skipped and the public website will rebuild.${warning}`)) return;
+          statusText = `Importing publications: 0 of ${ids.length} checked…`;
           statusIsError = false;
           renderStatus();
-          const buttons = [...workspace.querySelectorAll('button')];
-          const previouslyDisabled = buttons.map((button) => button.disabled);
-          buttons.forEach((button) => { button.disabled = true; });
+          orcidImporting = true;
+          const controls = [...app.querySelectorAll('button, input, select, textarea')];
+          const previouslyDisabled = controls.map((control) => control.disabled);
+          controls.forEach((control) => { control.disabled = true; });
+          let processed = 0;
+          let imported = 0;
+          let skipped = 0;
+          let missingAuthors = 0;
+          let omittedUrls = 0;
+          let importError = '';
           try {
-            const result = await request(`/api/labs/${encodeURIComponent(labSlug)}/orcid`, {
-              method: 'POST',
-              body: JSON.stringify({ orcid: orcidPreview.orcid, works: ids }),
-            });
-            statusText = `${result.imported} publication${result.imported === 1 ? '' : 's'} imported. ${result.skipped.length} duplicate${result.skipped.length === 1 ? '' : 's'} skipped.`;
-            if (result.missingAuthors) statusText += ` ${result.missingAuthors} need author details.`;
-            if (result.omittedUrls) statusText += ` ${result.omittedUrls} had an unusable link; please add it manually.`;
-            if (result.imported) statusText += ' The website will update after the rebuild.';
+            while (processed < ids.length) {
+              // Match the API's duplicate-check subrequest budget.
+              const remainingBudget = 36 - Math.ceil((content.publications.length + imported) / 20);
+              if (remainingBudget < 1) {
+                throw new Error('There are too many existing publications to check safely. Please contact the site administrator.');
+              }
+              const batch = ids.slice(processed, processed + Math.min(15, remainingBudget));
+              const result = await request(`/api/labs/${encodeURIComponent(labSlug)}/orcid`, {
+                method: 'POST',
+                body: JSON.stringify({ orcid: orcidPreview.orcid, works: batch }),
+              });
+              imported += result.imported;
+              skipped += result.skipped.length;
+              missingAuthors += result.missingAuthors;
+              omittedUrls += result.omittedUrls;
+              processed += batch.length;
+              statusText = `Importing publications: ${processed} of ${ids.length} checked…`;
+              renderStatus();
+            }
+          } catch (error) {
+            importError = error.message;
+          }
+          statusText = `${imported} publication${imported === 1 ? '' : 's'} imported. ${skipped} duplicate${skipped === 1 ? '' : 's'} skipped.`;
+          if (missingAuthors) statusText += ` ${missingAuthors} need author details.`;
+          if (omittedUrls) statusText += ` ${omittedUrls} had an unusable link; please add it manually.`;
+          if (imported) statusText += ' The website will update after the rebuild.';
+          if (importError) {
+            statusText += ` Import stopped after checking ${processed} of ${ids.length}: ${importError} The last batch may have saved; search again and retry the remaining entries.`;
+          }
+          statusIsError = Boolean(importError);
+          try {
             try {
               await refresh();
-              statusIsError = false;
             } catch {
-              statusText += ' The editor could not reload; refresh this page to see the latest content.';
+              statusText += ' The editor could not reload; refresh this page before trying again.';
               statusIsError = true;
+              orcidPreview = null;
             }
             selectedEntry = {};
             renderSection();
-          } catch (error) {
-            statusText = error.message;
-            statusIsError = true;
-            renderStatus();
-            buttons.forEach((button, index) => { button.disabled = previouslyDisabled[index]; });
+          } finally {
+            orcidImporting = false;
+            controls.forEach((control, index) => { control.disabled = previouslyDisabled[index]; });
           }
         });
         workspace.querySelectorAll('[data-publication-action]').forEach((button) => {
