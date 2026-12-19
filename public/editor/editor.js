@@ -478,7 +478,7 @@
     };
     const sortedPeople = () => [...content.people].sort((a, b) =>
       (a.order ?? 999) - (b.order ?? 999) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-    const personIcon = (kind) => kind === 'alumni'
+    const actionIcon = (kind) => kind === 'alumni'
       ? '<span aria-hidden="true" class="alumni-icon">A</span>'
       : kind === 'delete'
         ? '<span aria-hidden="true" class="delete-icon">×</span>'
@@ -494,18 +494,18 @@
           ${items.length ? `<ol class="people-list">${items.map((person, index) => `
             <li class="people-row" data-person-id="${escapeHtml(person.id)}"${kind === 'current' ? ' draggable="true"' : ''}>
               <span class="person-identity">
-                <button type="button" class="icon-button secondary" data-person-action="edit" data-id="${escapeHtml(person.id)}" aria-label="Edit ${escapeHtml(person.name || person.id)}" title="Edit person">${personIcon('edit')}</button>
+                <button type="button" class="icon-button secondary" data-person-action="edit" data-id="${escapeHtml(person.id)}" aria-label="Edit ${escapeHtml(person.name || person.id)}" title="Edit person">${actionIcon('edit')}</button>
                 <span class="person-name">${escapeHtml(person.name || person.id)}</span>
               </span>
               <span class="person-actions">
                 ${kind === 'current' ? `
                   <button type="button" class="icon-button secondary" data-person-action="up" data-id="${escapeHtml(person.id)}" aria-label="Move ${escapeHtml(person.name)} up" title="Move up"${index === 0 ? ' disabled' : ''}>↑</button>
                   <button type="button" class="icon-button secondary" data-person-action="down" data-id="${escapeHtml(person.id)}" aria-label="Move ${escapeHtml(person.name)} down" title="Move down"${index === items.length - 1 ? ' disabled' : ''}>↓</button>
-                  <button type="button" class="icon-button secondary" data-person-action="alumni" data-id="${escapeHtml(person.id)}" aria-label="Move ${escapeHtml(person.name)} to alumni" title="Move to alumni">${personIcon('alumni')}</button>` : ''}
+                  <button type="button" class="icon-button secondary" data-person-action="alumni" data-id="${escapeHtml(person.id)}" aria-label="Move ${escapeHtml(person.name)} to alumni" title="Move to alumni">${actionIcon('alumni')}</button>` : ''}
                 ${kind !== 'current' ? `<button type="button" class="secondary" data-person-action="current" data-id="${escapeHtml(person.id)}">Move to current</button>` : ''}
                 ${kind === 'removed' ? `<button type="button" class="secondary" data-person-action="alumni" data-id="${escapeHtml(person.id)}">Move to alumni</button>` : ''}
-                ${kind !== 'removed' ? `<button type="button" class="icon-button secondary" data-person-action="remove" data-id="${escapeHtml(person.id)}" aria-label="Remove ${escapeHtml(person.name)} from the page" title="Remove from page">${personIcon('remove')}</button>` : ''}
-                <button type="button" class="icon-button danger advanced-field" data-person-action="delete" data-id="${escapeHtml(person.id)}" aria-label="Permanently delete ${escapeHtml(person.name)}" title="Permanently delete"${advancedMode ? '' : ' hidden'}>${personIcon('delete')}</button>
+                ${kind !== 'removed' ? `<button type="button" class="icon-button secondary" data-person-action="remove" data-id="${escapeHtml(person.id)}" aria-label="Remove ${escapeHtml(person.name)} from the page" title="Remove from page">${actionIcon('remove')}</button>` : ''}
+                <button type="button" class="icon-button danger advanced-field" data-person-action="delete" data-id="${escapeHtml(person.id)}" aria-label="Permanently delete ${escapeHtml(person.name)}" title="Permanently delete"${advancedMode ? '' : ' hidden'}>${actionIcon('delete')}</button>
               </span>
             </li>`).join('')}</ol>` : '<p class="muted">No people in this list.</p>'}
         </section>`;
@@ -548,9 +548,32 @@
           ${group('Removed people', people.filter((person) => person.removed), 'removed')}
         </section>`;
     };
+    const renderPublications = () => {
+      const publications = [...content.publications].sort((a, b) => b.year - a.year);
+      const firstAuthor = (authors) => {
+        const first = String(authors || '').split(/[,;]|\s+(?:and|&)\s+/i)[0].trim();
+        const words = first.split(/\s+/).filter(Boolean);
+        while (words.length > 1 && /^(?:(?:[A-Z]\.)+|[A-Z]{1,3})$/.test(words.at(-1))) words.pop();
+        return words.at(-1) || 'Author not specified';
+      };
+      return `<section class="editor-card">
+          <h2>Publications</h2>
+          <p class="muted">Publications are numbered here from newest to oldest. Choose the pencil to edit or the trashcan to remove one.</p>
+          <button type="button" id="new-entry" class="secondary">Add a publication</button>
+          ${publications.length ? `<ol class="people-list publication-list">${publications.map((publication, index) => `
+            <li class="people-row">
+              <span class="person-identity">
+                <button type="button" class="icon-button secondary" data-publication-action="edit" data-id="${escapeHtml(publication.id)}" aria-label="Edit ${escapeHtml(publication.title || publication.id)}" title="Edit publication">${actionIcon('edit')}</button>
+                <span class="person-name">${index + 1}. ${escapeHtml(firstAuthor(publication.authors))} et al. &mdash; ${escapeHtml(publication.journal || 'Journal not specified')}</span>
+              </span>
+              <button type="button" class="icon-button secondary" data-publication-action="remove" data-id="${escapeHtml(publication.id)}" aria-label="Remove ${escapeHtml(publication.title || publication.id)}" title="Remove publication">${actionIcon('remove')}</button>
+            </li>`).join('')}</ol>` : '<p class="muted">No publications yet.</p>'}
+        </section>`;
+    };
     const renderCollection = () => {
-      const peopleList = section === 'people' ? renderPeople() : '';
-      if (section === 'people' && !selectedEntry.editing) return peopleList;
+      const list = section === 'people' ? renderPeople() : section === 'publications' ? renderPublications() : '';
+      const listBased = section === 'people' || section === 'publications';
+      if (listBased && !selectedEntry.editing) return list;
       const records = content[section] || [];
       const existing = records.find((item) => item.id === selectedEntry.id);
       const item = existing || selectedEntry.data || {};
@@ -580,10 +603,10 @@
           ${escapeHtml(summaries[section](entry) || entry.id)}
         </option>`).join('');
       return `
-        ${peopleList}
+        ${list}
         <section class="editor-card${section === 'people' && item.removed ? ' advanced-field' : ''}"${section === 'people' && item.removed && !advancedMode ? ' hidden' : ''}>
-          <h2>${section === 'people' ? 'Edit a person' : escapeHtml(collectionTitle)}</h2>
-          ${section !== 'people' ? `<div class="collection-controls">
+          <h2>${section === 'people' ? 'Edit a person' : section === 'publications' ? 'Edit a publication' : escapeHtml(collectionTitle)}</h2>
+          ${!listBased ? `<div class="collection-controls">
             <label>Choose an item
               <select id="entry-picker">${!selectedEntry.id ? '<option value="" selected>New item</option>' : ''}${options || '<option value="">No items yet</option>'}</select>
             </label>
@@ -592,7 +615,7 @@
           <form id="entry-form" class="form-grid">
             ${formFields}
             <button type="submit">${existing ? 'Save and publish changes' : 'Publish this item'}</button>
-            ${section === 'people' ? '<button type="button" id="close-person" class="secondary">Close</button>' : ''}
+            ${listBased ? '<button type="button" id="close-entry" class="secondary">Close</button>' : ''}
           </form>
         </section>`;
     };
@@ -653,7 +676,7 @@
           if (button.dataset.section === section || !discardChanges()) return;
           section = button.dataset.section;
           selectedEntry = {};
-          if (entrySections.includes(section) && section !== 'people') {
+          if (entrySections.includes(section) && section !== 'people' && section !== 'publications') {
             selectedEntry.id = content[section][0]?.id || '';
           }
           statusText = '';
@@ -850,10 +873,10 @@
         }
         workspace.querySelector('#new-entry').addEventListener('click', () => {
           if (!discardChanges()) return;
-          selectedEntry = { id: '', data: {}, editing: section === 'people' };
+          selectedEntry = { id: '', data: {}, editing: section === 'people' || section === 'publications' };
           statusText = '';
           renderSection();
-          if (section === 'people') {
+          if (section === 'people' || section === 'publications') {
             workspace.querySelector('#entry-form').scrollIntoView({ block: 'start' });
             workspace.querySelector('#entry-form input')?.focus({ preventScroll: true });
           }
@@ -884,10 +907,52 @@
           await publish(selectedEntry.id ? 'PUT' : 'POST', section, id, data);
         });
         if (entryForm) uploadImages(entryForm);
-        workspace.querySelector('#close-person')?.addEventListener('click', () => {
+        workspace.querySelector('#close-entry')?.addEventListener('click', () => {
           if (!discardChanges()) return;
           selectedEntry = {};
           renderSection();
+        });
+      }
+
+      if (section === 'publications') {
+        workspace.querySelectorAll('[data-publication-action]').forEach((button) => {
+          button.addEventListener('click', async () => {
+            const publication = content.publications.find((item) => item.id === button.dataset.id);
+            if (!publication || !discardChanges()) return;
+            if (button.dataset.publicationAction === 'edit') {
+              selectedEntry = { id: publication.id, editing: true };
+              statusText = '';
+              renderSection();
+              workspace.querySelector('#entry-form').scrollIntoView({ block: 'start' });
+              workspace.querySelector('#entry-form input')?.focus({ preventScroll: true });
+              return;
+            }
+            if (!confirm(`Permanently remove “${publication.title || publication.id}” from the website? This cannot be undone in the editor. The public website will rebuild.`)) return;
+            statusText = 'Removing publication…';
+            statusIsError = false;
+            renderStatus();
+            const buttons = [...workspace.querySelectorAll('button')];
+            const previouslyDisabled = buttons.map((item) => item.disabled);
+            buttons.forEach((item) => { item.disabled = true; });
+            try {
+              await request(`/api/labs/${encodeURIComponent(labSlug)}/publications/${encodeURIComponent(publication.id)}`, { method: 'DELETE' });
+              selectedEntry = {};
+              statusText = 'Publication removed. The website will update after the rebuild.';
+              try {
+                await refresh();
+                statusIsError = false;
+              } catch {
+                statusText = 'The publication was removed, but the editor could not reload. Refresh this page to see it.';
+                statusIsError = true;
+              }
+              renderSection();
+            } catch (error) {
+              statusText = error.message;
+              statusIsError = true;
+              renderStatus();
+              buttons.forEach((item, index) => { item.disabled = previouslyDisabled[index]; });
+            }
+          });
         });
       }
 

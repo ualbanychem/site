@@ -967,6 +967,34 @@ const handleDeletePerson = async (request: Request, env: Env, slug: string, id: 
   }
 };
 
+const handleDeletePublication = async (request: Request, env: Env, slug: string, id: string) => {
+  await requireLabEditor(request, env, slug);
+  const path = `src/content/labs/${slug}/publications/${id}.md`;
+  let token: string;
+  let snapshot: Awaited<ReturnType<typeof getRepositorySnapshot>>;
+  try {
+    token = await getInstallationToken(env);
+    snapshot = await getManagedLabSnapshot(env, slug, token);
+    if (!snapshot.tree.some((entry) => entry.type === 'blob' && entry.path === path)) {
+      throw new ApiError(404, 'That publication could not be found.');
+    }
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    console.error('Publication deletion could not be prepared:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The publication could not be removed right now.');
+  }
+  try {
+    const commitUrl = await commitRepositoryChanges(
+      env, token, snapshot, [{ path, delete: true }], `Remove ${id} publication from ${slug} lab`,
+    );
+    return json(request, 200, { ok: true, commitUrl });
+  } catch (error) {
+    if (error instanceof RepositoryConflictError) throw new ApiError(409, error.message);
+    console.error('Publication deletion commit failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The publication could not be removed. Please reload and try again.');
+  }
+};
+
 const route = async (request: Request, env: Env) => {
   const { pathname } = new URL(request.url);
   const method = request.method.toUpperCase();
@@ -1026,6 +1054,10 @@ const route = async (request: Request, env: Env) => {
   const personMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/people\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
   if (method === 'DELETE' && personMatch) {
     return handleDeletePerson(request, env, personMatch[1], personMatch[2]);
+  }
+  const publicationMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/publications\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
+  if (method === 'DELETE' && publicationMatch) {
+    return handleDeletePublication(request, env, publicationMatch[1], publicationMatch[2]);
   }
   return json(request, 404, { error: 'This editor service page was not found.' });
 };

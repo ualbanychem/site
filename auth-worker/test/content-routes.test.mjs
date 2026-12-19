@@ -374,6 +374,40 @@ test('member ordering is authorized, validates the exact current set, and commit
   }
 });
 
+test('publication deletion requires lab access and removes only the requested publication', async () => {
+  const path = 'src/content/labs/test-lab/publications/example.md';
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+    [path, '---\nauthors: Example Author\ntitle: Example\nyear: 2026\n---\n'],
+    ['src/content/labs/other-lab/publications/example.md', 'Other lab'],
+  ]);
+  const realFetch = globalThis.fetch;
+  try {
+    const mock = mockGitHubForFiles(files);
+    globalThis.fetch = mock.fetch;
+    const url = '/api/labs/test-lab/publications/example';
+    assert.equal((await worker.fetch(labRequest(url, 'DELETE'), makeEnvironment(false))).status, 403);
+    assert.equal((await worker.fetch(labRequest('/api/labs/test-lab/publications/missing', 'DELETE'), makeEnvironment(true))).status, 404);
+    assert.equal(mock.writes.length, 0);
+    assert.equal((await worker.fetch(labRequest(url, 'DELETE'), makeEnvironment(true))).status, 200);
+    assert.deepEqual(mock.writes[0].body.tree, [{ path, mode: '100644', type: 'blob', sha: null }]);
+    assert.deepEqual(mock.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+    assert.deepEqual(mock.writes[2].body, { sha: 'new-commit', force: false });
+
+    const conflict = mockGitHubForFiles(files, { branchChanged: true });
+    globalThis.fetch = conflict.fetch;
+    assert.equal((await worker.fetch(labRequest(url, 'DELETE'), makeEnvironment(true))).status, 409);
+    assert.equal(conflict.writes.at(-1).body.force, false);
+
+    const incomplete = mockGitHubForFiles(files, { truncated: true });
+    globalThis.fetch = incomplete.fetch;
+    assert.equal((await worker.fetch(labRequest(url, 'DELETE'), makeEnvironment(true))).status, 502);
+    assert.equal(incomplete.writes.length, 0);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test('person deletion keeps shared photos and removes exclusive own-lab photos in one commit', async () => {
   const personPath = 'src/content/labs/test-lab/people/alice.md';
   const imagePath = 'public/test-lab/uploads/portrait.png';
