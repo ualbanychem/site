@@ -10,7 +10,31 @@ primary_color: "#46166b"
 logo: /branding/ualbany/informal-left-gold-white.jpg
 banner: /sandbox/uploads/banner-placeholder.jpg
 hero_images: []
-show_alumni: true
+show_alumni: false
+people_sections:
+  enabled: true
+  groups:
+    - id: professor
+      name: The Professor
+      visible: true
+    - id: postdoctoral
+      name: Postdoctoral Scholars
+      visible: true
+    - id: phd
+      name: Ph.D. Students
+      visible: true
+    - id: ms
+      name: M.S. Students
+      visible: true
+    - id: graduate
+      name: Graduate Students
+      visible: true
+    - id: bs
+      name: B.S. Students
+      visible: true
+    - id: technician
+      name: Technician
+      visible: true
 contact_email: placeholder@example.com
 links:
   - label: University at Albany
