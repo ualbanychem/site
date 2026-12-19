@@ -462,6 +462,13 @@ const validateEntry = (slug: string, collection: string, value: unknown) => {
     if (data.url) result.url = validateWebUrl(data.url, 'URL', Infinity);
     const image = validateImagePath(slug, data.image, 'TOC image', Infinity);
     if (image) result.image = image;
+    if (data.orcid_work !== undefined) {
+      if (typeof data.orcid_work !== 'string'
+        || !/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]\/[1-9]\d*$/.test(data.orcid_work)) {
+        return fail('The ORCID publication identifier is invalid.');
+      }
+      result.orcid_work = data.orcid_work;
+    }
   } else if (collection === 'news') {
     result.title = text(data.title, 'News title', { required: true, maximum: 300 });
     result.date = validDate(data.date);

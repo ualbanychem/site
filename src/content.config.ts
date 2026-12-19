@@ -165,6 +165,7 @@ const publications = defineCollection({
     doi: z.string().optional(),
     url: z.string().optional(),
     image: z.string().optional(),
+    orcid_work: z.string().optional(),
   }),
 });
 

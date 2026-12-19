@@ -20,6 +20,7 @@ import {
   writeRepositoryFile,
 } from './github';
 import { addFacultySite, OnboardingError, switchToManagedSite } from './onboarding';
+import { listOrcidWorks, normalizeDoi, normalizeOrcid, normalizeTitle, OrcidError, readOrcidWork } from './orcid';
 
 interface DatabaseRow {
   [key: string]: unknown;
@@ -995,6 +996,106 @@ const handleDeletePublication = async (request: Request, env: Env, slug: string,
   }
 };
 
+const handleOrcidPreview = async (request: Request, env: Env, slug: string) => {
+  await requireLabEditor(request, env, slug);
+  const id = normalizeOrcid(new URL(request.url).searchParams.get('id'));
+  const works = await listOrcidWorks(id);
+  return json(request, 200, { orcid: id, works });
+};
+
+const handleOrcidImport = async (request: Request, env: Env, slug: string) => {
+  await requireLabEditor(request, env, slug);
+  const body = await readJson(request);
+  const orcid = normalizeOrcid(body.orcid);
+  if (!Array.isArray(body.works) || body.works.length === 0 || body.works.length > 15
+    || body.works.some((id: unknown) => typeof id !== 'string' || !/^[1-9]\d{0,14}$/.test(id))
+    || new Set(body.works).size !== body.works.length) {
+    throw new ApiError(400, 'Choose between 1 and 15 different publications to import.');
+  }
+  const ids: string[] = body.works;
+  const previews = await listOrcidWorks(orcid);
+  const selected = ids.map((id) => previews.find((work) => work.id === id));
+  if (selected.some((work) => !work)) {
+    throw new ApiError(400, 'An ORCID publication is no longer available. Search again before importing.');
+  }
+  const works: Awaited<ReturnType<typeof readOrcidWork>>[] = [];
+  for (let offset = 0; offset < ids.length; offset += 4) {
+    works.push(...await Promise.all(ids.slice(offset, offset + 4).map((id) => readOrcidWork(orcid, id))));
+  }
+  let token: string;
+  let snapshot: Awaited<ReturnType<typeof getRepositorySnapshot>>;
+  const existing: Array<Record<string, unknown> & { body: string }> = [];
+  const base = `src/content/labs/${slug}/publications/`;
+  try {
+    token = await getInstallationToken(env);
+    snapshot = await getManagedLabSnapshot(env, slug, token);
+    const files = snapshot.tree.filter((entry) =>
+      entry.type === 'blob' && entry.path.startsWith(base)
+        && entry.path.slice(base.length).endsWith('.md')
+        && !entry.path.slice(base.length).includes('/'));
+    if (Math.ceil(files.length / 20) + ids.length > 36) {
+      throw new ApiError(400, 'There are too many existing publications to check safely in one import. Please contact the site administrator.');
+    }
+    for (let offset = 0; offset < files.length; offset += 20) {
+      const blobs = await readRepositoryBlobs(env, token, files.slice(offset, offset + 20), true);
+      existing.push(...blobs.map((blob) => parseContentMarkdown(blob.text!)));
+    }
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    console.error('ORCID import could not check existing publications:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'Existing publications could not be checked safely. Please try again.');
+  }
+  const seenDoi = new Set(existing.map((item) => normalizeDoi(item.doi)).filter(Boolean));
+  const seenTitles = new Set(existing.map((item) => normalizeTitle(item.title)).filter(Boolean));
+  const seenSources = new Set(existing.map((item) => item.orcid_work).filter((value): value is string => typeof value === 'string'));
+  const paths = new Set(snapshot.tree.map((entry) => entry.path));
+  const files: Array<{ path: string; content: string }> = [];
+  const skipped: string[] = [];
+  let missingAuthors = 0;
+  let omittedUrls = 0;
+  for (let index = 0; index < works.length; index += 1) {
+    const work = works[index];
+    const source = `${orcid}/${ids[index]}`;
+    const fullTitle = work.title || selected[index]?.title || '';
+    const title = normalizeTitle(fullTitle);
+    const doi = normalizeDoi(work.doi || selected[index]?.doi);
+    const previewTitle = normalizeTitle(selected[index]?.title);
+    const fileId = `orcid-${orcid.replaceAll('-', '').toLowerCase()}-${ids[index]}`;
+    const path = `${base}${fileId}.md`;
+    if (!title) throw new ApiError(400, 'An ORCID publication has no title. It cannot be imported.');
+    if ((doi && seenDoi.has(doi)) || seenTitles.has(title) || (previewTitle && seenTitles.has(previewTitle))
+      || seenSources.has(source) || paths.has(path)) {
+      skipped.push(fullTitle);
+      continue;
+    }
+    try {
+      const file = prepareContentFile(slug, 'publications', fileId, {
+        ...work, title: fullTitle, doi, journal: work.journal || selected[index]?.journal || '',
+        year: work.year || selected[index]?.year || '', orcid_work: source, body: '',
+      });
+      files.push({ path: file.path, content: file.content });
+    } catch (error) {
+      if (error instanceof ContentInputError) throw new ApiError(400, `Cannot import “${fullTitle}”: ${error.message}`);
+      throw error;
+    }
+    if (doi) seenDoi.add(doi);
+    seenTitles.add(title);
+    if (previewTitle) seenTitles.add(previewTitle);
+    seenSources.add(source);
+    if (work.missingAuthors) missingAuthors += 1;
+    if (work.omittedUrl) omittedUrls += 1;
+  }
+  if (!files.length) return json(request, 200, { imported: 0, skipped, missingAuthors, omittedUrls });
+  try {
+    const commitUrl = await commitRepositoryChanges(env, token, snapshot, files, `Import ORCID publications for ${slug} lab`);
+    return json(request, 200, { imported: files.length, skipped, missingAuthors, omittedUrls, commitUrl });
+  } catch (error) {
+    if (error instanceof RepositoryConflictError) throw new ApiError(409, error.message);
+    console.error('ORCID import commit failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The publications could not be imported. Please reload and try again.');
+  }
+};
+
 const route = async (request: Request, env: Env) => {
   const { pathname } = new URL(request.url);
   const method = request.method.toUpperCase();
@@ -1059,6 +1160,9 @@ const route = async (request: Request, env: Env) => {
   if (method === 'DELETE' && publicationMatch) {
     return handleDeletePublication(request, env, publicationMatch[1], publicationMatch[2]);
   }
+  const orcidMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/orcid$/);
+  if (method === 'GET' && orcidMatch) return handleOrcidPreview(request, env, orcidMatch[1]);
+  if (method === 'POST' && orcidMatch) return handleOrcidImport(request, env, orcidMatch[1]);
   return json(request, 404, { error: 'This editor service page was not found.' });
 };
 
@@ -1085,7 +1189,7 @@ export default {
     try {
       return await route(request, env);
     } catch (error) {
-      if (error instanceof ApiError) {
+      if (error instanceof ApiError || error instanceof OrcidError) {
         return json(request, error.status, { error: error.message });
       }
       throw error;

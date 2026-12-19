@@ -209,6 +209,7 @@
     const dirtyForms = new Set();
     let statusText = '';
     let statusIsError = false;
+    let orcidPreview = null;
     const discardChanges = () => !dirty
       || confirm('You have unsaved changes. Discard them and continue?');
     const discardOtherFormChanges = (form) =>
@@ -568,11 +569,22 @@
           <h2>Publications</h2>
           <p class="muted">Publications are numbered here from newest to oldest. Choose the pencil to edit or the trashcan to remove one.</p>
           <button type="button" id="new-entry" class="secondary">Add a publication</button>
+          <details class="orcid-import"${orcidPreview ? ' open' : ''}>
+            <summary>Import from ORCID</summary>
+            <p class="muted">Find public works, choose the ones to add, and confirm before publishing. You can import up to 15 at a time. Existing publications are skipped.</p>
+            <form id="orcid-search" class="form-stack">
+              <label>ORCID iD or profile address
+                <input name="orcid" type="text" placeholder="0000-0002-1825-0097" value="${escapeHtml(orcidPreview?.orcid || '')}" required>
+              </label>
+              <button type="submit" class="secondary">Find publications</button>
+            </form>
+            <div id="orcid-results" aria-live="polite"></div>
+          </details>
           ${publications.length ? `<ol class="people-list publication-list">${publications.map((publication, index) => `
             <li class="people-row">
               <span class="person-identity">
                 <button type="button" class="icon-button secondary" data-publication-action="edit" data-id="${escapeHtml(publication.id)}" aria-label="Edit ${escapeHtml(publication.title || publication.id)}" title="Edit publication">${actionIcon('edit')}</button>
-                <span class="person-name">${index + 1}. ${escapeHtml(firstAuthor(publication.authors))} et al. &mdash; ${escapeHtml(publication.journal || 'Journal not specified')}</span>
+                <span class="person-name">${index + 1}. ${publication.authors === 'Authors not provided by ORCID' ? escapeHtml(publication.authors) : `${escapeHtml(firstAuthor(publication.authors))} et al.`} &mdash; ${escapeHtml(publication.journal || 'Journal not specified')}</span>
               </span>
               <button type="button" class="icon-button secondary" data-publication-action="remove" data-id="${escapeHtml(publication.id)}" aria-label="Remove ${escapeHtml(publication.title || publication.id)}" title="Remove publication">${actionIcon('remove')}</button>
             </li>`).join('')}</ol>` : '<p class="muted">No publications yet.</p>'}
@@ -923,6 +935,110 @@
       }
 
       if (section === 'publications') {
+        const searchForm = workspace.querySelector('#orcid-search');
+        const results = workspace.querySelector('#orcid-results');
+        const normalizedDoi = (value) => String(value || '').trim()
+          .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').replace(/^doi:\s*/i, '').trim().toLowerCase();
+        const normalizedTitle = (value) => String(value || '').normalize('NFKC').toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+        const renderOrcidResults = () => {
+          if (!orcidPreview) { results.innerHTML = ''; return; }
+          const publications = content.publications;
+          const byDoi = new Set(publications.map((item) => normalizedDoi(item.doi)).filter(Boolean));
+          const byTitle = new Set(publications.map((item) => normalizedTitle(item.title)).filter(Boolean));
+          const bySource = new Set(publications.map((item) => item.orcid_work).filter(Boolean));
+          results.innerHTML = orcidPreview.works.length ? `
+            <form id="orcid-import-form" class="form-stack">
+              <p>Choose publications to import. Author and citation details are retrieved when you import; review them afterward.</p>
+              <button type="button" id="orcid-select" class="secondary">Select first 15 available</button>
+              <div class="orcid-results-list">${orcidPreview.works.map((work) => {
+                const title = normalizedTitle(work.title);
+                const duplicate = (work.doi && byDoi.has(normalizedDoi(work.doi)))
+                  || (title && byTitle.has(title)) || bySource.has(`${orcidPreview.orcid}/${work.id}`);
+                const unavailable = !title;
+                return `<label class="orcid-result check-row">
+                  <input type="checkbox" name="work" value="${escapeHtml(work.id)}"${duplicate || unavailable ? ' disabled' : ''}>
+                  <span><strong>${escapeHtml(work.title || 'Untitled publication')}</strong>
+                    <small>${escapeHtml([work.year, work.journal, work.doi && `DOI: ${work.doi}`].filter(Boolean).join(' · ') || work.type || 'No details provided')}
+                    ${duplicate ? ' — already on this site' : unavailable ? ' — title missing; cannot import' : ''}</small>
+                  </span>
+                </label>`;
+              }).join('')}</div>
+              <button type="submit">Import selected publications</button>
+            </form>` : '<p>No public publications were found on this ORCID record.</p>';
+        };
+        renderOrcidResults();
+        searchForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const button = searchForm.querySelector('button');
+          button.disabled = true;
+          orcidPreview = null;
+          renderOrcidResults();
+          statusText = 'Finding publications on ORCID…';
+          statusIsError = false;
+          renderStatus();
+          try {
+            const id = new FormData(searchForm).get('orcid');
+            orcidPreview = await request(`/api/labs/${encodeURIComponent(labSlug)}/orcid?id=${encodeURIComponent(id)}`);
+            renderOrcidResults();
+            statusText = '';
+            renderStatus();
+          } catch (error) {
+            statusText = error.message;
+            statusIsError = true;
+            renderStatus();
+          } finally {
+            button.disabled = false;
+          }
+        });
+        results.addEventListener('click', (event) => {
+          if (event.target.id !== 'orcid-select') return;
+          results.querySelectorAll('input[name="work"]:not(:disabled)').forEach((input, index) => {
+            input.checked = index < 15;
+          });
+        });
+        results.addEventListener('submit', async (event) => {
+          if (event.target.id !== 'orcid-import-form') return;
+          event.preventDefault();
+          const ids = new FormData(event.target).getAll('work');
+          if (!ids.length || ids.length > 15) {
+            statusText = 'Choose between 1 and 15 publications to import.';
+            statusIsError = true;
+            renderStatus();
+            return;
+          }
+          if (!discardChanges() || !confirm(`Import ${ids.length} selected publication${ids.length === 1 ? '' : 's'}? Existing entries will be skipped and the public website will rebuild.`)) return;
+          statusText = 'Importing publications…';
+          statusIsError = false;
+          renderStatus();
+          const buttons = [...workspace.querySelectorAll('button')];
+          const previouslyDisabled = buttons.map((button) => button.disabled);
+          buttons.forEach((button) => { button.disabled = true; });
+          try {
+            const result = await request(`/api/labs/${encodeURIComponent(labSlug)}/orcid`, {
+              method: 'POST',
+              body: JSON.stringify({ orcid: orcidPreview.orcid, works: ids }),
+            });
+            statusText = `${result.imported} publication${result.imported === 1 ? '' : 's'} imported. ${result.skipped.length} duplicate${result.skipped.length === 1 ? '' : 's'} skipped.`;
+            if (result.missingAuthors) statusText += ` ${result.missingAuthors} need author details.`;
+            if (result.omittedUrls) statusText += ` ${result.omittedUrls} had an unusable link; please add it manually.`;
+            if (result.imported) statusText += ' The website will update after the rebuild.';
+            try {
+              await refresh();
+              statusIsError = false;
+            } catch {
+              statusText += ' The editor could not reload; refresh this page to see the latest content.';
+              statusIsError = true;
+            }
+            selectedEntry = {};
+            renderSection();
+          } catch (error) {
+            statusText = error.message;
+            statusIsError = true;
+            renderStatus();
+            buttons.forEach((button, index) => { button.disabled = previouslyDisabled[index]; });
+          }
+        });
         workspace.querySelectorAll('[data-publication-action]').forEach((button) => {
           button.addEventListener('click', async () => {
             const publication = content.publications.find((item) => item.id === button.dataset.id);

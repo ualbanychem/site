@@ -17,6 +17,7 @@ registerHooks({
 
 const { default: worker } = await import('../src/index.ts');
 const { prepareContentFile, prepareUpload } = await import('../src/content.ts');
+const { normalizeOrcid, readOrcidWork } = await import('../src/orcid.ts');
 const { groupCurrentPeople } = await import('../../src/data/peopleSections.ts');
 const keyPair = await crypto.subtle.generateKey(
   { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
@@ -403,6 +404,117 @@ test('publication fields accept free-text years and preserve details and TOC ima
   assert.throws(() => prepareContentFile('test-lab', 'publications', 'paper', {
     ...data, url: 'javascript:alert(1)',
   }), /http or https/);
+});
+
+test('ORCID import previews public works and atomically skips existing publications', async () => {
+  const orcid = '0000-0002-1825-0097';
+  const prefix = 'src/content/labs/test-lab/publications/';
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+    [`${prefix}existing.md`, '---\nauthors: Existing\ntitle: Existing paper\nyear: 2020\ndoi: https://doi.org/10.1000/EXISTING\n---\n'],
+  ]);
+  const summary = (id, title, doi) => ({
+    'put-code': id, title: { title: { value: title } },
+    'publication-date': { year: { value: '2025' } },
+    'external-ids': { 'external-id': [{ 'external-id-type': 'doi', 'external-id-value': doi, 'external-id-relationship': 'self' }] },
+    type: 'journal-article',
+  });
+  const work = (id, title, doi) => ({
+    ...summary(id, title, doi),
+    citation: { 'citation-type': 'bibtex', 'citation-value': `@article{test,author={Author, Alice and Writer, Bob},journal={Journal Test},volume={5},number={2},pages={1--7}}` },
+    url: { value: 'https://example.test/article' },
+  });
+  const realFetch = globalThis.fetch;
+  const setup = (github) => {
+    globalThis.fetch = async (url, options) => {
+      const parsed = new URL(String(url));
+      if (parsed.hostname !== 'pub.orcid.org') return github.fetch(url, options);
+      if (parsed.pathname.endsWith('/works')) return Response.json({
+        group: [
+          { 'work-summary': [summary(101, 'New paper', '10.1000/new')] },
+          { 'work-summary': [summary(102, 'Different title', '10.1000/existing')] },
+        ],
+      });
+      if (parsed.pathname.endsWith('/work/101')) return Response.json(work(101, 'New paper', '10.1000/new'));
+      if (parsed.pathname.endsWith('/work/102')) return Response.json(work(102, 'Different title', '10.1000/existing'));
+      return Response.json({}, { status: 404 });
+    };
+  };
+  try {
+    const github = mockGitHubForFiles(files);
+    setup(github);
+    const endpoint = '/api/labs/test-lab/orcid';
+    const denied = await worker.fetch(labRequest(`${endpoint}?id=${orcid}`, 'GET'), makeEnvironment(false));
+    assert.equal(denied.status, 403);
+    const invalid = await worker.fetch(labRequest(`${endpoint}?id=0000-0002-1825-0098`, 'GET'), makeEnvironment(true));
+    assert.equal(invalid.status, 400);
+    const preview = await worker.fetch(labRequest(`${endpoint}?id=${orcid}`, 'GET'), makeEnvironment(true));
+    assert.equal(preview.status, 200);
+    assert.deepEqual((await preview.json()).works.map(({ id }) => id), ['101', '102']);
+    const tooMany = await worker.fetch(labRequest(endpoint, 'POST', {
+      orcid, works: Array.from({ length: 16 }, (_, index) => String(index + 1)),
+    }), makeEnvironment(true));
+    assert.equal(tooMany.status, 400);
+    assert.equal(github.writes.length, 0);
+    const response = await worker.fetch(labRequest(endpoint, 'POST', { orcid, works: ['101', '102'] }), makeEnvironment(true));
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.imported, 1);
+    assert.deepEqual(result.skipped, ['Different title']);
+    assert.deepEqual(github.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+    const added = github.writes[0].body.tree[0];
+    assert.equal(added.path, `${prefix}orcid-0000000218250097-101.md`);
+    const data = parseFrontmatter(added.content);
+    assert.equal(data.authors, 'Author, Alice and Writer, Bob');
+    assert.equal(data.journal, 'Journal Test');
+    assert.equal(data.volume, '5');
+    assert.equal(data.issue, '2');
+    assert.equal(data.pages, '1--7');
+    assert.equal(data.orcid_work, `${orcid}/101`);
+    assert.equal(data.url, 'https://example.test/article');
+    assert.deepEqual(github.writes[2].body, { sha: 'new-commit', force: false });
+
+    files.set(added.path, added.content);
+    const repeat = mockGitHubForFiles(files);
+    setup(repeat);
+    const repeated = await worker.fetch(labRequest(endpoint, 'POST', { orcid, works: ['101'] }), makeEnvironment(true));
+    assert.equal((await repeated.json()).imported, 0);
+    assert.equal(repeat.writes.length, 0);
+
+    const conflict = mockGitHubForFiles(new Map([...files].filter(([path]) => path !== added.path)), { branchChanged: true });
+    setup(conflict);
+    assert.equal((await worker.fetch(labRequest(endpoint, 'POST', { orcid, works: ['101'] }), makeEnvironment(true))).status, 409);
+    assert.equal(conflict.writes.at(-1).body.force, false);
+
+    const unreadable = mockGitHubForFiles(files, { blobFailure: 'unreadable' });
+    setup(unreadable);
+    assert.equal((await worker.fetch(labRequest(endpoint, 'POST', { orcid, works: ['101'] }), makeEnvironment(true))).status, 502);
+    assert.equal(unreadable.writes.length, 0);
+
+    const missing = await worker.fetch(labRequest(endpoint, 'POST', { orcid, works: ['404'] }), makeEnvironment(true));
+    assert.equal(missing.status, 400);
+    assert.equal(unreadable.writes.length, 0);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('ORCID imports report missing authors and reject invalid IDs', async () => {
+  assert.equal(normalizeOrcid('https://orcid.org/0000-0002-1825-0097'), '0000-0002-1825-0097');
+  assert.throws(() => normalizeOrcid('0000-0002-1825-0098'), /check digit/);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({
+    title: { title: { value: 'Untitled authors' } },
+    url: { value: 'javascript:alert(1)' },
+  });
+  try {
+    const work = await readOrcidWork('0000-0002-1825-0097', '1');
+    assert.equal(work.authors, 'Authors not provided by ORCID');
+    assert.equal(work.missingAuthors, true);
+    assert.equal(work.omittedUrl, true);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });
 
 test('publication deletion requires lab access and removes only the requested publication', async () => {
