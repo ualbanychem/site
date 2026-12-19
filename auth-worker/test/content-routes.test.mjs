@@ -33,7 +33,7 @@ const makeEnvironment = (allowed) => ({
         bind() { return this; },
         async first() {
           if (query.includes('FROM sessions s')) {
-            return { id: 'editor', email: 'editor@example.test', role: 'editor', active: 1 };
+            return { id: 'editor', session_id: 'session', email: 'editor@example.test', role: 'editor', active: 1 };
           }
           if (query.includes('FROM lab_editors')) return allowed ? { allowed: 1 } : null;
           throw new Error(`Unexpected database query: ${query}`);
@@ -42,6 +42,7 @@ const makeEnvironment = (allowed) => ({
     },
   },
   EMAIL: { async send() {} },
+  OTP_PEPPER: 'test-only-pepper',
   GITHUB_APP_ID: '123',
   GITHUB_INSTALLATION_ID: '456',
   GITHUB_PRIVATE_KEY: `-----BEGIN PRIVATE KEY-----\n${privateKey}\n-----END PRIVATE KEY-----`,
@@ -77,7 +78,7 @@ const parseFrontmatter = (source) => {
   return parse(match[1]);
 };
 
-const mockGitHubForFiles = (files, { branchChanged = false, truncated = false, blobFailure = null } = {}) => {
+const mockGitHubForFiles = (files, { branchChanged = false, truncated = false, blobFailure = null, head = 'head' } = {}) => {
   const tree = [...files.entries()].map(([path, value], index) => ({
     path,
     type: 'blob',
@@ -92,8 +93,8 @@ const mockGitHubForFiles = (files, { branchChanged = false, truncated = false, b
     const address = new URL(String(url));
     const method = options.method || 'GET';
     if (address.pathname.endsWith('/access_tokens')) return Response.json({ token: 'test-token' });
-    if (address.pathname.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: 'head' } });
-    if (address.pathname.endsWith('/git/commits/head')) return Response.json({ tree: { sha: 'tree-head' } });
+    if (address.pathname.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: head } });
+    if (address.pathname.endsWith(`/git/commits/${head}`)) return Response.json({ tree: { sha: 'tree-head' } });
     if (address.pathname.endsWith('/git/trees/tree-head')) {
       return Response.json({ tree, truncated });
     }
@@ -494,6 +495,142 @@ test('ORCID import previews public works and atomically skips existing publicati
     const missing = await worker.fetch(labRequest(endpoint, 'POST', { orcid, works: ['404'] }), makeEnvironment(true));
     assert.equal(missing.status, 400);
     assert.equal(unreadable.writes.length, 0);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('ORCID scan handles 2,000 publications safely across requests and commits', async () => {
+  const orcid = '0000-0002-1825-0097';
+  const endpoint = '/api/labs/test-lab/orcid';
+  const prefix = 'src/content/labs/test-lab/publications/';
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+    ['src/content/labs/test-lab/settings.yaml', 'group_name: Test Lab\n'],
+  ]);
+  for (let index = 0; index < 1999; index += 1) {
+    files.set(`${prefix}old-${index}.md`, `---\ntitle: Existing paper ${index}\nauthors: Author\ndoi: 10.1000/existing-${index}\n---\n`);
+  }
+  const summary = (id, title, doi) => ({
+    'put-code': id, title: { title: { value: title } },
+    'external-ids': { 'external-id': [{ 'external-id-type': 'doi', 'external-id-value': doi }] },
+    type: 'journal-article',
+  });
+  const summaries = [
+    summary(101, 'New paper', '10.1000/new'),
+    summary(102, 'Different title', '10.1000/existing-1998'),
+    summary(103, 'Another paper', '10.1000/another'),
+  ];
+  let github = mockGitHubForFiles(files);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    const parsed = new URL(String(url));
+    if (parsed.hostname !== 'pub.orcid.org') return github.fetch(url, options);
+    if (parsed.pathname.endsWith('/works')) return Response.json({ group: summaries.map((item) => ({ 'work-summary': [item] })) });
+    const item = summaries.find((entry) => parsed.pathname.endsWith(`/work/${entry['put-code']}`));
+    return item ? Response.json(item) : Response.json({}, { status: 404 });
+  };
+  const scanRequest = (scan) => labRequest(`${endpoint}/scan`, 'POST', { scan });
+  try {
+    const contentPath = '/api/labs/test-lab';
+    const initial = await worker.fetch(labRequest(`${contentPath}?paged=1`, 'GET'), makeEnvironment(true));
+    assert.equal(initial.status, 200);
+    const page = await initial.json();
+    assert.equal(page.publicationTotal, 1999);
+    assert.equal(page.publicationHead, 'head');
+    assert.deepEqual(page.content.publications, []);
+    let offset = 0;
+    let loaded = 0;
+    while (offset < page.publicationTotal) {
+      const before = github.batches.length;
+      const batch = await worker.fetch(labRequest(`${contentPath}/publications/batch?head=head&offset=${offset}`, 'GET'), makeEnvironment(true));
+      assert.equal(batch.status, 200);
+      assert.ok(github.batches.length - before <= 2);
+      const data = await batch.json();
+      loaded += data.publications.length;
+      offset = data.next;
+    }
+    assert.equal(loaded, 1999);
+    assert.equal((await worker.fetch(labRequest(`${contentPath}/publications/batch?head=stale&offset=0`, 'GET'), makeEnvironment(true))).status, 409);
+    assert.equal((await worker.fetch(labRequest(`${contentPath}/publications/batch?head=head&offset=-1`, 'GET'), makeEnvironment(true))).status, 400);
+    assert.equal((await worker.fetch(labRequest(`${contentPath}/publications/batch?head=head&offset=0`, 'GET'), makeEnvironment(false))).status, 403);
+    assert.equal((await worker.fetch(scanRequest(null), makeEnvironment(false))).status, 403);
+    let response = await worker.fetch(scanRequest(null), makeEnvironment(true));
+    assert.equal(response.status, 200);
+    let result = await response.json();
+    assert.equal(result.checked, 40);
+    assert.equal(result.total, 1999);
+    assert.equal((await worker.fetch(labRequest(endpoint, 'POST', {
+      orcid, works: ['101'], scan: result.scan,
+    }), makeEnvironment(true))).status, 400);
+    const tampered = { ...result.scan, payload: result.scan.payload.replace('"offset":40', '"offset":1999') };
+    assert.equal((await worker.fetch(scanRequest(tampered), makeEnvironment(true))).status, 400);
+    const expiredPayload = JSON.stringify({ ...JSON.parse(result.scan.payload), expires: 0 });
+    const expired = {
+      payload: expiredPayload,
+      signature: createHmac('sha256', 'test-only-pepper').update(`orcid-scan-v1:${expiredPayload}`).digest('hex'),
+    };
+    assert.equal((await worker.fetch(scanRequest(expired), makeEnvironment(true))).status, 400);
+    assert.equal((await worker.fetch(labRequest('/api/labs/other-lab/orcid/scan', 'POST', { scan: result.scan }), makeEnvironment(true))).status, 400);
+    github = mockGitHubForFiles(files, { blobFailure: 'unreadable' });
+    assert.equal((await worker.fetch(scanRequest(result.scan), makeEnvironment(true))).status, 502);
+    assert.equal(github.writes.length, 0);
+    github = mockGitHubForFiles(files, { head: 'different-head' });
+    assert.equal((await worker.fetch(scanRequest(result.scan), makeEnvironment(true))).status, 409);
+
+    github = mockGitHubForFiles(files);
+    while (result.checked < result.total) {
+      const before = github.batches.length;
+      response = await worker.fetch(scanRequest(result.scan), makeEnvironment(true));
+      assert.equal(response.status, 200);
+      assert.ok(github.batches.length - before <= 2);
+      result = await response.json();
+    }
+    assert.equal(result.checked, 1999);
+
+    github = mockGitHubForFiles(files, { head: 'different-head' });
+    assert.equal((await worker.fetch(labRequest(endpoint, 'POST', {
+      orcid, works: ['101'], scan: result.scan,
+    }), makeEnvironment(true))).status, 409);
+    assert.equal(github.writes.length, 0);
+
+    github = mockGitHubForFiles(files, { branchChanged: true });
+    response = await worker.fetch(labRequest(endpoint, 'POST', {
+      orcid, works: ['101'], scan: result.scan,
+    }), makeEnvironment(true));
+    assert.equal(response.status, 409);
+    assert.equal(github.writes.at(-1).body.force, false);
+
+    github = mockGitHubForFiles(files);
+    response = await worker.fetch(labRequest(endpoint, 'POST', {
+      orcid, works: ['101', '102'], scan: result.scan,
+    }), makeEnvironment(true));
+    assert.equal(response.status, 200);
+    result = await response.json();
+    assert.equal(result.imported, 1);
+    assert.deepEqual(result.skipped, ['Different title']);
+    const added = github.writes[0].body.tree[0];
+    files.set(added.path, added.content);
+
+    github = mockGitHubForFiles(files, { head: 'new-commit' });
+    response = await worker.fetch(labRequest(endpoint, 'POST', {
+      orcid, works: ['101'], scan: result.scan,
+    }), makeEnvironment(true));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).imported, 0);
+    assert.equal(github.writes.length, 0);
+    response = await worker.fetch(labRequest(endpoint, 'POST', {
+      orcid, works: ['103'], scan: result.scan,
+    }), makeEnvironment(true));
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /2,000/);
+    assert.equal(github.writes.length, 0);
+
+    files.set(`${prefix}over-limit.md`, '---\ntitle: Extra\nauthors: Author\n---\n');
+    github = mockGitHubForFiles(files);
+    response = await worker.fetch(scanRequest(null), makeEnvironment(true));
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /2,000/);
   } finally {
     globalThis.fetch = realFetch;
   }

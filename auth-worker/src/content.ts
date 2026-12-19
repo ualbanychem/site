@@ -1,5 +1,5 @@
 import { parse, stringify } from 'yaml';
-import { githubRequest, getInstallationToken, readRepositoryFile } from './github';
+import { githubRequest, getInstallationToken, readRepositoryFile, type RepositorySnapshot } from './github';
 
 export interface FacultyRecord {
   name: string;
@@ -78,11 +78,12 @@ const readMarkdownCollection = async (
   token: string,
   paths: string[],
   base: string,
+  ref?: string,
 ) => {
   const files = paths.filter((path) => path.startsWith(`${base}/`) && path.endsWith('.md'));
   return Promise.all(files.map(async (path) => ({
     id: path.slice(base.length + 1, -3),
-    ...(parseMarkdownFile(await readRepositoryFile(env, token, path))),
+    ...(parseMarkdownFile(await readRepositoryFile(env, token, path, ref))),
   })));
 };
 
@@ -91,6 +92,7 @@ export const loadLabContent = async (
   slug: string,
   faculty: FacultyRecord[],
   existingToken?: string,
+  options?: { snapshot: RepositorySnapshot; omitPublications: boolean },
 ) => {
   const record = faculty.find((item) => item.slug === slug);
   if (!record || record.type !== 'managed') {
@@ -98,9 +100,8 @@ export const loadLabContent = async (
   }
 
   const token = existingToken || await getInstallationToken(env);
-  const tree = await githubRequest<{ tree: Array<{ path: string; type: string }> }>(
-    env,
-    token,
+  const tree = options?.snapshot || await githubRequest<{ tree: Array<{ path: string; type: string }> }>(
+    env, token,
     `/repos/${encodeURIComponent(env.GITHUB_OWNER)}/${encodeURIComponent(env.GITHUB_REPO)}/git/trees/${encodeURIComponent(env.GITHUB_BRANCH)}?recursive=1`,
   );
   if (!Array.isArray(tree.tree)) throw new Error('GitHub did not return the repository file list.');
@@ -112,7 +113,8 @@ export const loadLabContent = async (
   const settingsPath = `${labRoot}/settings.yaml`;
   if (!paths.includes(settingsPath)) throw new Error('This lab is missing its settings file.');
 
-  const settings = parse(await readRepositoryFile(env, token, settingsPath));
+  const ref = options?.snapshot.head;
+  const settings = parse(await readRepositoryFile(env, token, settingsPath, ref));
   if (!isRecord(settings)) throw new Error('Lab settings must be a YAML object.');
 
   const pageFiles = paths.filter((path) =>
@@ -120,13 +122,13 @@ export const loadLabContent = async (
   );
   const pages = await Promise.all(pageFiles.map(async (path) => ({
     id: path.slice(`${labRoot}/pages/`.length, -3),
-    ...(parseMarkdownFile(await readRepositoryFile(env, token, path))),
+    ...(parseMarkdownFile(await readRepositoryFile(env, token, path, ref))),
   })));
 
-  const people = await readMarkdownCollection(env, token, paths, `${labRoot}/people`);
-  const research = await readMarkdownCollection(env, token, paths, `${labRoot}/research`);
-  const publications = await readMarkdownCollection(env, token, paths, `${labRoot}/publications`);
-  const news = await readMarkdownCollection(env, token, paths, `${labRoot}/news`);
+  const people = await readMarkdownCollection(env, token, paths, `${labRoot}/people`, ref);
+  const research = await readMarkdownCollection(env, token, paths, `${labRoot}/research`, ref);
+  const publications = options?.omitPublications ? [] : await readMarkdownCollection(env, token, paths, `${labRoot}/publications`, ref);
+  const news = await readMarkdownCollection(env, token, paths, `${labRoot}/news`, ref);
   const uploads = paths
     .filter((path) => path.startsWith(`public/${slug}/uploads/`))
     .map((path) => `/${path.slice('public/'.length)}`);

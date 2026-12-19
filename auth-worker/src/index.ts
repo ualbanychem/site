@@ -15,6 +15,7 @@ import {
   readRepositoryBlobs,
   readRepositoryFile,
   commitRepositoryChanges,
+  commitRepositoryChangesWithHead,
   BlobScanError,
   RepositoryConflictError,
   writeRepositoryFile,
@@ -613,8 +614,14 @@ const handleLabContent = async (request: Request, env: Env, slug: string) => {
     throw new ApiError(404, 'This faculty member does not currently have a managed lab site.');
   }
   try {
-    const content = await loadLabContent(env, slug, faculty, token);
-    return json(request, 200, { user: { email: user.email, role: user.role }, content });
+    const paged = new URL(request.url).searchParams.get('paged') === '1';
+    const snapshot = paged ? await getManagedLabSnapshot(env, slug, token) : undefined;
+    const content = await loadLabContent(env, slug, faculty, token,
+      snapshot ? { snapshot, omitPublications: true } : undefined);
+    return json(request, 200, {
+      user: { email: user.email, role: user.role }, content,
+      ...(snapshot ? { publicationHead: snapshot.head, publicationTotal: orcidPublicationFiles(snapshot, slug).length } : {}),
+    });
   } catch (error) {
     console.error('Lab content read failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
     throw new ApiError(502, 'We could not load this lab’s content right now.');
@@ -1003,9 +1010,134 @@ const handleOrcidPreview = async (request: Request, env: Env, slug: string) => {
   return json(request, 200, { orcid: id, works });
 };
 
-const handleOrcidImport = async (request: Request, env: Env, slug: string) => {
+interface OrcidScan {
+  slug: string;
+  session: string;
+  head: string;
+  expires: number;
+  offset: number;
+  total: number;
+  titles: string[];
+  dois: string[];
+  sources: string[];
+}
+
+const ORCID_SCAN_CHUNK = 40;
+const ORCID_PUBLICATION_LIMIT = 2000;
+
+const signOrcidScan = async (env: Env, scan: OrcidScan) => {
+  if (!env.OTP_PEPPER) throw new ApiError(503, 'Sign-in is not configured yet.');
+  const payload = JSON.stringify(scan);
+  if (payload.length > 2000000) throw new ApiError(400, 'The publication list is too large to check safely. Please contact the site administrator.');
+  return { payload, signature: await hmac(env.OTP_PEPPER, `orcid-scan-v1:${payload}`) };
+};
+
+const readOrcidScan = async (env: Env, value: unknown, slug: string, session: SessionRow): Promise<OrcidScan> => {
+  if (!env.OTP_PEPPER) throw new ApiError(503, 'Sign-in is not configured yet.');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new ApiError(400, 'The publication check is missing. Please search and try again.');
+  }
+  const token = value as Record<string, unknown>;
+  if (typeof token.payload !== 'string' || token.payload.length > 2000000 || typeof token.signature !== 'string'
+    || !equalConstantTime(await hmac(env.OTP_PEPPER, `orcid-scan-v1:${token.payload}`), token.signature)) {
+    throw new ApiError(400, 'The publication check is invalid. Please search and try again.');
+  }
+  const scan: OrcidScan = JSON.parse(token.payload);
+  if (scan.slug !== slug || scan.session !== session.session_id || scan.expires <= Date.now()) {
+    throw new ApiError(400, 'The publication check has expired. Please search and try again.');
+  }
+  return scan;
+};
+
+const orcidPublicationFiles = (snapshot: Awaited<ReturnType<typeof getRepositorySnapshot>>, slug: string) => {
+  const base = `src/content/labs/${slug}/publications/`;
+  return snapshot.tree.filter((entry) =>
+    entry.type === 'blob' && entry.path.startsWith(base)
+      && entry.path.slice(base.length).endsWith('.md')
+      && !entry.path.slice(base.length).includes('/'));
+};
+
+const handlePublicationBatch = async (request: Request, env: Env, slug: string) => {
   await requireLabEditor(request, env, slug);
+  const params = new URL(request.url).searchParams;
+  const expectedHead = params.get('head');
+  const rawOffset = params.get('offset');
+  if (!expectedHead || !rawOffset || !/^(?:0|[1-9]\d*)$/.test(rawOffset) || !Number.isSafeInteger(Number(rawOffset))) {
+    throw new ApiError(400, 'The publication list request is invalid. Refresh and try again.');
+  }
+  const offset = Number(rawOffset);
+  try {
+    const token = await getInstallationToken(env);
+    const snapshot = await getManagedLabSnapshot(env, slug, token);
+    if (snapshot.head !== expectedHead) {
+      throw new ApiError(409, 'The website changed while loading publications. Refresh and try again.');
+    }
+    const files = orcidPublicationFiles(snapshot, slug);
+    if (offset > files.length) throw new ApiError(400, 'The publication list request is invalid. Refresh and try again.');
+    const chunk = files.slice(offset, offset + ORCID_SCAN_CHUNK);
+    const publications: Array<Record<string, unknown> & { body: string }> = [];
+    for (let index = 0; index < chunk.length; index += 20) {
+      const entries = chunk.slice(index, index + 20);
+      const blobs = await readRepositoryBlobs(env, token, entries, true);
+      entries.forEach((entry, item) => publications.push({
+        id: entry.path.slice(`src/content/labs/${slug}/publications/`.length, -3),
+        ...parseContentMarkdown(blobs[item].text!),
+      }));
+    }
+    return json(request, 200, { publications, next: offset + chunk.length, total: files.length });
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    console.error('Publication batch read failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'Publications could not be loaded safely. Refresh and try again.');
+  }
+};
+
+const handleOrcidScan = async (request: Request, env: Env, slug: string) => {
+  const session = await requireLabEditor(request, env, slug);
   const body = await readJson(request);
+  const previous = body.scan ? await readOrcidScan(env, body.scan, slug, session) : null;
+  try {
+    const token = await getInstallationToken(env);
+    const snapshot = await getManagedLabSnapshot(env, slug, token);
+    if (previous && previous.head !== snapshot.head) {
+      throw new ApiError(409, 'The website changed while checking publications. Please search and try again.');
+    }
+    const files = orcidPublicationFiles(snapshot, slug);
+    if (files.length > ORCID_PUBLICATION_LIMIT) {
+      throw new ApiError(400, 'This lab has more than 2,000 publications, too many to check safely. Please contact the site administrator.');
+    }
+    const scan: OrcidScan = previous || {
+      slug, session: session.session_id, head: snapshot.head, expires: Date.now() + 12 * 60 * 60 * 1000,
+      offset: 0, total: files.length, titles: [], dois: [], sources: [],
+    };
+    const chunk = files.slice(scan.offset, scan.offset + ORCID_SCAN_CHUNK);
+    for (let offset = 0; offset < chunk.length; offset += 20) {
+      const blobs = await readRepositoryBlobs(env, token, chunk.slice(offset, offset + 20), true);
+      for (const blob of blobs) {
+        const item = parseContentMarkdown(blob.text!);
+        const title = normalizeTitle(item.title);
+        const doi = normalizeDoi(item.doi);
+        if (title) scan.titles.push(title);
+        if (doi) scan.dois.push(doi);
+        if (typeof item.orcid_work === 'string' && item.orcid_work) scan.sources.push(item.orcid_work);
+      }
+    }
+    scan.offset += chunk.length;
+    return json(request, 200, { scan: await signOrcidScan(env, scan), checked: scan.offset, total: scan.total });
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    console.error('ORCID publication scan failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'Existing publications could not be checked safely. Please try again.');
+  }
+};
+
+const handleOrcidImport = async (request: Request, env: Env, slug: string) => {
+  const session = await requireLabEditor(request, env, slug);
+  const body = await readJson(request);
+  const scan = body.scan ? await readOrcidScan(env, body.scan, slug, session) : null;
+  if (scan && scan.offset !== scan.total) {
+    throw new ApiError(400, 'The publication check is incomplete. Please search and try again.');
+  }
   const orcid = normalizeOrcid(body.orcid);
   if (!Array.isArray(body.works) || body.works.length === 0 || body.works.length > 15
     || body.works.some((id: unknown) => typeof id !== 'string' || !/^[1-9]\d{0,14}$/.test(id))
@@ -1029,27 +1161,31 @@ const handleOrcidImport = async (request: Request, env: Env, slug: string) => {
   try {
     token = await getInstallationToken(env);
     snapshot = await getManagedLabSnapshot(env, slug, token);
-    const files = snapshot.tree.filter((entry) =>
-      entry.type === 'blob' && entry.path.startsWith(base)
-        && entry.path.slice(base.length).endsWith('.md')
-        && !entry.path.slice(base.length).includes('/'));
-    if (Math.ceil(files.length / 20) + ids.length > 36) {
-      throw new ApiError(400, 'There are too many existing publications to check safely in one import. Please contact the site administrator.');
-    }
-    for (let offset = 0; offset < files.length; offset += 20) {
-      const blobs = await readRepositoryBlobs(env, token, files.slice(offset, offset + 20), true);
-      existing.push(...blobs.map((blob) => parseContentMarkdown(blob.text!)));
+    if (scan) {
+      if (scan.head !== snapshot.head) {
+        throw new ApiError(409, 'The website changed while checking publications. Please search and try again.');
+      }
+    } else {
+      const files = orcidPublicationFiles(snapshot, slug);
+      if (Math.ceil(files.length / 20) + ids.length > 36) {
+        throw new ApiError(400, 'There are too many existing publications to check safely in one import. Please contact the site administrator.');
+      }
+      for (let offset = 0; offset < files.length; offset += 20) {
+        const blobs = await readRepositoryBlobs(env, token, files.slice(offset, offset + 20), true);
+        existing.push(...blobs.map((blob) => parseContentMarkdown(blob.text!)));
+      }
     }
   } catch (error) {
     if (error instanceof ApiError) throw error;
     console.error('ORCID import could not check existing publications:', error instanceof Error ? error.message : 'Unknown GitHub error');
     throw new ApiError(502, 'Existing publications could not be checked safely. Please try again.');
   }
-  const seenDoi = new Set(existing.map((item) => normalizeDoi(item.doi)).filter(Boolean));
-  const seenTitles = new Set(existing.map((item) => normalizeTitle(item.title)).filter(Boolean));
-  const seenSources = new Set(existing.map((item) => item.orcid_work).filter((value): value is string => typeof value === 'string'));
+  const seenDoi = new Set(scan?.dois || existing.map((item) => normalizeDoi(item.doi)).filter(Boolean));
+  const seenTitles = new Set(scan?.titles || existing.map((item) => normalizeTitle(item.title)).filter(Boolean));
+  const seenSources = new Set(scan?.sources || existing.map((item) => item.orcid_work).filter((value): value is string => typeof value === 'string'));
   const paths = new Set(snapshot.tree.map((entry) => entry.path));
   const files: Array<{ path: string; content: string }> = [];
+  const importedTitles: string[] = [];
   const skipped: string[] = [];
   let missingAuthors = 0;
   let omittedUrls = 0;
@@ -1068,6 +1204,9 @@ const handleOrcidImport = async (request: Request, env: Env, slug: string) => {
       skipped.push(fullTitle);
       continue;
     }
+    if (scan && scan.total + files.length >= ORCID_PUBLICATION_LIMIT) {
+      throw new ApiError(400, 'Importing more than 2,000 publications cannot be checked safely. Please contact the site administrator.');
+    }
     try {
       const file = prepareContentFile(slug, 'publications', fileId, {
         ...work, title: fullTitle, doi, journal: work.journal || selected[index]?.journal || '',
@@ -1082,13 +1221,22 @@ const handleOrcidImport = async (request: Request, env: Env, slug: string) => {
     seenTitles.add(title);
     if (previewTitle) seenTitles.add(previewTitle);
     seenSources.add(source);
+    importedTitles.push(title);
     if (work.missingAuthors) missingAuthors += 1;
     if (work.omittedUrl) omittedUrls += 1;
   }
-  if (!files.length) return json(request, 200, { imported: 0, skipped, missingAuthors, omittedUrls });
+  if (!files.length) return json(request, 200, { imported: 0, skipped, missingAuthors, omittedUrls, ...(scan ? { scan: body.scan } : {}) });
   try {
-    const commitUrl = await commitRepositoryChanges(env, token, snapshot, files, `Import ORCID publications for ${slug} lab`);
-    return json(request, 200, { imported: files.length, skipped, missingAuthors, omittedUrls, commitUrl });
+    const { commitUrl, head } = await commitRepositoryChangesWithHead(env, token, snapshot, files, `Import ORCID publications for ${slug} lab`);
+    if (scan) {
+      scan.head = head;
+      scan.total += files.length;
+      scan.offset = scan.total;
+      scan.titles = [...new Set([...scan.titles, ...importedTitles])];
+      scan.dois = [...seenDoi];
+      scan.sources = [...seenSources];
+    }
+    return json(request, 200, { imported: files.length, skipped, missingAuthors, omittedUrls, commitUrl, ...(scan ? { scan: await signOrcidScan(env, scan) } : {}) });
   } catch (error) {
     if (error instanceof RepositoryConflictError) throw new ApiError(409, error.message);
     console.error('ORCID import commit failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
@@ -1156,10 +1304,14 @@ const route = async (request: Request, env: Env) => {
   if (method === 'DELETE' && personMatch) {
     return handleDeletePerson(request, env, personMatch[1], personMatch[2]);
   }
+  const publicationBatchMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/publications\/batch$/);
+  if (method === 'GET' && publicationBatchMatch) return handlePublicationBatch(request, env, publicationBatchMatch[1]);
   const publicationMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/publications\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
   if (method === 'DELETE' && publicationMatch) {
     return handleDeletePublication(request, env, publicationMatch[1], publicationMatch[2]);
   }
+  const orcidScanMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/orcid\/scan$/);
+  if (method === 'POST' && orcidScanMatch) return handleOrcidScan(request, env, orcidScanMatch[1]);
   const orcidMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/orcid$/);
   if (method === 'GET' && orcidMatch) return handleOrcidPreview(request, env, orcidMatch[1]);
   if (method === 'POST' && orcidMatch) return handleOrcidImport(request, env, orcidMatch[1]);

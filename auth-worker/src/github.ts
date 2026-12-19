@@ -264,7 +264,7 @@ export const readRepositoryBlobs = async (
   });
 };
 
-export const commitRepositoryChanges = async (
+export const commitRepositoryChangesWithHead = async (
   env: GitHubEnvironment,
   token: string,
   snapshot: RepositorySnapshot,
@@ -308,8 +308,11 @@ export const commitRepositoryChanges = async (
     }
     throw error;
   }
-  return commit.html_url;
+  return { commitUrl: commit.html_url, head: commit.sha };
 };
+
+export const commitRepositoryChanges = async (...args: Parameters<typeof commitRepositoryChangesWithHead>) =>
+  (await commitRepositoryChangesWithHead(...args)).commitUrl;
 
 const repositoryPath = (env: GitHubEnvironment, filePath: string) =>
   `/repos/${encodeURIComponent(env.GITHUB_OWNER)}/${encodeURIComponent(env.GITHUB_REPO)}/contents/${filePath

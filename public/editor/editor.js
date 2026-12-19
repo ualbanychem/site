@@ -152,8 +152,25 @@
       return;
     }
 
-    const result = await request(`/api/labs/${encodeURIComponent(labSlug)}`);
-    let content = result.content;
+    app.innerHTML = '<section class="panel"><p>Loading your website and publications…</p></section>';
+    const loadContent = async () => {
+      const path = `/api/labs/${encodeURIComponent(labSlug)}`;
+      const result = await request(`${path}?paged=1`);
+      let offset = 0;
+      while (offset < result.publicationTotal) {
+        const batch = await request(`${path}/publications/batch?head=${encodeURIComponent(result.publicationHead)}&offset=${offset}`);
+        if (!Array.isArray(batch.publications) || batch.total !== result.publicationTotal
+          || !Number.isSafeInteger(batch.next) || batch.next <= offset || batch.next > batch.total
+          || batch.publications.length !== batch.next - offset) {
+          throw new Error('Publications could not be loaded safely. Refresh and try again.');
+        }
+        result.content.publications.push(...batch.publications);
+        offset = batch.next;
+      }
+      return result.content;
+    };
+    const initialContent = await loadContent();
+    let content = initialContent;
     const siteName = content.settings.group_name || content.faculty.name;
     const pageTypes = [
       ['home', 'Home'],
@@ -230,8 +247,7 @@
     const workspace = app.querySelector('#editor-workspace');
 
     const refresh = async () => {
-      const current = await request(`/api/labs/${encodeURIComponent(labSlug)}`);
-      content = current.content;
+      content = await loadContent();
     };
 
     const publish = async (method, collection, id, data, confirmation = 'Save and publish this change? It will be committed to the website and the live site will rebuild.') => {
@@ -1024,17 +1040,34 @@
           let omittedUrls = 0;
           let importError = '';
           try {
-            while (processed < ids.length) {
-              // Match the API's duplicate-check subrequest budget.
-              const remainingBudget = 36 - Math.ceil((content.publications.length + imported) / 20);
-              if (remainingBudget < 1) {
-                throw new Error('There are too many existing publications to check safely. Please contact the site administrator.');
+            let scan = null;
+            let checked = 0;
+            let total = 0;
+            do {
+              const result = await request(`/api/labs/${encodeURIComponent(labSlug)}/orcid/scan`, {
+                method: 'POST',
+                body: JSON.stringify({ scan }),
+              });
+              if (!result.scan || !Number.isSafeInteger(result.checked) || !Number.isSafeInteger(result.total)
+                || result.checked < 0 || result.checked > result.total
+                || (result.total > 0 && result.checked <= checked)) {
+                throw new Error('Existing publications could not be checked safely. Please try again.');
               }
-              const batch = ids.slice(processed, processed + Math.min(15, remainingBudget));
+              scan = result.scan;
+              checked = result.checked;
+              total = result.total;
+              statusText = `Checking existing publications: ${checked} of ${total}…`;
+              renderStatus();
+            } while (checked < total);
+            while (processed < ids.length) {
+              const remainingSlots = Math.max(0, 2000 - total - imported);
+              const batch = ids.slice(processed, processed + (remainingSlots ? Math.min(15, remainingSlots) : 15));
               const result = await request(`/api/labs/${encodeURIComponent(labSlug)}/orcid`, {
                 method: 'POST',
-                body: JSON.stringify({ orcid: orcidPreview.orcid, works: batch }),
+                body: JSON.stringify({ orcid: orcidPreview.orcid, works: batch, scan }),
               });
+              if (!result.scan) throw new Error('The publication check could not be continued safely.');
+              scan = result.scan;
               imported += result.imported;
               skipped += result.skipped.length;
               missingAuthors += result.missingAuthors;
