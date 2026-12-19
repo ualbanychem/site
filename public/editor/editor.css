@@ -111,7 +111,26 @@ label { display: grid; gap: 0.35rem; font-weight: 650; }
   gap: 1rem;
   margin-bottom: 1rem;
 }
-.editor-topline .status-line { margin: 0; }
+.floating-status {
+  position: fixed;
+  z-index: 1000;
+  right: 1rem;
+  bottom: 1rem;
+  width: min(440px, calc(100vw - 2rem));
+  max-height: 40vh;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid #ded9e4;
+  border-radius: 8px;
+  background: #f5f1f8;
+  box-shadow: 0 4px 18px rgba(34, 20, 45, 0.2);
+}
+.floating-status.error { border-color: #a52e32; background: #fff2f2; }
+.floating-status .status-line { flex: 1; margin: 0; }
+.floating-status button { padding: 0.35rem 0.7rem; font-size: 1.25rem; line-height: 1; }
 .advanced-toggle {
   flex: 0 0 auto;
   padding: 0.75rem;
@@ -215,6 +234,7 @@ label { display: grid; gap: 0.35rem; font-weight: 650; }
   padding: 0.5rem;
 }
 .people-row[draggable="true"] { cursor: grab; }
+.person-identity { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
 .person-name { min-width: 0; text-align: left; overflow-wrap: anywhere; }
 .person-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 0.35rem; }
 .icon-button { min-width: 2.5rem; min-height: 2.5rem; display: inline-grid; place-items: center; padding: 0.4rem; }

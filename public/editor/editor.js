@@ -176,11 +176,17 @@
       { id: 'bs', name: 'B.S. Students' },
       { id: 'technician', name: 'Technician' },
     ];
-    const peopleGroups = () => defaultPeopleGroups.map((group) => ({
-      ...group,
-      visible: true,
-      ...(content.settings.people_sections?.groups?.find((item) => item.id === group.id) || {}),
-    }));
+    const peopleGroups = () => {
+      const configured = content.settings.people_sections?.groups || [];
+      return [
+        ...configured,
+        ...defaultPeopleGroups.filter((group) => !configured.some((item) => item.id === group.id)),
+      ].map((group) => ({
+        ...defaultPeopleGroups.find((item) => item.id === group.id),
+        visible: true,
+        ...group,
+      }));
+    };
     const pageName = (key, fallback) =>
       content.settings.page_names?.[key]
       || content.pages.find((page) => page.id === key)?.title
@@ -278,6 +284,9 @@
           }
           const button = form.querySelector('button[type="submit"]');
           button.disabled = true;
+          statusText = 'Uploading image…';
+          statusIsError = false;
+          renderStatus();
           try {
             const bytes = new Uint8Array(await file.arrayBuffer());
             let binary = '';
@@ -315,7 +324,9 @@
       if (!status) return;
       status.textContent = statusText;
       status.className = `status-line${statusIsError ? ' error' : ''}`;
-      status.hidden = !statusText;
+      const banner = workspace.querySelector('#floating-status');
+      banner.hidden = !statusText;
+      banner.classList.toggle('error', statusIsError);
     };
 
     const markdownEditor = (name, value, label = 'Text', advanced = false) => `
@@ -471,16 +482,21 @@
       ? '<span aria-hidden="true" class="alumni-icon">A</span>'
       : kind === 'delete'
         ? '<span aria-hidden="true" class="delete-icon">×</span>'
+        : kind === 'edit'
+          ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l4-.8L20 7.2 16.8 4 4.8 16zM14.8 6l3.2 3.2"/></svg>'
         : '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7"/></svg>';
     const renderPeople = () => {
       const people = sortedPeople();
       const groups = peopleGroups();
       const group = (title, items, kind) => `
         <section class="people-group${kind === 'removed' ? ' advanced-field' : ''}"${kind === 'removed' && !advancedMode ? ' hidden' : ''}>
-          <h3>${title}</h3>
+          <h3>${escapeHtml(title)}</h3>
           ${items.length ? `<ol class="people-list">${items.map((person, index) => `
             <li class="people-row" data-person-id="${escapeHtml(person.id)}"${kind === 'current' ? ' draggable="true"' : ''}>
-              <button type="button" class="person-name secondary" data-person-action="edit" data-id="${escapeHtml(person.id)}">${escapeHtml(person.name || person.id)}</button>
+              <span class="person-identity">
+                <button type="button" class="icon-button secondary" data-person-action="edit" data-id="${escapeHtml(person.id)}" aria-label="Edit ${escapeHtml(person.name || person.id)}" title="Edit person">${personIcon('edit')}</button>
+                <span class="person-name">${escapeHtml(person.name || person.id)}</span>
+              </span>
               <span class="person-actions">
                 ${kind === 'current' ? `
                   <button type="button" class="icon-button secondary" data-person-action="up" data-id="${escapeHtml(person.id)}" aria-label="Move ${escapeHtml(person.name)} up" title="Move up"${index === 0 ? ' disabled' : ''}>↑</button>
@@ -493,6 +509,14 @@
               </span>
             </li>`).join('')}</ol>` : '<p class="muted">No people in this list.</p>'}
         </section>`;
+      const current = people.filter((person) => !person.removed && !person.alumni);
+      const visibleGroups = groups.filter((item) => item.visible);
+      const currentLists = content.settings.people_sections?.enabled
+        ? [
+            ...visibleGroups.map((item) => group(item.name, current.filter((person) => person.section === item.id), 'current')),
+            group('Other members', current.filter((person) => !visibleGroups.some((item) => item.id === person.section)), 'current'),
+          ].join('')
+        : group('Current members', current, 'current');
       return `
         <section class="editor-card">
           <h2>People</h2>
@@ -505,18 +529,19 @@
               <div class="page-table-wrap">
                 <table class="page-table">
                   <thead><tr><th scope="col">Section</th><th scope="col">Displayed name</th><th scope="col">Show section?</th></tr></thead>
-                  <tbody>${groups.map((item, index) => `<tr>
-                    <th scope="row">${escapeHtml(defaultPeopleGroups[index].name)}</th>
-                    <td><input name="group_name_${item.id}" aria-label="Displayed name for ${escapeHtml(defaultPeopleGroups[index].name)}" maxlength="200"${content.settings.people_sections?.enabled ? ' required' : ''} value="${escapeHtml(item.name)}"></td>
-                    <td><input type="checkbox" name="group_visible_${item.id}" aria-label="Show ${escapeHtml(defaultPeopleGroups[index].name)} section"${item.visible ? ' checked' : ''}></td>
+                  <tbody>${groups.map((item) => `<tr>
+                    <th scope="row">${escapeHtml(defaultPeopleGroups.find((group) => group.id === item.id).name)}</th>
+                    <td><input name="group_name_${item.id}" aria-label="Displayed name for ${escapeHtml(defaultPeopleGroups.find((group) => group.id === item.id).name)}" maxlength="200"${content.settings.people_sections?.enabled ? ' required' : ''} value="${escapeHtml(item.name)}"></td>
+                    <td><input type="checkbox" name="group_visible_${item.id}" aria-label="Show ${escapeHtml(defaultPeopleGroups.find((group) => group.id === item.id).name)} section"${item.visible ? ' checked' : ''}></td>
                   </tr>`).join('')}</tbody>
                 </table>
               </div>
             </div>
             <button type="submit">Save and publish people settings</button>
           </form>
+          <button type="button" id="new-entry" class="secondary">Add a person</button>
           <form id="people-order-form">
-            ${group('Current members', people.filter((person) => !person.removed && !person.alumni), 'current')}
+            ${currentLists}
             <button type="submit" class="save-order" disabled>Save and publish member order</button>
           </form>
           ${group('Alumni', people.filter((person) => !person.removed && person.alumni), 'alumni')}
@@ -524,6 +549,8 @@
         </section>`;
     };
     const renderCollection = () => {
+      const peopleList = section === 'people' ? renderPeople() : '';
+      if (section === 'people' && !selectedEntry.editing) return peopleList;
       const records = content[section] || [];
       const existing = records.find((item) => item.id === selectedEntry.id);
       const item = existing || selectedEntry.data || {};
@@ -553,18 +580,19 @@
           ${escapeHtml(summaries[section](entry) || entry.id)}
         </option>`).join('');
       return `
-        ${section === 'people' ? renderPeople() : ''}
+        ${peopleList}
         <section class="editor-card${section === 'people' && item.removed ? ' advanced-field' : ''}"${section === 'people' && item.removed && !advancedMode ? ' hidden' : ''}>
           <h2>${section === 'people' ? 'Edit a person' : escapeHtml(collectionTitle)}</h2>
-          <div class="collection-controls">
+          ${section !== 'people' ? `<div class="collection-controls">
             <label>Choose an item
               <select id="entry-picker">${!selectedEntry.id ? '<option value="" selected>New item</option>' : ''}${options || '<option value="">No items yet</option>'}</select>
             </label>
             <button type="button" id="new-entry" class="secondary">Add ${section === 'people' ? 'a person' : section === 'news' ? 'a news post' : section === 'research' ? 'a research topic' : 'a publication'}</button>
-          </div>
+          </div>` : ''}
           <form id="entry-form" class="form-grid">
             ${formFields}
             <button type="submit">${existing ? 'Save and publish changes' : 'Publish this item'}</button>
+            ${section === 'people' ? '<button type="button" id="close-person" class="secondary">Close</button>' : ''}
           </form>
         </section>`;
     };
@@ -575,11 +603,14 @@
       advancedSettingsOpened = advancedMode;
       workspace.innerHTML = `
         <div class="editor-topline">
-          <p class="status-line${statusIsError ? ' error' : ''}" id="editor-status" role="status" aria-live="polite"${statusText ? '' : ' hidden'}>${escapeHtml(statusText)}</p>
           <label class="advanced-toggle check-row">
             <input id="advanced-mode" type="checkbox"${advancedMode ? ' checked' : ''}>
             <span>Advanced settings <small class="muted">Show extra controls</small></span>
           </label>
+        </div>
+        <div class="floating-status${statusIsError ? ' error' : ''}" id="floating-status"${statusText ? '' : ' hidden'}>
+          <p class="status-line${statusIsError ? ' error' : ''}" id="editor-status" role="status" aria-live="polite">${escapeHtml(statusText)}</p>
+          <button type="button" id="dismiss-status" class="secondary" aria-label="Dismiss message">×</button>
         </div>
         <div class="editor-layout">
           <nav class="editor-sections" aria-label="Website editing sections">
@@ -595,6 +626,10 @@
           </div>
         </div>`;
 
+      workspace.querySelector('#dismiss-status').addEventListener('click', () => {
+        statusText = '';
+        renderStatus();
+      });
       workspace.querySelector('#advanced-mode').addEventListener('change', (event) => {
         if (!event.target.checked && section === 'people'
           && content.people.some((person) => person.id === selectedEntry.id && person.removed)) {
@@ -603,7 +638,7 @@
             return;
           }
           advancedMode = false;
-          selectedEntry.id = sortedPeople().find((person) => !person.removed && !person.alumni)?.id || '';
+          selectedEntry = {};
           renderSection();
           return;
         }
@@ -618,10 +653,8 @@
           if (button.dataset.section === section || !discardChanges()) return;
           section = button.dataset.section;
           selectedEntry = {};
-          if (entrySections.includes(section)) {
-            selectedEntry.id = section === 'people'
-              ? sortedPeople().find((person) => !person.removed && !person.alumni)?.id || ''
-              : content[section][0]?.id || '';
+          if (entrySections.includes(section) && section !== 'people') {
+            selectedEntry.id = content[section][0]?.id || '';
           }
           statusText = '';
           renderSection();
@@ -817,12 +850,16 @@
         }
         workspace.querySelector('#new-entry').addEventListener('click', () => {
           if (!discardChanges()) return;
-          selectedEntry = { id: '', data: {} };
+          selectedEntry = { id: '', data: {}, editing: section === 'people' };
           statusText = '';
           renderSection();
+          if (section === 'people') {
+            workspace.querySelector('#entry-form').scrollIntoView({ block: 'start' });
+            workspace.querySelector('#entry-form input')?.focus({ preventScroll: true });
+          }
         });
         const entryForm = workspace.querySelector('#entry-form');
-        entryForm.addEventListener('submit', async (event) => {
+        entryForm?.addEventListener('submit', async (event) => {
           event.preventDefault();
           if (!discardOtherFormChanges(entryForm)) return;
           const formData = new FormData(entryForm);
@@ -846,7 +883,12 @@
           }
           await publish(selectedEntry.id ? 'PUT' : 'POST', section, id, data);
         });
-        uploadImages(entryForm);
+        if (entryForm) uploadImages(entryForm);
+        workspace.querySelector('#close-person')?.addEventListener('click', () => {
+          if (!discardChanges()) return;
+          selectedEntry = {};
+          renderSection();
+        });
       }
 
       if (section === 'people') {
@@ -883,15 +925,16 @@
         const orderForm = workspace.querySelector('#people-order-form');
         const originalIds = sortedPeople().filter((person) => !person.removed && !person.alumni).map((person) => person.id);
         let draftIds = [...originalIds];
-        const updateOrder = (ids) => {
-          draftIds = ids;
-          const list = orderForm.querySelector('.people-list');
+        const updateOrder = (list, ids) => {
+          const members = new Set(ids);
+          let nextIndex = 0;
+          draftIds = draftIds.map((id) => members.has(id) ? ids[nextIndex++] : id);
           const rows = [...list.querySelectorAll('.people-row')];
-          draftIds.forEach((id, index) => {
+          ids.forEach((id, index) => {
             const row = rows.find((item) => item.dataset.personId === id);
             list.append(row);
             row.querySelector('[data-person-action="up"]').disabled = index === 0;
-            row.querySelector('[data-person-action="down"]').disabled = index === draftIds.length - 1;
+            row.querySelector('[data-person-action="down"]').disabled = index === ids.length - 1;
           });
           const changed = draftIds.join('\0') !== originalIds.join('\0');
           orderForm.querySelector('.save-order').disabled = !changed;
@@ -911,16 +954,19 @@
             const action = button.dataset.personAction;
             if (action === 'edit') {
               if (!discardChanges()) return;
-              selectedEntry = { id: person.id };
+              selectedEntry = { id: person.id, editing: true };
               statusText = '';
               renderSection();
+              workspace.querySelector('#entry-form').scrollIntoView({ block: 'start' });
+              workspace.querySelector('#entry-form input')?.focus({ preventScroll: true });
             } else if (action === 'up' || action === 'down') {
-              const ids = [...draftIds];
+              const list = button.closest('.people-list');
+              const ids = [...list.querySelectorAll('.people-row')].map((row) => row.dataset.personId);
               const from = ids.indexOf(person.id);
               const to = from + (action === 'up' ? -1 : 1);
               if (from < 0 || to < 0 || to >= ids.length) return;
               [ids[from], ids[to]] = [ids[to], ids[from]];
-              updateOrder(ids);
+              updateOrder(list, ids);
             } else if (action === 'delete') {
               await changePeople(`/${encodeURIComponent(person.id)}`, 'DELETE', null,
                 `Permanently remove ${person.name} and their unshared uploaded photo from the website? This cannot be undone in the editor.`,
@@ -953,13 +999,14 @@
           row.addEventListener('dragover', (event) => { event.preventDefault(); });
           row.addEventListener('drop', async (event) => {
             event.preventDefault();
-            const ids = [...draftIds];
+            const list = row.closest('.people-list');
+            const ids = [...list.querySelectorAll('.people-row')].map((item) => item.dataset.personId);
             const from = ids.indexOf(draggedPerson);
             const to = ids.indexOf(row.dataset.personId);
             draggedPerson = '';
             if (from < 0 || to < 0 || from === to) return;
             ids.splice(to, 0, ids.splice(from, 1)[0]);
-            updateOrder(ids);
+            updateOrder(list, ids);
           });
           row.addEventListener('dragend', () => { draggedPerson = ''; });
         });
