@@ -5,6 +5,6 @@ email: example-member@example.com
 photo: /sandbox/uploads/example-member.jpg
 order: 0
 alumni: false
-removed: true
+removed: false
 ---
 Placeholder biography.
