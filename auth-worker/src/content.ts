@@ -290,6 +290,7 @@ const validateSettings = (slug: string, value: unknown) => {
     'hero_images',
     'show_alumni',
     'people_sections',
+    'publication_order',
     'contact_email',
     'address',
     'links',
@@ -336,6 +337,14 @@ const validateSettings = (slug: string, value: unknown) => {
   if (data.show_home_banner !== undefined) {
     if (typeof data.show_home_banner !== 'boolean') return fail('Show homepage banner must be on or off.');
     result.show_home_banner = data.show_home_banner;
+  }
+  if (data.publication_order !== undefined) {
+    if (!Array.isArray(data.publication_order)
+      || data.publication_order.some((id) => typeof id !== 'string' || !isValidSlug(id))
+      || new Set(data.publication_order).size !== data.publication_order.length) {
+      return fail('Publication order must contain unique publication IDs.');
+    }
+    result.publication_order = data.publication_order;
   }
   if (data.people_sections !== undefined) {
     const sections = record(data.people_sections, 'People sections');

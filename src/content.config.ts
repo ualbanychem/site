@@ -62,6 +62,7 @@ const labSettings = defineCollection({
     })).max(3).optional(),
     show_alumni: z.boolean().optional(),
     show_home_banner: z.boolean().optional(),
+    publication_order: z.array(z.string()).optional(),
     people_sections: z.object({
       enabled: z.boolean().optional(),
       groups: z.array(z.object({

@@ -376,6 +376,51 @@ test('member ordering is authorized, validates the exact current set, and commit
   }
 });
 
+test('publication order saves once, preserves settings, and rejects stale or incomplete lists', async () => {
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Test Lab\n  slug: test-lab\n  type: managed\n'],
+    ['src/content/labs/test-lab/settings.yaml', 'group_name: Test Lab\nshow_alumni: true\npublication_order:\n  - paper-a\n  - paper-b\n'],
+    ['src/content/labs/test-lab/publications/paper-a.md', '---\ntitle: A\nauthors: Author\nyear: 2024\n---\n'],
+    ['src/content/labs/test-lab/publications/paper-b.md', '---\ntitle: B\nauthors: Author\nyear: 2024\n---\n'],
+    ['src/content/labs/test-lab/publications/paper-c.md', '---\ntitle: C\nauthors: Author\nyear: 2023\n---\n'],
+  ]);
+  const realFetch = globalThis.fetch;
+  const path = '/api/labs/test-lab/publications/order';
+  const payload = { head: 'head', ids: ['paper-b', 'paper-a', 'paper-c'] };
+  try {
+    let github = mockGitHubForFiles(files);
+    globalThis.fetch = github.fetch;
+    assert.equal((await worker.fetch(labRequest(path, 'PUT', payload), makeEnvironment(false))).status, 403);
+    for (const ids of [['paper-a'], ['paper-a', 'paper-a', 'paper-c'], ['paper-a', 'paper-b', '../other']]) {
+      assert.equal((await worker.fetch(labRequest(path, 'PUT', { head: 'head', ids }), makeEnvironment(true))).status, 400);
+    }
+    assert.equal((await worker.fetch(labRequest(path, 'PUT', { ...payload, head: 'old' }), makeEnvironment(true))).status, 409);
+    assert.equal(github.writes.length, 0);
+    const saved = await worker.fetch(labRequest(path, 'PUT', payload), makeEnvironment(true));
+    assert.equal(saved.status, 200);
+    assert.equal((await saved.json()).head, 'new-commit');
+    assert.deepEqual(github.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+    const updates = github.writes[0].body.tree;
+    assert.equal(updates.length, 1);
+    assert.equal(updates[0].path, 'src/content/labs/test-lab/settings.yaml');
+    const settings = parse(updates[0].content);
+    assert.deepEqual(settings.publication_order, payload.ids);
+    assert.equal(settings.group_name, 'Test Lab');
+    assert.equal(settings.show_alumni, true);
+    const settingsSave = prepareContentFile('test-lab', 'settings', '', settings);
+    assert.deepEqual(parse(settingsSave.content).publication_order, payload.ids);
+    assert.throws(() => prepareContentFile('test-lab', 'settings', '', {
+      ...settings, publication_order: ['paper-a', 'paper-a'],
+    }), /unique publication IDs/);
+    github = mockGitHubForFiles(files, { branchChanged: true });
+    globalThis.fetch = github.fetch;
+    assert.equal((await worker.fetch(labRequest(path, 'PUT', payload), makeEnvironment(true))).status, 409);
+    assert.equal(github.writes.at(-1).body.force, false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test('publication fields accept free-text years and preserve details and TOC images', () => {
   const data = {
     authors: 'A. Author',

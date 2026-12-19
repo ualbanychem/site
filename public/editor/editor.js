@@ -167,10 +167,11 @@
         result.content.publications.push(...batch.publications);
         offset = batch.next;
       }
-      return result.content;
+      return result;
     };
-    const initialContent = await loadContent();
-    let content = initialContent;
+    const initial = await loadContent();
+    let content = initial.content;
+    let publicationHead = initial.publicationHead;
     const siteName = content.settings.group_name || content.faculty.name;
     const pageTypes = [
       ['home', 'Home'],
@@ -247,7 +248,9 @@
     const workspace = app.querySelector('#editor-workspace');
 
     const refresh = async () => {
-      content = await loadContent();
+      const current = await loadContent();
+      content = current.content;
+      publicationHead = current.publicationHead;
     };
 
     const publish = async (method, collection, id, data, confirmation = 'Save and publish this change? It will be committed to the website and the live site will rebuild.') => {
@@ -570,11 +573,13 @@
         </section>`;
     };
     const renderPublications = () => {
+      const order = new Map((content.settings.publication_order || []).map((id, index) => [id, index]));
       const publications = [...content.publications].sort((a, b) => {
         const left = String(a.year ?? '');
         const right = String(b.year ?? '');
         return Number(/^\d+$/.test(right)) - Number(/^\d+$/.test(left))
-          || right.localeCompare(left, undefined, { numeric: true });
+          || right.localeCompare(left, undefined, { numeric: true })
+          || (left === right ? (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity) : 0);
       });
       const firstAuthor = (authors) => {
         const first = String(authors || '').split(/[,;]|\s+(?:and|&)\s+/i)[0].trim();
@@ -584,7 +589,7 @@
       };
       return `<section class="editor-card">
           <h2>Publications</h2>
-          <p class="muted">Publications are numbered here from newest to oldest. Choose the pencil to edit or the trashcan to remove one.</p>
+          <p class="muted">Publications are sorted by year. Drag a paper or use the arrows to reorder papers within the same year, then save the order. Choose the pencil to edit or the trashcan to remove one.</p>
           <button type="button" id="new-entry" class="secondary">Add a publication</button>
           <details class="orcid-import"${orcidPreview ? ' open' : ''}>
             <summary>Import from ORCID</summary>
@@ -597,14 +602,18 @@
             </form>
             <div id="orcid-results" aria-live="polite"></div>
           </details>
-          ${publications.length ? `<ol class="people-list publication-list">${publications.map((publication, index) => `
-            <li class="people-row">
+          ${publications.length ? `<form id="publication-order-form"><ol class="people-list publication-list">${publications.map((publication, index) => `
+            <li class="people-row" draggable="true" data-publication-id="${escapeHtml(publication.id)}" data-year="${escapeHtml(String(publication.year ?? ''))}">
               <span class="person-identity">
                 <button type="button" class="icon-button secondary" data-publication-action="edit" data-id="${escapeHtml(publication.id)}" aria-label="Edit ${escapeHtml(publication.title || publication.id)}" title="Edit publication">${actionIcon('edit')}</button>
-                <span class="person-name">${index + 1}. ${publication.authors === 'Authors not provided by ORCID' ? escapeHtml(publication.authors) : `${escapeHtml(firstAuthor(publication.authors))} et al.`}, ${escapeHtml(publication.year === '' || publication.year == null ? 'Year not specified' : publication.year)}, ${escapeHtml(publication.journal || 'Journal not specified')}</span>
+                <span class="person-name"><span class="publication-number">${index + 1}</span>. ${publication.authors === 'Authors not provided by ORCID' ? escapeHtml(publication.authors) : `${escapeHtml(firstAuthor(publication.authors))} et al.`}, ${escapeHtml(publication.year === '' || publication.year == null ? 'Year not specified' : publication.year)}, ${escapeHtml(publication.journal || 'Journal not specified')}</span>
               </span>
-              <button type="button" class="icon-button secondary" data-publication-action="remove" data-id="${escapeHtml(publication.id)}" aria-label="Remove ${escapeHtml(publication.title || publication.id)}" title="Remove publication">${actionIcon('remove')}</button>
-            </li>`).join('')}</ol>` : '<p class="muted">No publications yet.</p>'}
+              <span class="person-actions">
+                <button type="button" class="icon-button secondary" data-publication-action="up" data-id="${escapeHtml(publication.id)}" aria-label="Move ${escapeHtml(publication.title || publication.id)} up" title="Move up"${index === 0 || String(publications[index - 1].year ?? '') !== String(publication.year ?? '') ? ' disabled' : ''}>↑</button>
+                <button type="button" class="icon-button secondary" data-publication-action="down" data-id="${escapeHtml(publication.id)}" aria-label="Move ${escapeHtml(publication.title || publication.id)} down" title="Move down"${index === publications.length - 1 || String(publications[index + 1].year ?? '') !== String(publication.year ?? '') ? ' disabled' : ''}>↓</button>
+                <button type="button" class="icon-button secondary" data-publication-action="remove" data-id="${escapeHtml(publication.id)}" aria-label="Remove ${escapeHtml(publication.title || publication.id)}" title="Remove publication">${actionIcon('remove')}</button>
+              </span>
+            </li>`).join('')}</ol><button type="submit" class="save-order" disabled>Save order</button></form>` : '<p class="muted">No publications yet.</p>'}
         </section>`;
     };
     const renderCollection = () => {
@@ -1102,7 +1111,86 @@
             controls.forEach((control, index) => { control.disabled = previouslyDisabled[index]; });
           }
         });
-        workspace.querySelectorAll('[data-publication-action]').forEach((button) => {
+        const orderForm = workspace.querySelector('#publication-order-form');
+        if (orderForm) {
+          const list = orderForm.querySelector('.publication-list');
+          const originalIds = [...list.children].map((row) => row.dataset.publicationId);
+          const updateOrder = () => {
+            const rows = [...list.children];
+            rows.forEach((row, index) => {
+              row.querySelector('.publication-number').textContent = String(index + 1);
+              row.querySelector('[data-publication-action="up"]').disabled = index === 0 || rows[index - 1].dataset.year !== row.dataset.year;
+              row.querySelector('[data-publication-action="down"]').disabled = index === rows.length - 1 || rows[index + 1].dataset.year !== row.dataset.year;
+            });
+            const changed = rows.some((row, index) => row.dataset.publicationId !== originalIds[index]);
+            orderForm.querySelector('.save-order').disabled = !changed;
+            if (changed) dirtyForms.add(orderForm);
+            else dirtyForms.delete(orderForm);
+            dirty = dirtyForms.size > 0;
+          };
+          orderForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (orderForm.querySelector('.save-order').disabled || !discardOtherFormChanges(orderForm)
+              || !confirm('Save this publication order and rebuild the public website?')) return;
+            const ids = [...list.children].map((row) => row.dataset.publicationId);
+            const controls = [...app.querySelectorAll('button, input, select, textarea')];
+            const disabled = controls.map((control) => control.disabled);
+            controls.forEach((control) => { control.disabled = true; });
+            orcidImporting = true;
+            statusText = 'Saving publication order…';
+            statusIsError = false;
+            renderStatus();
+            try {
+              const result = await request(`/api/labs/${encodeURIComponent(labSlug)}/publications/order`, {
+                method: 'PUT', body: JSON.stringify({ ids, head: publicationHead }),
+              });
+              content.settings.publication_order = ids;
+              publicationHead = result.head;
+              selectedEntry = {};
+              statusText = 'Publication order saved. The website will update after the rebuild.';
+              renderSection();
+            } catch (error) {
+              statusText = error.message;
+              statusIsError = true;
+              renderStatus();
+            } finally {
+              orcidImporting = false;
+              controls.forEach((control, index) => { control.disabled = disabled[index]; });
+            }
+          });
+          let dragged = null;
+          list.querySelectorAll('[draggable="true"]').forEach((row) => {
+            row.addEventListener('dragstart', (event) => {
+              dragged = row;
+              event.dataTransfer.effectAllowed = 'move';
+              event.dataTransfer.setData('text/plain', row.dataset.publicationId);
+            });
+            row.addEventListener('dragover', (event) => {
+              if (dragged && dragged.dataset.year === row.dataset.year) event.preventDefault();
+            });
+            row.addEventListener('drop', (event) => {
+              event.preventDefault();
+              if (!dragged || dragged === row || dragged.dataset.year !== row.dataset.year) return;
+              const rows = [...list.children];
+              list.insertBefore(dragged, rows.indexOf(dragged) < rows.indexOf(row) ? row.nextSibling : row);
+              dragged = null;
+              updateOrder();
+            });
+            row.addEventListener('dragend', () => { dragged = null; });
+          });
+          orderForm.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-publication-action="up"], [data-publication-action="down"]');
+            if (!button || button.disabled) return;
+            const row = button.closest('[data-publication-id]');
+            const neighbor = button.dataset.publicationAction === 'up' ? row.previousElementSibling : row.nextElementSibling;
+            if (!neighbor || row.dataset.year !== neighbor.dataset.year) return;
+            if (button.dataset.publicationAction === 'up') list.insertBefore(row, neighbor);
+            else list.insertBefore(neighbor, row);
+            updateOrder();
+            button.focus();
+          });
+        }
+        workspace.querySelectorAll('[data-publication-action="edit"], [data-publication-action="remove"]').forEach((button) => {
           button.addEventListener('click', async () => {
             const publication = content.publications.find((item) => item.id === button.dataset.id);
             if (!publication || !discardChanges()) return;
@@ -1122,7 +1210,8 @@
             const previouslyDisabled = controls.map((item) => item.disabled);
             controls.forEach((item) => { item.disabled = true; });
             try {
-              await request(`/api/labs/${encodeURIComponent(labSlug)}/publications/${encodeURIComponent(publication.id)}`, { method: 'DELETE' });
+              const result = await request(`/api/labs/${encodeURIComponent(labSlug)}/publications/${encodeURIComponent(publication.id)}`, { method: 'DELETE' });
+              if (result.previousHead === publicationHead) publicationHead = result.head;
               content.publications = content.publications.filter((item) => item.id !== publication.id);
               selectedEntry = {};
               statusText = 'Publication removed. The website will update after the rebuild.';

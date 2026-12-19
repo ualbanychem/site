@@ -16,10 +16,15 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const { settings } = Astro.props;
 const title = pageName(settings, 'publications', 'Publications');
+const publicationOrder = new Map((settings.publication_order || []).map((id, index) => [id, index]));
 const entries = (await getCollection('publications'))
   .filter((entry) => entry.id.startsWith(`${slug}/publications/`))
   .sort((a, b) => Number(/^\d+$/.test(b.data.year)) - Number(/^\d+$/.test(a.data.year))
-    || b.data.year.localeCompare(a.data.year, undefined, { numeric: true }));
+    || b.data.year.localeCompare(a.data.year, undefined, { numeric: true })
+    || (a.data.year === b.data.year
+      ? (publicationOrder.get(a.id.slice(`${slug}/publications/`.length)) ?? Infinity)
+        - (publicationOrder.get(b.id.slice(`${slug}/publications/`.length)) ?? Infinity)
+      : 0));
 const years = [...new Set(entries.map((entry) => entry.data.year))];
 const yearId = (prefix: string, year: string, index: number) =>
   `${prefix}-${/^\d+$/.test(year) ? year : `other-${index}`}`;

@@ -22,6 +22,7 @@ import {
 } from './github';
 import { addFacultySite, OnboardingError, switchToManagedSite } from './onboarding';
 import { listOrcidWorks, normalizeDoi, normalizeOrcid, normalizeTitle, OrcidError, readOrcidWork } from './orcid';
+import { parse } from 'yaml';
 
 interface DatabaseRow {
   [key: string]: unknown;
@@ -992,10 +993,10 @@ const handleDeletePublication = async (request: Request, env: Env, slug: string,
     throw new ApiError(502, 'The publication could not be removed right now.');
   }
   try {
-    const commitUrl = await commitRepositoryChanges(
+    const { commitUrl, head } = await commitRepositoryChangesWithHead(
       env, token, snapshot, [{ path, delete: true }], `Remove ${id} publication from ${slug} lab`,
     );
-    return json(request, 200, { ok: true, commitUrl });
+    return json(request, 200, { ok: true, commitUrl, head, previousHead: snapshot.head });
   } catch (error) {
     if (error instanceof RepositoryConflictError) throw new ApiError(409, error.message);
     console.error('Publication deletion commit failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
@@ -1055,6 +1056,45 @@ const orcidPublicationFiles = (snapshot: Awaited<ReturnType<typeof getRepository
     entry.type === 'blob' && entry.path.startsWith(base)
       && entry.path.slice(base.length).endsWith('.md')
       && !entry.path.slice(base.length).includes('/'));
+};
+
+const handlePublicationOrder = async (request: Request, env: Env, slug: string) => {
+  await requireLabEditor(request, env, slug);
+  const body = await readJson(request);
+  if (typeof body.head !== 'string' || !body.head
+    || !Array.isArray(body.ids)
+    || body.ids.some((id: unknown) => typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))
+    || new Set(body.ids).size !== body.ids.length) {
+    throw new ApiError(400, 'Provide a valid publication order.');
+  }
+  try {
+    const token = await getInstallationToken(env);
+    const snapshot = await getManagedLabSnapshot(env, slug, token);
+    if (snapshot.head !== body.head) {
+      throw new ApiError(409, 'The website changed since it was loaded. Refresh the editor and reorder again.');
+    }
+    const base = `src/content/labs/${slug}/publications/`;
+    const currentIds = new Set(orcidPublicationFiles(snapshot, slug).map((entry) => entry.path.slice(base.length, -3)));
+    if (body.ids.length !== currentIds.size || body.ids.some((id: string) => !currentIds.has(id))) {
+      throw new ApiError(400, 'The order must include every publication exactly once. Refresh and try again.');
+    }
+    const settingsPath = `src/content/labs/${slug}/settings.yaml`;
+    const settings: unknown = parse(await readRepositoryFile(env, token, settingsPath, snapshot.head));
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+      throw new Error('Lab settings must be a YAML object.');
+    }
+    const file = prepareContentFile(slug, 'settings', '', { ...settings, publication_order: body.ids });
+    const { commitUrl, head } = await commitRepositoryChangesWithHead(
+      env, token, snapshot, [{ path: file.path, content: file.content }], `Reorder ${slug} lab publications`,
+    );
+    return json(request, 200, { ok: true, commitUrl, head });
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (error instanceof RepositoryConflictError) throw new ApiError(409, error.message);
+    if (error instanceof ContentInputError) throw new ApiError(400, error.message);
+    console.error('Publication order could not be saved:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The publication order could not be saved. Please try again.');
+  }
 };
 
 const handlePublicationBatch = async (request: Request, env: Env, slug: string) => {
@@ -1306,6 +1346,8 @@ const route = async (request: Request, env: Env) => {
   }
   const publicationBatchMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/publications\/batch$/);
   if (method === 'GET' && publicationBatchMatch) return handlePublicationBatch(request, env, publicationBatchMatch[1]);
+  const publicationOrderMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/publications\/order$/);
+  if (method === 'PUT' && publicationOrderMatch) return handlePublicationOrder(request, env, publicationOrderMatch[1]);
   const publicationMatch = pathname.match(/^\/api\/labs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/publications\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
   if (method === 'DELETE' && publicationMatch) {
     return handleDeletePublication(request, env, publicationMatch[1], publicationMatch[2]);
