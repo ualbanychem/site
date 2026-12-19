@@ -1,10 +1,10 @@
 ---
 name: EXAMPLE Member
 role: Placeholder role
-photo: /sandbox/uploads/example-member.jpg
 email: example-member@example.com
+photo: /sandbox/uploads/example-member.jpg
 order: 0
 alumni: false
+removed: true
 ---
-
 Placeholder biography.
