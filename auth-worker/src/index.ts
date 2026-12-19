@@ -22,7 +22,7 @@ import {
 } from './github';
 import { addFacultySite, OnboardingError, switchToManagedSite } from './onboarding';
 import { listOrcidWorks, normalizeDoi, normalizeOrcid, normalizeTitle, OrcidError, readOrcidWork } from './orcid';
-import { parse } from 'yaml';
+import { parse, stringify } from 'yaml';
 
 interface DatabaseRow {
   [key: string]: unknown;
@@ -589,6 +589,34 @@ const handleAddFaculty = async (request: Request, env: Env) => {
     if (error instanceof OnboardingError) throw new ApiError(409, error.message);
     console.error('Faculty site creation failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
     throw new ApiError(502, 'The faculty site could not be confirmed. Refresh the page before trying again.');
+  }
+};
+
+const handleRemoveFaculty = async (request: Request, env: Env) => {
+  await requireAdmin(request, env);
+  const body = await readJson(request);
+  if (typeof body.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.slug)
+    || typeof body.name !== 'string' || !['managed', 'redirect', 'independent'].includes(String(body.type))) {
+    throw new ApiError(400, 'Choose a valid faculty entry.');
+  }
+  try {
+    const token = await getInstallationToken(env);
+    const snapshot = await getRepositorySnapshot(env, token);
+    const faculty = parseFaculty(await readRepositoryFile(env, token, 'src/data/faculty.yaml', snapshot.head));
+    const person = faculty.find((item) => item.slug === body.slug);
+    if (!person || person.name !== body.name || person.type !== body.type) {
+      throw new ApiError(409, 'That faculty entry changed. Refresh the page and try again.');
+    }
+    const content = stringify(faculty.filter((item) => item.slug !== body.slug));
+    const commitUrl = await commitRepositoryChanges(env, token, snapshot, [{
+      path: 'src/data/faculty.yaml', content,
+    }], `Remove ${body.slug} faculty listing`);
+    return json(request, 200, { ok: true, commitUrl });
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (error instanceof RepositoryConflictError) throw new ApiError(409, error.message);
+    console.error('Faculty listing removal failed:', error instanceof Error ? error.message : 'Unknown GitHub error');
+    throw new ApiError(502, 'The faculty entry could not be removed. Please try again.');
   }
 };
 
@@ -1327,6 +1355,9 @@ const route = async (request: Request, env: Env) => {
   }
   if (method === 'POST' && pathname === '/api/admin/faculty') {
     return handleAddFaculty(request, env);
+  }
+  if (method === 'POST' && pathname === '/api/admin/remove-faculty') {
+    return handleRemoveFaculty(request, env);
   }
   if (method === 'POST' && pathname === '/api/admin/managed-site') {
     return handleSwitchToManaged(request, env);

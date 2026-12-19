@@ -1038,6 +1038,61 @@ test('saving a page creates missing page text and updates existing text', async 
   }
 });
 
+test('only administrators can remove a faculty listing without changing other files', async () => {
+  const files = new Map([
+    ['src/data/faculty.yaml', '- name: Example Person\n  slug: example-person\n  type: redirect\n  url: https://example.test/\n  custom: retained\n- name: Managed Lab\n  slug: managed-lab\n  type: managed\n  extra: kept\n'],
+    ['src/content/labs/managed-lab/settings.yaml', 'group_name: Managed Lab\n'],
+    ['public/managed-lab/uploads/photo.jpg', 'image data'],
+  ]);
+  const admin = makeEnvironment(true);
+  admin.DB.prepare = () => ({
+    bind() { return this; },
+    async first() { return { id: 'admin', email: 'admin@example.test', role: 'admin', active: 1 }; },
+  });
+  const endpoint = '/api/admin/remove-faculty';
+  const body = { slug: 'example-person', name: 'Example Person', type: 'redirect' };
+  const realFetch = globalThis.fetch;
+  try {
+    let github = mockGitHubForFiles(files);
+    globalThis.fetch = github.fetch;
+    assert.equal((await worker.fetch(labRequest(endpoint, 'POST', body), makeEnvironment(true))).status, 403);
+    assert.equal((await worker.fetch(labRequest(endpoint, 'POST', { ...body, slug: '../other' }), admin)).status, 400);
+    assert.equal((await worker.fetch(labRequest(endpoint, 'POST', { ...body, name: 'Changed' }), admin)).status, 409);
+    assert.equal((await worker.fetch(labRequest(endpoint, 'POST', { ...body, type: 'managed' }), admin)).status, 409);
+    assert.equal(github.writes.length, 0);
+
+    const response = await worker.fetch(labRequest(endpoint, 'POST', body), admin);
+    assert.equal(response.status, 200);
+    assert.deepEqual(github.writes.map(({ kind }) => kind), ['tree', 'commit', 'ref']);
+    const updates = github.writes[0].body.tree;
+    assert.equal(updates.length, 1);
+    assert.equal(updates[0].path, 'src/data/faculty.yaml');
+    assert.deepEqual(parse(updates[0].content), [
+      { name: 'Managed Lab', slug: 'managed-lab', type: 'managed', extra: 'kept' },
+    ]);
+
+    github = mockGitHubForFiles(files, { branchChanged: true });
+    globalThis.fetch = github.fetch;
+    assert.equal((await worker.fetch(labRequest(endpoint, 'POST', body), admin)).status, 409);
+    assert.equal(github.writes.at(-1).body.force, false);
+
+    const single = new Map([
+      ['src/data/faculty.yaml', '- name: Managed Lab\n  slug: managed-lab\n  type: managed\n'],
+      ['src/content/labs/managed-lab/settings.yaml', 'group_name: Managed Lab\n'],
+    ]);
+    github = mockGitHubForFiles(single);
+    globalThis.fetch = github.fetch;
+    const removed = await worker.fetch(labRequest(endpoint, 'POST', {
+      slug: 'managed-lab', name: 'Managed Lab', type: 'managed',
+    }), admin);
+    assert.equal(removed.status, 200);
+    assert.deepEqual(parse(github.writes[0].body.tree[0].content), []);
+    assert.equal(github.writes[0].body.tree.length, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test('only an administrator can create or convert faculty sites, with conflict protection', async () => {
   const files = new Map([
     ['src/data/faculty.yaml', '- name: Example Person\n  slug: example-person\n  area: Chemistry\n  type: redirect\n  url: https://example.test/\n  custom: retained\n'],

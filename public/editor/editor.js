@@ -1354,7 +1354,7 @@
     renderSection();
   };
 
-  const renderAdmin = async (session, statusMessage = '') => {
+  const renderAdmin = async (session, statusMessage = '', facultyStatus = '') => {
     const overview = await request('/api/admin/overview');
     renderHeader('Website administration', `Signed in as ${session.user.email}`);
     const workspace = app.querySelector('#editor-workspace');
@@ -1391,6 +1391,21 @@
             <button type="submit">Add faculty website</button>
           </form>
           <p id="faculty-message" class="message" role="status" aria-live="polite"></p>
+        </section>
+        <section class="editor-card">
+          <h2>Remove a faculty listing</h2>
+          <p class="muted">Remove a name from the department homepage. Managed websites and their files remain public; editor assignments are kept.</p>
+          <div class="account-list">
+            ${overview.faculty.length ? overview.faculty.map((person) => `
+              <div class="account-row">
+                <div class="account-meta">
+                  <strong>${escapeHtml(person.name)}</strong>
+                  <span class="muted">${person.type === 'managed' ? 'Managed website' : person.type === 'redirect' ? 'External redirect' : 'Independent website'} · /${escapeHtml(person.slug)}/</span>
+                </div>
+                <button type="button" class="danger remove-faculty" data-slug="${escapeHtml(person.slug)}" data-name="${escapeHtml(person.name)}" data-type="${escapeHtml(person.type)}" aria-label="Remove ${escapeHtml(person.name)} listing">Remove listing</button>
+              </div>`).join('') : '<p class="muted">There are no faculty listings.</p>'}
+          </div>
+          <p id="faculty-remove-message" class="message" role="status" aria-live="polite">${escapeHtml(facultyStatus)}</p>
         </section>
         <section class="editor-card">
           <h2>Add or update an editor</h2>
@@ -1484,6 +1499,33 @@
       } catch {
         alert('Faculty website added, but the page could not refresh. Reload it to see the new entry.');
       }
+    });
+
+    workspace.querySelectorAll('.remove-faculty').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const { slug, name, type } = button.dataset;
+        const effect = type === 'managed'
+          ? 'The managed website and its files will remain publicly accessible. Editors cannot use the editor while the lab is unlisted; their assignments are kept and could become active if it is restored.'
+          : type === 'redirect'
+            ? 'The redirect will stop after the rebuild. The external website will not be changed.'
+            : 'The external website will not be changed.';
+        if (!confirm(`Remove ${name} from the department homepage? ${effect} The website will rebuild.`)) return;
+        button.disabled = true;
+        try {
+          await request('/api/admin/remove-faculty', {
+            method: 'POST', body: JSON.stringify({ slug, name, type }),
+          });
+        } catch (error) {
+          setMessage(workspace.querySelector('#faculty-remove-message'), error.message, true);
+          button.disabled = false;
+          return;
+        }
+        try {
+          await renderAdmin(session, '', `${name} removed. The homepage will update after the website rebuilds.`);
+        } catch {
+          alert('The listing was removed, but the page could not refresh. Reload it to see the change.');
+        }
+      });
     });
 
     const editorForm = workspace.querySelector('#editor-form');

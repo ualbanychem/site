@@ -74,6 +74,8 @@ Use `type: independent` for a faculty member with an independent profile that is
 Administrators can update redirect destinations at `/editor-admin/`. Saving a redirect changes `src/data/faculty.yaml` through the authenticated editor service; the public redirect updates after the normal site build and deployment.
 Administrators can also switch a redirect entry to a managed site from that page. After confirmation, the starter files and faculty entry are committed together; the redirect stops when the site rebuilds. Assign editors after creating the managed site. The switch is rejected if the lab already has files, to avoid overwriting them.
 
+Administrators can remove any faculty entry under **Remove a faculty listing** in `/editor-admin/`. Removing a redirect also stops that redirect after the rebuild; independent external websites are unchanged. Removing a managed listing does not delete or unpublish its website, content, or images: they remain publicly accessible. Managed editor access is unavailable while the listing is absent, but editor assignments are retained and can become active if the lab is restored. Remove editor assignments separately under **People with access** if access should not return.
+
 ## Editor access and deployment setup
 
 Faculty sign in with a one-time email code. Administrators add editor email addresses and assign one or more faculty slugs at `/editor-admin/`. Editors do not need GitHub accounts. A GitHub App is used only by the server to save authorized content changes to this repository.
