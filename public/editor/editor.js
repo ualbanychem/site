@@ -601,7 +601,7 @@
             <li class="people-row">
               <span class="person-identity">
                 <button type="button" class="icon-button secondary" data-publication-action="edit" data-id="${escapeHtml(publication.id)}" aria-label="Edit ${escapeHtml(publication.title || publication.id)}" title="Edit publication">${actionIcon('edit')}</button>
-                <span class="person-name">${index + 1}. ${publication.authors === 'Authors not provided by ORCID' ? escapeHtml(publication.authors) : `${escapeHtml(firstAuthor(publication.authors))} et al.`} &mdash; ${escapeHtml(publication.journal || 'Journal not specified')}</span>
+                <span class="person-name">${index + 1}. ${publication.authors === 'Authors not provided by ORCID' ? escapeHtml(publication.authors) : `${escapeHtml(firstAuthor(publication.authors))} et al.`}, ${escapeHtml(publication.year === '' || publication.year == null ? 'Year not specified' : publication.year)}, ${escapeHtml(publication.journal || 'Journal not specified')}</span>
               </span>
               <button type="button" class="icon-button secondary" data-publication-action="remove" data-id="${escapeHtml(publication.id)}" aria-label="Remove ${escapeHtml(publication.title || publication.id)}" title="Remove publication">${actionIcon('remove')}</button>
             </li>`).join('')}</ol>` : '<p class="muted">No publications yet.</p>'}
@@ -1118,26 +1118,21 @@
             statusText = 'Removing publication…';
             statusIsError = false;
             renderStatus();
-            const buttons = [...workspace.querySelectorAll('button')];
-            const previouslyDisabled = buttons.map((item) => item.disabled);
-            buttons.forEach((item) => { item.disabled = true; });
+            const controls = [...workspace.querySelectorAll('button, input, select, textarea')];
+            const previouslyDisabled = controls.map((item) => item.disabled);
+            controls.forEach((item) => { item.disabled = true; });
             try {
               await request(`/api/labs/${encodeURIComponent(labSlug)}/publications/${encodeURIComponent(publication.id)}`, { method: 'DELETE' });
+              content.publications = content.publications.filter((item) => item.id !== publication.id);
               selectedEntry = {};
               statusText = 'Publication removed. The website will update after the rebuild.';
-              try {
-                await refresh();
-                statusIsError = false;
-              } catch {
-                statusText = 'The publication was removed, but the editor could not reload. Refresh this page to see it.';
-                statusIsError = true;
-              }
+              statusIsError = false;
               renderSection();
             } catch (error) {
               statusText = error.message;
               statusIsError = true;
               renderStatus();
-              buttons.forEach((item, index) => { item.disabled = previouslyDisabled[index]; });
+              controls.forEach((item, index) => { item.disabled = previouslyDisabled[index]; });
             }
           });
         });

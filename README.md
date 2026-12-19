@@ -82,7 +82,7 @@ The lab editor is designed for novice users: it opens on basic website settings,
 
 The Home tab contains the homepage banner; the Contact tab contains contact information and additional links. Each tab saves its page text and settings separately.
 
-The Publications tab lists publications from newest to oldest with editor-only numbers, the first author's last name, and the journal. Use the pencil to edit an entry or the trashcan to permanently remove it after confirmation. The number is its position in this list, not a saved publication identifier.
+The Publications tab lists publications from newest to oldest with editor-only numbers, the first author's last name, year, and journal. Use the pencil to edit an entry or the trashcan to permanently remove it after confirmation. The number is its position in this list, not a saved publication identifier. After a deletion is confirmed, the list updates without reloading; refresh the editor to see changes made elsewhere.
 
 To import public ORCID works, open **Import from ORCID**, enter an ORCID iD or profile URL, select the works to import (or choose **Select all available**), and confirm. Keep the editor open while it checks existing entries and processes imports in batches; each import batch is committed separately and triggers a website rebuild. The duplicate check handles up to 2,000 total publications, using titles, DOIs, and ORCID identifiers. If the repository changes during the check or an import stops, search again and retry; already imported entries are skipped. Only public ORCID records are available; missing authors and unusable URLs are reported so the editor can correct them afterward. ORCID's anonymous public API is subject to its usage limits.
 
