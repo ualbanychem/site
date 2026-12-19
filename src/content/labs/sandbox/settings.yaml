@@ -1,17 +1,17 @@
 group_name: Sandbox Lab
 pi: Sandbox
 tagline: Placeholder lab tagline
+address: |-
+  University at Albany
+  Department of Chemistry
+  Albany, NY
+theme: feldblyum
 primary_color: "#46166b"
 logo: /branding/ualbany/informal-left-gold-white.jpg
-theme: feldblyum
 banner: /sandbox/uploads/banner-placeholder.jpg
 hero_images: []
 show_alumni: true
 contact_email: placeholder@example.com
-address: |
-  University at Albany
-  Department of Chemistry
-  Albany, NY
 links:
   - label: University at Albany
     url: https://www.albany.edu/
@@ -19,10 +19,20 @@ navigation:
   home: true
   research: true
   facilities: true
-  instrumentation: true
+  instrumentation: false
   people: true
   publications: true
-  teaching: true
-  news: true
-  join: true
+  teaching: false
+  news: false
+  join: false
   contact: true
+page_names:
+  home: Home
+  research: Research
+  people: People
+  publications: Publications
+  instrumentation: Instrumentation
+  teaching: Teaching
+  join: Join
+  news: News
+  contact: Contact
