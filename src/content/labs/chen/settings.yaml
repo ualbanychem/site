@@ -1,17 +1,20 @@
 group_name: Alan Chen Lab
 pi: Alan Chen
 tagline: Placeholder lab tagline
-primary_color: "#46166b"
-logo: /branding/ualbany/informal-left-gold-white.jpg
-theme: feldblyum
-banner: /chen/uploads/banner-placeholder.jpg
-hero_images: []
-show_alumni: true
-contact_email: placeholder@example.com
-address: |
+address: |-
   University at Albany
   Department of Chemistry
   Albany, NY
+theme: feldblyum
+primary_color: "#46166b"
+logo: /branding/ualbany/informal-left-gold-white.jpg
+banner: /chen/uploads/banner-placeholder.jpg
+hero_images:
+  - image: https://chen-rnalab.net/wp-content/uploads/2021/05/ChenRNALab_GroupPic2021_resize-300x214.png
+  - image: https://chen-rnalab.net/wp-content/uploads/2019/06/1-s2.0-S1046202318303384-ga1.jpg
+  - image: https://chen-rnalab.net/wp-content/uploads/2019/06/380_-_RNA_Symp.jpg
+show_alumni: true
+contact_email: placeholder@example.com
 links:
   - label: University at Albany
     url: https://www.albany.edu/
