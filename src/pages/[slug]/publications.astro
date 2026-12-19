@@ -1,6 +1,7 @@
 ---
 import LabLayout from '../../layouts/LabLayout.astro';
 import WendlandtPublicationFilter from '../../components/WendlandtPublicationFilter.astro';
+import PublicationSupplement from '../../components/PublicationSupplement.astro';
 import { getCollection } from 'astro:content';
 import { isPageVisible, pageName } from '../../data/labPages';
 
@@ -17,8 +18,12 @@ const { settings } = Astro.props;
 const title = pageName(settings, 'publications', 'Publications');
 const entries = (await getCollection('publications'))
   .filter((entry) => entry.id.startsWith(`${slug}/publications/`))
-  .sort((a, b) => b.data.year - a.data.year);
-const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) => b - a);
+  .sort((a, b) => Number(/^\d+$/.test(b.data.year)) - Number(/^\d+$/.test(a.data.year))
+    || b.data.year.localeCompare(a.data.year, undefined, { numeric: true }));
+const years = [...new Set(entries.map((entry) => entry.data.year))];
+const yearId = (prefix: string, year: string, index: number) =>
+  `${prefix}-${/^\d+$/.test(year) ? year : `other-${index}`}`;
+const yearLabel = (year: string) => year || 'Year not specified';
 ---
 
 <LabLayout slug={slug} settings={settings} title={`${title} | ${settings.group_name || `${slug} Lab`}`}>
@@ -30,20 +35,22 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
         <h1>{title}</h1>
         <p>Browse selected work from the group, organized by year.</p>
       </header>
-      {entries.length ? years.map((year) => (
-        <section class="chakraborty-publication-year" id={`chakraborty-year-${year}`} aria-labelledby={`chakraborty-year-title-${year}`}>
-          <header><h2 id={`chakraborty-year-title-${year}`}>{year}</h2><span>Selected papers</span></header>
+      {entries.length ? years.map((year, yearIndex) => (
+        <section class="chakraborty-publication-year" id={yearId('chakraborty-year', year, yearIndex)} aria-labelledby={yearId('chakraborty-year-title', year, yearIndex)}>
+          <header><h2 id={yearId('chakraborty-year-title', year, yearIndex)}>{yearLabel(year)}</h2><span>Selected papers</span></header>
           <ol>
             {entries.filter((entry) => entry.data.year === year).map((entry, index) => (
               <li>
                 <span class="chakraborty-publication-number">{String(index + 1).padStart(2, '0')}</span>
                 <article>
+                  <PublicationSupplement title={entry.data.title} url={entry.data.url} image={entry.data.image}>
                   <h3>{entry.data.title}</h3>
                   <p>{entry.data.authors}</p>
-                  {(entry.data.journal || entry.data.volume || entry.data.pages) && (
-                    <p class="chakraborty-publication-citation"><em>{entry.data.journal}</em>{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''} ({entry.data.year})</p>
+                  {(entry.data.journal || entry.data.volume || entry.data.issue || entry.data.pages) && (
+                    <p class="chakraborty-publication-citation"><em>{entry.data.journal}</em>{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.issue ? ` (Issue ${entry.data.issue})` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}{entry.data.year ? ` (${entry.data.year})` : ''}</p>
                   )}
                   {entry.data.doi && <a class="chakraborty-publication-link" href={`https://doi.org/${entry.data.doi}`}>View publication <span aria-hidden="true">↗</span></a>}
+                  </PublicationSupplement>
                 </article>
               </li>
             ))}
@@ -61,7 +68,7 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
           : <p>Add profile and resource links in site settings.</p>}
         {years.length > 0 && (
           <nav aria-label="Publication years">
-            {years.map((year) => <a href={`#wanglab-year-${year}`}>{year} <span aria-hidden="true">↓</span></a>)}
+            {years.map((year, yearIndex) => <a href={`#${yearId('wanglab-year', year, yearIndex)}`}>{yearLabel(year)} <span aria-hidden="true">↓</span></a>)}
           </nav>
         )}
       </aside>
@@ -71,18 +78,20 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
           <h1>{title}</h1>
           <p>Browse the group's publications by year.</p>
         </header>
-        {entries.length ? years.map((year) => (
-          <section class="wanglab-publication-year" id={`wanglab-year-${year}`} aria-labelledby={`wanglab-year-title-${year}`}>
-            <h2 id={`wanglab-year-title-${year}`}>{year}</h2>
+        {entries.length ? years.map((year, yearIndex) => (
+          <section class="wanglab-publication-year" id={yearId('wanglab-year', year, yearIndex)} aria-labelledby={yearId('wanglab-year-title', year, yearIndex)}>
+            <h2 id={yearId('wanglab-year-title', year, yearIndex)}>{yearLabel(year)}</h2>
             {entries.filter((entry) => entry.data.year === year).map((entry) => (
               <article class="wanglab-publication-entry">
+                <PublicationSupplement title={entry.data.title} url={entry.data.url} image={entry.data.image}>
                 <p class="wanglab-publication-authors">{entry.data.authors}</p>
                 <h3>{entry.data.title}</h3>
-                {(entry.data.journal || entry.data.volume || entry.data.pages) && (
-                  <p><em>{entry.data.journal}</em>{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>
+                {(entry.data.journal || entry.data.volume || entry.data.issue || entry.data.pages) && (
+                  <p><em>{entry.data.journal}</em>{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.issue ? ` (Issue ${entry.data.issue})` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>
                 )}
-                <div class="wanglab-paper-art" aria-hidden="true"><span>RNA</span><i></i><span>Cell</span><i></i><span>Signal</span></div>
+                {!entry.data.image && <div class="wanglab-paper-art" aria-hidden="true"><span>RNA</span><i></i><span>Cell</span><i></i><span>Signal</span></div>}
                 {entry.data.doi && <a class="wanglab-doi-link" href={`https://doi.org/${entry.data.doi}`}>Read publication <span aria-hidden="true">↗</span></a>}
+                </PublicationSupplement>
               </article>
             ))}
           </section>
@@ -93,18 +102,20 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
   <>
   <h1>{title}</h1>
   {settings.theme === 'wendlandt' && <WendlandtPublicationFilter />}
-  {entries.length ? years.map((year) => (
-    <section class:list={[{ 'wendlandt-publication-year': settings.theme === 'wendlandt' }]} aria-labelledby={`year-${year}`}>
-      <h2 class="section-title" id={`year-${year}`}>{year}</h2>
+  {entries.length ? years.map((year, yearIndex) => (
+    <section class:list={[{ 'wendlandt-publication-year': settings.theme === 'wendlandt' }]} aria-labelledby={yearId('year', year, yearIndex)}>
+      <h2 class="section-title" id={yearId('year', year, yearIndex)}>{yearLabel(year)}</h2>
       {entries.filter((entry) => entry.data.year === year).map((entry) => (
         settings.theme === 'take2' ? (
           <article class="publication">
+            <PublicationSupplement title={entry.data.title} url={entry.data.url} image={entry.data.image}>
             <p class="take2-publication-citation">
               <strong>{entry.data.title}.</strong>{' '}
               <em>{entry.data.authors}</em>{' '}
               <strong>({entry.data.year})</strong>{' '}
               {entry.data.journal && <em>{entry.data.journal}</em>}
               {entry.data.volume ? ` ${entry.data.volume}` : ''}
+              {entry.data.issue ? ` (Issue ${entry.data.issue})` : ''}
               {entry.data.pages ? `, ${entry.data.pages}` : ''}.
             </p>
             {entry.data.doi && (
@@ -112,6 +123,7 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
                 <a href={`https://doi.org/${entry.data.doi}`}>DOI</a>
               </nav>
             )}
+            </PublicationSupplement>
           </article>
         ) : settings.theme === 'wendlandt' ? (
           <article
@@ -125,26 +137,30 @@ const years = [...new Set(entries.map((entry) => entry.data.year))].sort((a, b) 
               {entry.data.doi && <a href={`https://doi.org/${entry.data.doi}`}>DOI</a>}
             </div>
             <div class="wendlandt-publication-body">
+              <PublicationSupplement title={entry.data.title} url={entry.data.url} image={entry.data.image}>
               <h2>{entry.data.title}</h2>
               <p class="wendlandt-publication-authors">{entry.data.authors}</p>
-              {(entry.data.journal || entry.data.volume || entry.data.pages) && <p>{entry.data.journal}{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>}
-              <div class="wendlandt-publication-graphic" aria-hidden="true">
+              {(entry.data.journal || entry.data.volume || entry.data.issue || entry.data.pages) && <p>{entry.data.journal}{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.issue ? ` (Issue ${entry.data.issue})` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>}
+              {!entry.data.image && <div class="wendlandt-publication-graphic" aria-hidden="true">
                 <span class="wendlandt-graphic-molecule">A</span>
                 <span class="wendlandt-graphic-arrow">→</span>
                 <span class="wendlandt-graphic-molecule wendlandt-graphic-product">B</span>
-              </div>
+              </div>}
               <div class="wendlandt-publication-resources">
                 <span>ARTICLE</span>
                 <span>SUPPORTING INFORMATION</span>
               </div>
+              </PublicationSupplement>
             </div>
           </article>
         ) : (
           <article class="publication">
+            <PublicationSupplement title={entry.data.title} url={entry.data.url} image={entry.data.image}>
             <p><strong>{entry.data.title}</strong></p>
             <p>{entry.data.authors}</p>
-            {(entry.data.journal || entry.data.volume || entry.data.pages) && <p>{entry.data.journal}{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>}
+            {(entry.data.journal || entry.data.volume || entry.data.issue || entry.data.pages) && <p>{entry.data.journal}{entry.data.volume ? `, ${entry.data.volume}` : ''}{entry.data.issue ? ` (Issue ${entry.data.issue})` : ''}{entry.data.pages ? `, ${entry.data.pages}` : ''}.</p>}
             {entry.data.doi && <p><a href={`https://doi.org/${entry.data.doi}`}>DOI: {entry.data.doi}</a></p>}
+            </PublicationSupplement>
           </article>
         )
       ))}

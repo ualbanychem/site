@@ -210,8 +210,8 @@ const optionalStringFields = (
   return value === undefined || value === '' ? [] : [[field, value]];
 }));
 
-const validateWebUrl = (value: unknown, field: string) => {
-  const address = text(value, field, { required: true, maximum: 2048 }) as string;
+const validateWebUrl = (value: unknown, field: string, maximum = 2048) => {
+  const address = text(value, field, { required: true, maximum }) as string;
   if (address.startsWith('/')) {
     const path = address.split(/[?#]/, 1)[0];
     if (address.startsWith('//') || address.includes('\\') || /%(?:2e|2f|5c)/i.test(address)
@@ -231,8 +231,8 @@ const validateWebUrl = (value: unknown, field: string) => {
   }
 };
 
-const validateImagePath = (slug: string, value: unknown, field: string) => {
-  const image = text(value, field, { maximum: 2048 });
+const validateImagePath = (slug: string, value: unknown, field: string, maximum = 2048) => {
+  const image = text(value, field, { maximum });
   if (image === undefined || image === '') return '';
   if (image.startsWith(`/${slug}/uploads/`)) {
     if (/%(?:2e|2f|5c)/i.test(image) || image.includes('\\')) {
@@ -246,7 +246,7 @@ const validateImagePath = (slug: string, value: unknown, field: string) => {
     }
     return fail(`${field} must stay inside this lab's uploads folder.`);
   }
-  return validateWebUrl(image, field);
+  return validateWebUrl(image, field, maximum);
 };
 
 const record = (value: unknown, field: string) => {
@@ -419,7 +419,7 @@ const validatePage = (value: unknown) => {
 
 const validateEntry = (slug: string, collection: string, value: unknown) => {
   const data = record(value, 'Content item');
-  const body = text(data.body, 'Description', { maximum: 100_000 }) || '';
+  const body = text(data.body, 'Description', { maximum: collection === 'publications' ? Infinity : 100_000 }) || '';
   const result: Record<string, unknown> = {};
 
   if (collection === 'people') {
@@ -453,12 +453,15 @@ const validateEntry = (slug: string, collection: string, value: unknown) => {
     const order = numericOrder(data.order);
     if (order !== undefined) result.order = order;
   } else if (collection === 'publications') {
-    result.authors = text(data.authors, 'Authors', { required: true, maximum: 2000 });
-    result.title = text(data.title, 'Publication title', { required: true, maximum: 1000 });
-    Object.assign(result, optionalStringFields(data, ['journal', 'volume', 'pages', 'doi'], 1000));
-    const year = typeof data.year === 'number' ? data.year : Number(data.year);
-    if (!Number.isInteger(year) || year < 1800 || year > 2200) return fail('Enter a valid publication year.');
-    result.year = year;
+    result.authors = text(data.authors, 'Authors', { required: true, maximum: Infinity });
+    result.title = text(data.title, 'Publication title', { required: true, maximum: Infinity });
+    Object.assign(result, optionalStringFields(data, ['journal', 'volume', 'issue', 'pages', 'doi'], Infinity));
+    result.year = typeof data.year === 'number'
+      ? data.year
+      : text(data.year, 'Year', { maximum: Infinity }) || '';
+    if (data.url) result.url = validateWebUrl(data.url, 'URL', Infinity);
+    const image = validateImagePath(slug, data.image, 'TOC image', Infinity);
+    if (image) result.image = image;
   } else if (collection === 'news') {
     result.title = text(data.title, 'News title', { required: true, maximum: 300 });
     result.date = validDate(data.date);

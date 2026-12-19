@@ -158,10 +158,13 @@ const publications = defineCollection({
     authors: z.string(),
     title: z.string(),
     journal: z.string().optional(),
-    year: z.number(),
+    year: z.union([z.number(), z.string()]).transform(String),
     volume: z.string().optional(),
+    issue: z.string().optional(),
     pages: z.string().optional(),
     doi: z.string().optional(),
+    url: z.string().optional(),
+    image: z.string().optional(),
   }),
 });
 

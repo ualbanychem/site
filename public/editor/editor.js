@@ -457,10 +457,13 @@
         ['authors', 'Authors', 'text', false],
         ['title', 'Publication title', 'text', false],
         ['journal', 'Journal', 'text', false],
-        ['year', 'Year', 'number', false],
-        ['volume', 'Volume', 'text', true],
-        ['pages', 'Pages', 'text', true],
-        ['doi', 'DOI', 'text', true],
+        ['year', 'Year', 'text', false],
+        ['volume', 'Volume', 'text', false],
+        ['issue', 'Issue', 'text', false],
+        ['pages', 'Page numbers', 'text', false],
+        ['doi', 'DOI', 'text', false],
+        ['url', 'URL', 'text', false],
+        ['image', 'TOC image', 'image', false],
         ['body', 'Additional details (optional)', 'markdown', true],
       ],
       news: [
@@ -549,7 +552,12 @@
         </section>`;
     };
     const renderPublications = () => {
-      const publications = [...content.publications].sort((a, b) => b.year - a.year);
+      const publications = [...content.publications].sort((a, b) => {
+        const left = String(a.year ?? '');
+        const right = String(b.year ?? '');
+        return Number(/^\d+$/.test(right)) - Number(/^\d+$/.test(left))
+          || right.localeCompare(left, undefined, { numeric: true });
+      });
       const firstAuthor = (authors) => {
         const first = String(authors || '').split(/[,;]|\s+(?:and|&)\s+/i)[0].trim();
         const words = first.split(/\s+/).filter(Boolean);

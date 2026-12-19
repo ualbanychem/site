@@ -1,0 +1,28 @@
+---
+interface Props {
+  title: string;
+  url?: string;
+  image?: string;
+}
+
+const { title, url, image } = Astro.props;
+const safeUrl = (value: string) => {
+  if (value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')) return value;
+  try {
+    const parsed = new URL(value);
+    if (['http:', 'https:'].includes(parsed.protocol) && !parsed.username && !parsed.password) return value;
+  } catch {
+    return null;
+  }
+  return null;
+};
+const href = url ? safeUrl(url) : null;
+---
+
+<div class:list={['publication-layout', { 'has-toc-image': image }]}>
+  <div class="publication-content">
+    <slot />
+    {url && <p class="publication-link">{href ? <a href={href}>Link</a> : <span>Link unavailable: enter a valid web address.</span>}</p>}
+  </div>
+  {image && <img class="publication-toc-image" src={image} alt={`TOC image for ${title}`} loading="lazy" />}
+</div>

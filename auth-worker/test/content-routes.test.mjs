@@ -374,6 +374,37 @@ test('member ordering is authorized, validates the exact current set, and commit
   }
 });
 
+test('publication fields accept free-text years and preserve details and TOC images', () => {
+  const data = {
+    authors: 'A. Author',
+    title: 'A publication',
+    year: 'In press, 2027/28',
+    journal: 'Journal',
+    volume: 'Volume special issue',
+    issue: 'Issue A',
+    pages: 'e123–e456',
+    doi: 'doi: unusual value',
+    url: 'https://example.test/article',
+    image: '/test-lab/uploads/toc.png',
+    body: 'x'.repeat(100_001),
+  };
+  const saved = prepareContentFile('test-lab', 'publications', 'paper', data);
+  const parsed = parseFrontmatter(saved.content);
+  for (const [key, value] of Object.entries(data)) {
+    if (key !== 'body') assert.equal(parsed[key], value);
+  }
+  assert.ok(saved.content.endsWith(`${data.body}\n`));
+  assert.equal(parseFrontmatter(prepareContentFile('test-lab', 'publications', 'paper', {
+    ...data, year: 180, volume: 'x'.repeat(20_001),
+  }).content).year, 180);
+  assert.equal(parseFrontmatter(prepareContentFile('test-lab', 'publications', 'paper', {
+    ...data, year: '',
+  }).content).year, '');
+  assert.throws(() => prepareContentFile('test-lab', 'publications', 'paper', {
+    ...data, url: 'javascript:alert(1)',
+  }), /http or https/);
+});
+
 test('publication deletion requires lab access and removes only the requested publication', async () => {
   const path = 'src/content/labs/test-lab/publications/example.md';
   const files = new Map([
