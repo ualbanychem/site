@@ -19,12 +19,12 @@ navigation:
   home: true
   research: true
   facilities: true
-  instrumentation: false
+  instrumentation: true
   people: true
   publications: true
-  teaching: false
-  news: false
-  join: false
+  teaching: true
+  news: true
+  join: true
   contact: true
 page_names:
   home: Home
