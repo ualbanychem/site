@@ -46,9 +46,9 @@ navigation:
   instrumentation: true
   people: true
   publications: true
-  teaching: true
-  news: true
-  join: true
+  teaching: false
+  news: false
+  join: false
   contact: true
 page_names:
   home: Home
